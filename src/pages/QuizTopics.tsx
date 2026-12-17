@@ -22,14 +22,14 @@ export default function QuizTopics() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen text-slate-50 relative overflow-hidden" style={{ backgroundColor: '#020617' }}>
+    <div className="min-h-screen text-slate-50 relative overflow-hidden" style={{ backgroundColor: '#071A2B' }}>
 
       {/* === GEOLOGICAL BACKGROUND === */}
       <div className="fixed inset-0 z-0 pointer-events-none">
 
         {/* Base deep rock gradient */}
         <div className="absolute inset-0" style={{
-          background: 'radial-gradient(ellipse at 20% 50%, #0a1628 0%, #020617 50%, #050d1a 100%)'
+          background: 'radial-gradient(ellipse at 20% 50%, #0a1628 0%, #071A2B 50%, #050d1a 100%)'
         }} />
 
         {/* SVG Geological strata lines */}
@@ -77,16 +77,16 @@ export default function QuizTopics() {
 
         {/* Top vignette */}
         <div className="absolute top-0 left-0 right-0 h-32"
-          style={{ background: 'linear-gradient(to bottom, #020617, transparent)' }} />
+          style={{ background: 'linear-gradient(to bottom, #071A2B, transparent)' }} />
         {/* Bottom vignette */}
         <div className="absolute bottom-0 left-0 right-0 h-32"
-          style={{ background: 'linear-gradient(to top, #020617, transparent)' }} />
+          style={{ background: 'linear-gradient(to top, #071A2B, transparent)' }} />
 
       </div>
       {/* === END BACKGROUND === */}
 
       {/* Nav */}
-      <nav className="fixed top-0 left-0 right-0 z-50 border-b border-white/5 bg-[#020617]/70 backdrop-blur-xl">
+      <nav className="fixed top-0 left-0 right-0 z-50 border-b border-white/5 bg-[#071A2B]/70 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center gap-4">
           <button
             onClick={() => navigate('/')}
@@ -98,14 +98,16 @@ export default function QuizTopics() {
             <span className="text-[10px] font-mono uppercase tracking-widest">Back to Home</span>
           </button>
           <div className="w-[1px] h-4 bg-white/10" />
-          <div className="flex items-center gap-3">
-            <div className="w-7 h-7 bg-gradient-to-br from-blue-700 to-blue-500 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-sm">G</span>
-            </div>
-            <span className="font-bold text-sm tracking-wider uppercase">
-              Geo<span className="text-blue-400 italic font-medium lowercase">Glacier</span>
-            </span>
+          <div className="flex items-center gap-2.5">
+            <img src="/geotopia-g4-mark-pyrite.svg" alt="GeoTopia" className="w-7 h-7 object-contain" />
+            <span className="font-display font-bold text-lg text-[#F4F1E8] tracking-wide">GeoTopia</span>
           </div>
+          <a
+            href="/pyq/"
+            className="ml-auto px-4 py-1.5 rounded-full bg-[#E6C675] text-[#071A2B] font-bold text-[11px] font-mono uppercase tracking-wider hover:bg-[#f0d48b] transition-colors"
+          >
+            UPSC GSI PYQ Studio →
+          </a>
         </div>
       </nav>
 

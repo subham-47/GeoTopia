@@ -1,0 +1,1024 @@
+// ============================================================================
+// GEO-PYQ STUDIO — CORE INTERACTIVE ENGINE (v4 — Mobile UX & Academic Navy)
+// ============================================================================
+
+(() => {
+  const STORAGE_KEY = "geopyq_studio_v1";
+
+  const state = {
+    examId: "GSI",
+    subjectId: "sedimentary",
+    year: 2020,
+    currentNo: 57,
+    currentPosIdx: 0,
+    mode: "practice",         // 'practice' | 'test'
+    testSubmitted: false,
+    jumpMode: "nearest",      // 'nearest' | 'index'
+    statusFilter: "all",      // 'all' | 'unattempted' | 'wrong' | 'bookmarked'
+    showAllOptNotes: false,   // default: Selected + Correct only; 1-click to show all 4
+    activeTag: null,
+    loadedScripts: new Set(),
+    attemptedScripts: new Set(),
+    progress: {},
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const els = {
+    examFullTitle: $("examFullTitle"),
+    examBar: $("examBar"),
+    yearBar: $("yearBar"),
+    subjectBar: $("subjectBar"),
+    questionBar: $("questionBar"),
+    qBarLabel: $("qBarLabel"),
+    progressFill: $("progressFill"),
+    progressText: $("progressText"),
+    questionCard: $("questionCard"),
+    statusFilter: $("statusFilter"),
+    tagBanner: $("tagBanner"),
+    activeTagLabel: $("activeTagLabel"),
+    activeTagCount: $("activeTagCount"),
+    btnClearTag: $("btnClearTag"),
+    btnModePractice: $("btnModePractice"),
+    btnModeTest: $("btnModeTest"),
+    btnJumpMode: $("btnJumpMode"),
+    jumpModeLabel: $("jumpModeLabel"),
+    statCorrect: $("statCorrect"),
+    statWrong: $("statWrong"),
+    statScore: $("statScore"),
+    btnGear: $("btnGear"),
+    gearMenu: $("gearMenu"),
+    btnExport: $("btnExport"),
+    importInput: $("importInput"),
+    btnReset: $("btnReset"),
+    btnPrev: $("btnPrev"),
+    btnNext: $("btnNext"),
+    btnReveal: $("btnReveal"),
+    btnSubmitTest: $("btnSubmitTest"),
+    btnHelp: $("btnHelp"),
+    helpModal: $("helpModal"),
+    btnHelpClose: $("btnHelpClose"),
+    toast: $("toast"),
+    lightbox: $("lightbox"),
+    lightboxImg: $("lightboxImg"),
+    lightboxCaption: $("lightboxCaption"),
+    btnLightboxInvert: $("btnLightboxInvert"),
+    btnLightboxClose: $("btnLightboxClose"),
+  };
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") state.progress = parsed;
+      }
+    } catch (e) { console.warn("Could not read localStorage:", e); }
+  }
+
+  function saveProgress() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress)); }
+    catch (e) { console.warn("Could not save localStorage:", e); }
+  }
+
+  function getExam() {
+    return window.PYQ_REGISTRY.exams.find((e) => e.id === state.examId) || window.PYQ_REGISTRY.exams[0];
+  }
+
+  function getSubject() {
+    const exam = getExam();
+    return exam.subjects.find((s) => s.id === state.subjectId) || exam.subjects[0];
+  }
+
+  function getSubjectQuestions() {
+    return window.PYQ_DB.get(state.examId, state.subjectId) || [];
+  }
+
+  function getFilteredQuestions() {
+    if (state.activeTag) {
+      return window.PYQ_DB.getAllLoaded()
+        .filter((q) => q.exam === state.examId && (q.tags || []).includes(state.activeTag))
+        .sort((a, b) => a.year - b.year || a.no - b.no);
+    }
+    const all = getSubjectQuestions().filter((q) => q.year === state.year);
+    const filtered = all.filter((q) => {
+      const p = state.progress[q.uid];
+      if (state.statusFilter === "unattempted") return !p || p.answer === undefined;
+      if (state.statusFilter === "wrong") return p && p.revealed && p.isCorrect === false;
+      if (state.statusFilter === "bookmarked") return p && p.bookmarked;
+      return true;
+    });
+    return filtered.sort((a, b) => a.no - b.no);
+  }
+
+  function getCurrentQuestion() {
+    const list = getFilteredQuestions();
+    if (!list.length) return null;
+    if (state.activeTag) {
+      return list[Math.min(state.currentPosIdx, list.length - 1)] || list[0];
+    }
+    let found = list.find((q) => q.no === state.currentNo);
+    if (!found) {
+      found = list[0];
+      state.currentNo = found.no;
+    }
+    state.currentPosIdx = list.indexOf(found);
+    return found;
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    els.toast.textContent = msg;
+    els.toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2600);
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getShortSubjectLabel(examId, subjectId) {
+    const exam = window.PYQ_REGISTRY.exams.find((e) => e.id === examId);
+    const subj = exam?.subjects.find((s) => s.id === subjectId);
+    if (!subj) return subjectId;
+    return subj.label.replace(/\s+(Geology|Petrology)$/i, "");
+  }
+
+  function ensureSubjectLoaded(examId, subjectId) {
+    return new Promise((resolve) => {
+      if (window.PYQ_DB.get(examId, subjectId)) return resolve(true);
+      const exam = window.PYQ_REGISTRY.exams.find((e) => e.id === examId);
+      const subj = exam?.subjects.find((s) => s.id === subjectId);
+      if (!subj || !subj.ready) return resolve(false);
+      if (state.loadedScripts.has(subj.file) || state.attemptedScripts.has(subj.file)) {
+        return resolve(Boolean(window.PYQ_DB.get(examId, subjectId)));
+      }
+      state.attemptedScripts.add(subj.file);
+      const script = document.createElement("script");
+      script.src = subj.file;
+      script.onload = () => { state.loadedScripts.add(subj.file); resolve(Boolean(window.PYQ_DB.get(examId, subjectId))); };
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+  }
+
+  async function ensureAllExamSubjectsLoaded(examId) {
+    const exam = window.PYQ_REGISTRY.exams.find((e) => e.id === examId);
+    if (!exam) return;
+    const pending = exam.subjects.filter(
+      (s) => s.ready && !window.PYQ_DB.get(examId, s.id) && !state.attemptedScripts.has(s.file)
+    );
+    if (!pending.length) return;
+    showToast(`Scanning all ${exam.label} subjects…`);
+    await Promise.all(pending.map((s) => ensureSubjectLoaded(examId, s.id)));
+  }
+
+  function updateTagBanner(hits) {
+    const span = els.tagBanner.querySelector("span");
+    if (!span) return;
+    const subjNames = [...new Set(hits.map((q) => getShortSubjectLabel(q.exam, q.subject)))];
+    const subjText = subjNames.length ? ` (${subjNames.join(", ")})` : "";
+    span.innerHTML = `Concept Drill: <strong>#${escapeHtml(state.activeTag)}</strong> · ${hits.length} question${hits.length === 1 ? "" : "s"}${escapeHtml(subjText)}`;
+  }
+
+  function switchYear(newYear) {
+    if (state.activeTag) {
+      state.activeTag = null;
+      els.tagBanner.classList.add("hidden");
+    }
+    const prevYear = state.year;
+    const prevNo = state.currentNo;
+    const prevIdx = state.currentPosIdx;
+
+    state.year = newYear;
+    const nextList = getSubjectQuestions().filter((q) => q.year === newYear).sort((a, b) => a.no - b.no);
+
+    if (nextList.length > 0) {
+      if (state.jumpMode === "index") {
+        const target = nextList[Math.min(prevIdx, nextList.length - 1)];
+        state.currentNo = target.no;
+        if (target.no !== prevNo) showToast(`Slot #${prevIdx + 1} in ${newYear} → Q#${target.no}`);
+      } else {
+        const exact = nextList.find((q) => q.no === prevNo);
+        if (exact) {
+          state.currentNo = exact.no;
+        } else {
+          const sortedByDist = [...nextList].sort((a, b) => {
+            const da = Math.abs(a.no - prevNo), db = Math.abs(b.no - prevNo);
+            return da !== db ? da - db : b.no - a.no;
+          });
+          state.currentNo = sortedByDist[0].no;
+          if (prevYear !== newYear) showToast(`#${prevNo} not in ${newYear} → jumped to nearest #${state.currentNo}`);
+        }
+      }
+    }
+    renderAll();
+  }
+
+  function evaluateAnswer(q, userAns) {
+    if (userAns === undefined || userAns === null) return false;
+    if (q.type === "match" && !q.options) {
+      return Object.keys(q.ans).every((k) => String(userAns[k] || "") === String(q.ans[k]));
+    }
+    if (q.type === "msq") return [...(userAns || [])].sort().join(",") === [...(q.ans || [])].sort().join(",");
+    if (q.type === "nat") {
+      const num = parseFloat(userAns);
+      if (Number.isNaN(num)) return false;
+      return Array.isArray(q.ans) ? (num >= q.ans[0] && num <= q.ans[1]) : Math.abs(num - Number(q.ans)) < 1e-6;
+    }
+    return String(userAns).toLowerCase() === String(q.ans).toLowerCase();
+  }
+
+  function isQuestionRevealed(q) {
+    const p = state.progress[q.uid];
+    if (state.mode === "test") return state.testSubmitted;
+    return Boolean(p && p.revealed);
+  }
+
+  function renderBars() {
+    const exam = getExam();
+    els.examFullTitle.textContent = exam.fullName;
+
+    // 1. EXAM BAR (Clean active exams; 'Soon' badge only for unpopulated exams)
+    els.examBar.innerHTML = window.PYQ_REGISTRY.exams
+      .map((ex) => {
+        const readyCount = ex.subjects.filter((s) => s.ready).length;
+        const badge = readyCount === 0 ? ` <span class="pill-soon">Soon</span>` : "";
+        return `<button class="pill ${ex.id === state.examId ? "active" : ""} ${readyCount === 0 ? "muted-soon" : ""}" data-exam="${ex.id}">
+          ${escapeHtml(ex.label)}${badge}
+        </button>`;
+      }).join("");
+
+    // 2. YEAR BAR
+    const subjQs = getSubjectQuestions();
+    els.yearBar.innerHTML = exam.years
+      .map((yr) => {
+        const count = subjQs.filter((q) => q.year === yr).length;
+        return `<button class="pill ${!state.activeTag && yr === state.year ? "active" : ""} ${count === 0 ? "muted-soon" : ""}" data-year="${yr}">
+          ${yr}${count > 0 ? ` <span class="pill-badge">${count}</span>` : ""}
+        </button>`;
+      }).join("");
+
+    // 3. SUBJECT BAR (with 'Soon' label for unpopulated subjects)
+    els.subjectBar.innerHTML = exam.subjects
+      .map((s) => {
+        const active = s.id === state.subjectId;
+        const badge = s.ready ? `<span class="pill-badge">✓</span>` : `<span class="pill-soon">Soon</span>`;
+        return `<button class="pill ${active ? "active" : ""} ${!s.ready ? "muted-soon" : ""}" data-subject="${s.id}">
+          ${escapeHtml(s.label)} ${badge}
+        </button>`;
+      }).join("");
+
+    // Dim Year & Subject rows subtly while Concept Drill is active
+    const inTagDrill = Boolean(state.activeTag);
+    els.yearBar.closest(".bar-row")?.classList.toggle("dimmed", inTagDrill);
+    els.subjectBar.closest(".bar-row")?.classList.toggle("dimmed", inTagDrill);
+
+    // 4. QUESTION BAR + PROGRESS BAR
+    const list = getFilteredQuestions();
+    const cur = getCurrentQuestion();
+    const qRow = els.questionBar.closest(".bar-row");
+    const progRow = els.progressText.closest(".progress-strip");
+    els.qBarLabel.textContent = state.activeTag ? "TAG" : "Questions";
+    qRow?.classList.toggle("tag-active-row", inTagDrill);
+    progRow?.classList.toggle("tag-active-row", inTagDrill);
+
+    if (!list.length) {
+      els.questionBar.innerHTML = `<span style="font-size:12px;color:var(--text-dim);padding:4px 6px;">No questions match current filter</span>`;
+      els.progressFill.style.width = "0%";
+      els.progressText.textContent = "0 of 0";
+    } else {
+      const curIdx = cur ? list.findIndex((item) => item.uid === cur.uid) : 0;
+      const pct = Math.round(((curIdx + 1) / list.length) * 100);
+      els.progressFill.style.width = `${pct}%`;
+      els.progressText.textContent = `${curIdx + 1} of ${list.length}`;
+
+      els.questionBar.innerHTML = list
+        .map((q, idx) => {
+          const p = state.progress[q.uid];
+          let st = "";
+          if (p && p.answer !== undefined) {
+            st = isQuestionRevealed(q) ? (p.isCorrect ? "st-correct" : "st-wrong") : "st-pending";
+          }
+          const isCur = cur && cur.uid === q.uid;
+          const bm = p && p.bookmarked ? "bookmarked" : "";
+          const label = state.activeTag ? `${String(q.year).slice(-2)}#${q.no}` : `#${q.no}`;
+          const tagCls = state.activeTag ? "tag-pill" : "";
+          return `<button class="pill q-pill ${tagCls} ${st} ${bm} ${isCur ? "active" : ""}" data-qno="${q.no}" data-qidx="${idx}">${label}</button>`;
+        }).join("");
+
+      const activePill = els.questionBar.querySelector(".q-pill.active");
+      if (activePill) activePill.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+    }
+  }
+
+  function renderStats() {
+    const exam = getExam();
+    const qs = getSubjectQuestions();
+    let ok = 0, bad = 0, pts = 0;
+    qs.forEach((q) => {
+      const p = state.progress[q.uid];
+      if (!p || p.answer === undefined) return;
+      if (state.mode === "test" && !state.testSubmitted) return;
+      if (!p.revealed && state.mode === "practice") return;
+      const rule = exam.scoring[q.type] || exam.scoring.mcq || { pos: 2, neg: -0.6667 };
+      if (p.isCorrect) { ok++; pts += rule.pos; }
+      else { bad++; pts += rule.neg; }
+    });
+    els.statCorrect.textContent = `${ok}✓`;
+    els.statWrong.textContent = `${bad}✕`;
+    els.statScore.textContent = `${pts.toFixed(2)} pts`;
+  }
+
+  function renderMediaHTML(q) {
+    if (!q.media) return "";
+    const m = q.media;
+    return `
+      <div class="media-box" id="mediaBox">
+        <div class="media-img-wrap" id="mediaImgWrap">
+          <img src="${escapeHtml(m.src)}" alt="Question diagram" class="media-img" id="qMediaImg" />
+        </div>
+      </div>
+    `;
+  }
+
+  function attachMediaFallback(q) {
+    if (!q.media) return;
+    const img = document.getElementById("qMediaImg");
+    const wrap = document.getElementById("mediaImgWrap");
+    if (!img || !wrap) return;
+
+    const showPlaceholder = () => {
+      wrap.innerHTML = `
+        <div class="media-placeholder">
+          <div class="media-placeholder-icon">🖼</div>
+          <div class="media-placeholder-title">Diagram Image Holder</div>
+          <div class="media-placeholder-path">${escapeHtml(q.media.src)}</div>
+          <div class="media-placeholder-hint">
+            Crop the diagram from the PYQ PDF and save it at the exact path above inside your repo. Refresh the page and it will appear here automatically.
+          </div>
+        </div>
+      `;
+    };
+
+    img.addEventListener("error", showPlaceholder);
+    if (img.complete && img.naturalWidth === 0) showPlaceholder();
+
+    img.addEventListener("click", () => {
+      if (img.naturalWidth === 0) return;
+      els.lightboxImg.src = img.src;
+      els.lightboxImg.className = img.classList.contains("inverted") ? "inverted" : "";
+      els.lightboxCaption.textContent = "Diagram";
+      els.lightbox.classList.remove("hidden");
+    });
+  }
+
+  function renderQuestion() {
+    const subj = getSubject();
+    const exam = getExam();
+
+    if (!subj.ready) {
+      els.questionCard.classList.toggle("tag-drill-card", Boolean(state.activeTag));
+    els.questionCard.innerHTML = `
+        <div class="empty-state">
+          <h3>${escapeHtml(exam.label)} — ${escapeHtml(subj.label)} (Coming Soon)</h3>
+          <p>Drop your modular subject file into the repo and flip <code>ready: true</code> in <code>registry.js</code> to activate it instantly.</p>
+          <div class="empty-code">Expected file: ${escapeHtml(subj.file)}</div>
+        </div>
+      `;
+      updateDockButtons(null);
+      return;
+    }
+
+    const q = getCurrentQuestion();
+    if (!q) {
+      els.questionCard.innerHTML = `
+        <div class="empty-state">
+          <h3>No questions in this view</h3>
+          <p>Try switching the filter back to <strong>All</strong> or selecting another year in the Year bar.</p>
+        </div>
+      `;
+      updateDockButtons(null);
+      return;
+    }
+
+    const prog = state.progress[q.uid] || {};
+    const revealed = isQuestionRevealed(q);
+    const typeLabel = {
+      mcq: "Single Choice",
+      statement: "Statement Code",
+      assertion: "Statement 1 & 2",
+      match: q.options ? "Match (Code)" : "Interactive Match",
+      msq: "Multiple Select",
+      nat: "Numerical (NAT)",
+    }[q.type] || "MCQ";
+
+    let statementsHTML = "";
+    if (q.statements && q.statements.length) {
+      statementsHTML = `<div class="stmt-list">` + q.statements.map((st, idx) => {
+        const noteObj = q.statementNotes && q.statementNotes[idx];
+        let noteHTML = "";
+        if (revealed && noteObj) {
+          const cls = noteObj.truth ? "is-true" : "is-false";
+          const prefix = noteObj.truth ? "✓ TRUE — " : "✕ FALSE — ";
+          noteHTML = `<div class="stmt-note ${cls}">${prefix}${escapeHtml(noteObj.reason)}</div>`;
+        }
+        return `<div class="stmt-item">
+          <div class="stmt-head">
+            <span class="stmt-idx">${q.type === "assertion" ? `S${idx + 1}.` : `${idx + 1}.`}</span>
+            <span>${escapeHtml(st)}</span>
+          </div>
+          ${noteHTML}
+        </div>`;
+      }).join("") + `</div>`;
+    }
+
+    let matchHTML = "";
+    if (q.list1 && q.list2) {
+      const interactive = !q.options;
+      const userMap = (prog.answer && typeof prog.answer === "object") ? prog.answer : {};
+      const l1Keys = Object.keys(q.list1);
+      const l2Keys = Object.keys(q.list2);
+
+      matchHTML = `
+        <div class="match-grid">
+          <div class="match-col">
+            <div class="match-col-title">${escapeHtml(q.list1Title || "List-I")}</div>
+            ${l1Keys.map((k) => {
+              let selHTML = "";
+              if (interactive) {
+                const val = userMap[k] || "";
+                const cls = revealed ? (String(val) === String(q.ans[k]) ? "ok" : "bad") : "";
+                selHTML = `<select class="match-select ${cls}" data-match-key="${k}" ${revealed && state.mode === "practice" ? "disabled" : ""}>
+                  <option value="">Match…</option>
+                  ${l2Keys.map((n) => `<option value="${n}" ${String(val) === String(n) ? "selected" : ""}>${n}</option>`).join("")}
+                </select>`;
+              }
+              return `<div class="match-item"><span><strong>${k}.</strong> ${escapeHtml(q.list1[k])}</span>${selHTML}</div>`;
+            }).join("")}
+          </div>
+          <div class="match-col">
+            <div class="match-col-title">${escapeHtml(q.list2Title || "List-II")}</div>
+            ${l2Keys.map((n) => `<div class="match-item"><span><strong>${n}.</strong> ${escapeHtml(q.list2[n])}</span></div>`).join("")}
+          </div>
+        </div>
+      `;
+
+      if (revealed && q.pairNotes) {
+        matchHTML += `<div class="pair-notes">` +
+          Object.entries(q.pairNotes).map(([k, txt]) =>
+            `<div class="pair-note"><strong>${k} → ${q.ans[k]}:</strong> ${escapeHtml(txt)}</div>`
+          ).join("") +
+        `</div>`;
+      }
+    }
+
+    let optionsHTML = "";
+    if (q.options) {
+      const optEntries = Object.entries(q.options);
+      const notesToggle = revealed ? `
+        <div class="options-header">
+          <span>Explanation</span>
+          <button class="mini-btn" id="btnToggleOptNotes">
+            ${state.showAllOptNotes ? "Show Selected + Correct Only" : "Show All 4 Options"}
+          </button>
+        </div>` : "";
+
+      optionsHTML = notesToggle + `<div class="options-list">` + optEntries.map(([key, text]) => {
+        const isSelected = q.type === "msq"
+          ? Array.isArray(prog.answer) && prog.answer.includes(key)
+          : prog.answer === key;
+        const isCorrectKey = q.type === "msq"
+          ? Array.isArray(q.ans) && q.ans.includes(key)
+          : String(q.ans).toLowerCase() === key.toLowerCase();
+
+        let cls = "", icon = "";
+        if (revealed) {
+          if (isCorrectKey) { cls = "correct locked"; icon = "✓"; }
+          else if (isSelected) { cls = "wrong locked"; icon = "✕"; }
+          else { cls = "locked"; }
+        } else if (isSelected) {
+          cls = "selected";
+        }
+
+        const noteText = q.optionNotes && q.optionNotes[key];
+        const showNote = revealed && noteText && (state.showAllOptNotes || isSelected || isCorrectKey);
+
+        return `
+          <div class="opt-card ${cls}" data-opt="${key}">
+            <div class="opt-main">
+              <div class="opt-key">${key}</div>
+              <div class="opt-text">${escapeHtml(text)}</div>
+              ${icon ? `<div class="opt-status-icon">${icon}</div>` : ""}
+            </div>
+            ${showNote ? `<div class="opt-note">${escapeHtml(noteText)}</div>` : ""}
+          </div>
+        `;
+      }).join("") + `</div>`;
+    }
+
+    let natHTML = "";
+    if (q.type === "nat") {
+      const val = prog.answer ?? "";
+      natHTML = `
+        <div class="nat-box">
+          <input type="number" step="any" class="nat-input" id="natInput" value="${escapeHtml(val)}" placeholder="Enter numerical value" ${revealed ? "disabled" : ""} />
+          ${revealed ? `<span class="q-num-badge">Answer: ${Array.isArray(q.ans) ? `${q.ans[0]} to ${q.ans[1]}` : q.ans}</span>` : ""}
+        </div>
+      `;
+    }
+
+    const summaryHTML = revealed && q.summary ? `
+      <div class="summary-box">
+        <div class="summary-title">Core Takeaway</div>
+        <div>${escapeHtml(q.summary)}</div>
+      </div>
+    ` : "";
+
+    // Show concept tags ONLY after answering/revealing so they never spoil the answer
+    const tagsHTML = (revealed && q.tags && q.tags.length) ? `
+      <div class="tags-row">
+        ${q.tags.map((t) => `<button class="tag-chip" data-tag="${escapeHtml(t)}">#${escapeHtml(t)}</button>`).join("")}
+      </div>
+    ` : "";
+
+    els.questionCard.innerHTML = `
+      <div class="q-meta-row">
+        <div class="q-id-group">
+          <span class="q-num-badge">${escapeHtml(q.exam)} ${q.year}${state.activeTag ? ` · ${escapeHtml(getShortSubjectLabel(q.exam, q.subject))}` : ""} · Q#${q.no}</span>
+          <span class="q-type-badge">${typeLabel}</span>
+          ${q.note ? `<span class="q-note-badge">${escapeHtml(q.note)}</span>` : ""}
+        </div>
+        <div class="q-meta-actions">
+          <button class="mini-btn ${prog.bookmarked ? "active" : ""}" id="btnBookmark">
+            ${prog.bookmarked ? "★ Bookmarked" : "☆ Bookmark"}
+          </button>
+          ${prog.answer !== undefined ? `<button class="mini-btn" id="btnClearQ">Clear</button>` : ""}
+        </div>
+      </div>
+
+      <div class="q-stem">${escapeHtml(q.q)}</div>
+      ${q.promptTail ? `<div class="q-prompt-tail">${escapeHtml(q.promptTail)}</div>` : ""}
+
+      ${renderMediaHTML(q)}
+      ${statementsHTML}
+      ${matchHTML}
+      ${optionsHTML}
+      ${natHTML}
+      ${summaryHTML}
+      ${tagsHTML}
+    `;
+
+    attachMediaFallback(q);
+    bindQuestionEvents(q);
+    updateDockButtons(q);
+
+    if (typeof window.renderMathInElement === "function") {
+      window.renderMathInElement(els.questionCard, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false }
+        ],
+        throwOnError: false
+      });
+    }
+  }
+
+  function bindQuestionEvents(q) {
+    const bm = document.getElementById("btnBookmark");
+    if (bm) {
+      bm.addEventListener("click", () => {
+        const p = state.progress[q.uid] || {};
+        p.bookmarked = !p.bookmarked;
+        state.progress[q.uid] = p;
+        saveProgress();
+        renderAll();
+      });
+    }
+
+    const clr = document.getElementById("btnClearQ");
+    if (clr) {
+      clr.addEventListener("click", () => {
+        const wasBm = state.progress[q.uid]?.bookmarked;
+        state.progress[q.uid] = wasBm ? { bookmarked: true } : {};
+        saveProgress();
+        renderAll();
+      });
+    }
+
+    const togNotes = document.getElementById("btnToggleOptNotes");
+    if (togNotes) {
+      togNotes.addEventListener("click", () => {
+        state.showAllOptNotes = !state.showAllOptNotes;
+        renderQuestion();
+      });
+    }
+
+    els.questionCard.querySelectorAll(".opt-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        if (isQuestionRevealed(q)) return;
+        const opt = card.dataset.opt;
+        const p = state.progress[q.uid] || {};
+        if (q.type === "msq") {
+          const arr = new Set(Array.isArray(p.answer) ? p.answer : []);
+          if (arr.has(opt)) arr.delete(opt); else arr.add(opt);
+          p.answer = [...arr];
+        } else {
+          p.answer = opt;
+          p.isCorrect = evaluateAnswer(q, p.answer);
+          if (state.mode === "practice") p.revealed = true;
+        }
+        state.progress[q.uid] = p;
+        saveProgress();
+        renderAll();
+      });
+    });
+
+    els.questionCard.querySelectorAll(".match-select").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        const p = state.progress[q.uid] || {};
+        const map = (p.answer && typeof p.answer === "object") ? { ...p.answer } : {};
+        map[sel.dataset.matchKey] = sel.value;
+        p.answer = map;
+        p.isCorrect = evaluateAnswer(q, map);
+        state.progress[q.uid] = p;
+        saveProgress();
+        renderBars();
+      });
+    });
+
+    const nat = document.getElementById("natInput");
+    if (nat) {
+      nat.addEventListener("input", () => {
+        const p = state.progress[q.uid] || {};
+        p.answer = nat.value;
+        p.isCorrect = evaluateAnswer(q, nat.value);
+        state.progress[q.uid] = p;
+        saveProgress();
+      });
+    }
+
+    els.questionCard.querySelectorAll(".tag-chip").forEach((chip) => {
+      chip.addEventListener("click", async () => {
+        const tag = chip.dataset.tag;
+        await ensureAllExamSubjectsLoaded(state.examId);
+        state.activeTag = tag;
+        state.currentPosIdx = 0;
+        const hits = getFilteredQuestions();
+        updateTagBanner(hits);
+        els.tagBanner.classList.remove("hidden");
+        renderAll();
+      });
+    });
+  }
+
+  function updateDockButtons(q) {
+    const list = getFilteredQuestions();
+    const idx = q ? list.findIndex((item) => item.uid === q.uid) : -1;
+    els.btnPrev.disabled = idx <= 0;
+    els.btnNext.disabled = idx < 0 || idx >= list.length - 1;
+    els.btnReveal.classList.toggle("hidden", state.mode === "test");
+    els.btnSubmitTest.classList.toggle("hidden", state.mode !== "test");
+    if (q) {
+      const p = state.progress[q.uid];
+      els.btnReveal.textContent = (p && p.revealed) ? "Hide Explanation" : "Reveal / Check";
+    }
+  }
+
+  function renderAll() {
+    renderBars();
+    renderStats();
+    renderQuestion();
+  }
+
+  function stepQuestion(delta) {
+    const list = getFilteredQuestions();
+    const cur = getCurrentQuestion();
+    if (!cur || !list.length) return;
+    const idx = list.findIndex((q) => q.uid === cur.uid);
+    const nextIdx = idx + delta;
+    if (nextIdx >= 0 && nextIdx < list.length) {
+      state.currentPosIdx = nextIdx;
+      state.currentNo = list[nextIdx].no;
+      renderAll();
+    }
+  }
+
+  function stepYear(delta) {
+    const exam = getExam();
+    const idx = exam.years.indexOf(state.year);
+    const nextIdx = idx + delta;
+    if (nextIdx >= 0 && nextIdx < exam.years.length) switchYear(exam.years[nextIdx]);
+  }
+
+  // Touch swipe gestures on question card ONLY (Left = Next, Right = Prev)
+  let touchStartX = 0, touchStartY = 0, touchActive = false;
+  els.questionCard.addEventListener("touchstart", (e) => {
+    if (e.touches.length !== 1) { touchActive = false; return; }
+    if (e.target.closest("select, input, textarea")) { touchActive = false; return; }
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+    touchActive = true;
+  }, { passive: true });
+
+  els.questionCard.addEventListener("touchend", (e) => {
+    if (!touchActive || !e.changedTouches.length) return;
+    touchActive = false;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      if (dx < 0) stepQuestion(1);
+      else stepQuestion(-1);
+    }
+  }, { passive: true });
+
+  // Horizontal mouse-wheel scroll
+  document.querySelectorAll(".scroll-strip").forEach((strip) => {
+    strip.addEventListener("wheel", (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        strip.scrollLeft += e.deltaY;
+      }
+    }, { passive: false });
+  });
+
+  // Gear Menu
+  els.btnGear.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = !els.gearMenu.classList.contains("hidden");
+    els.gearMenu.classList.toggle("hidden", open);
+    els.btnGear.setAttribute("aria-expanded", String(!open));
+  });
+  document.addEventListener("click", (e) => {
+    if (!els.gearMenu.contains(e.target) && e.target !== els.btnGear) {
+      els.gearMenu.classList.add("hidden");
+      els.btnGear.setAttribute("aria-expanded", "false");
+    }
+  });
+
+
+  // Daily Shloka / Proverb manual trigger & tap-to-dismiss
+  const btnShowProverb = document.getElementById("btnShowProverb");
+  if (btnShowProverb) {
+    btnShowProverb.addEventListener("click", (e) => {
+      e.stopPropagation();
+      els.gearMenu.classList.add("hidden");
+      els.btnGear.setAttribute("aria-expanded", "false");
+      showDailyProverb(true);
+    });
+  }
+  const proverbOverlay = document.getElementById("proverbOverlay");
+  if (proverbOverlay) {
+    proverbOverlay.addEventListener("click", () => dismissProverbCard());
+  }
+
+  // Help Modal
+  els.btnHelp.addEventListener("click", () => els.helpModal.classList.remove("hidden"));
+  els.btnHelpClose.addEventListener("click", () => els.helpModal.classList.add("hidden"));
+  els.helpModal.addEventListener("click", (e) => { if (e.target === els.helpModal) els.helpModal.classList.add("hidden"); });
+
+  // Nav Bar Clicks
+  els.examBar.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-exam]");
+    if (!btn) return;
+    state.examId = btn.dataset.exam;
+    state.activeTag = null;
+    els.tagBanner.classList.add("hidden");
+    const exam = getExam();
+    state.subjectId = (exam.subjects.find((s) => s.ready) || exam.subjects[0]).id;
+    await ensureSubjectLoaded(state.examId, state.subjectId);
+    switchYear(exam.years[0]);
+  });
+
+  els.yearBar.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-year]");
+    if (btn) switchYear(Number(btn.dataset.year));
+  });
+
+  els.subjectBar.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-subject]");
+    if (!btn) return;
+    state.subjectId = btn.dataset.subject;
+    state.activeTag = null;
+    els.tagBanner.classList.add("hidden");
+    await ensureSubjectLoaded(state.examId, state.subjectId);
+    switchYear(state.year);
+  });
+
+  els.questionBar.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-qno]");
+    if (!btn) return;
+    state.currentNo = Number(btn.dataset.qno);
+    state.currentPosIdx = Number(btn.dataset.qidx);
+    renderAll();
+  });
+
+  els.statusFilter.addEventListener("change", () => { state.statusFilter = els.statusFilter.value; renderAll(); });
+  els.btnClearTag.addEventListener("click", () => { state.activeTag = null; els.tagBanner.classList.add("hidden"); renderAll(); });
+
+  els.btnModePractice.addEventListener("click", () => {
+    state.mode = "practice";
+    els.btnModePractice.classList.add("active");
+    els.btnModeTest.classList.remove("active");
+    renderAll();
+  });
+  els.btnModeTest.addEventListener("click", () => {
+    state.mode = "test";
+    state.testSubmitted = false;
+    els.btnModeTest.classList.add("active");
+    els.btnModePractice.classList.remove("active");
+    renderAll();
+  });
+
+  els.btnJumpMode.addEventListener("click", () => {
+    state.jumpMode = state.jumpMode === "nearest" ? "index" : "nearest";
+    els.jumpModeLabel.textContent = state.jumpMode === "nearest" ? "Jump: Nearest #" : "Jump: Same Slot";
+    showToast(state.jumpMode === "nearest"
+      ? "Year jump: snaps to exact or nearest Q#"
+      : "Year jump: keeps same position (1st, 2nd, 3rd Q)");
+  });
+
+  els.btnPrev.addEventListener("click", () => stepQuestion(-1));
+  els.btnNext.addEventListener("click", () => stepQuestion(1));
+
+  els.btnReveal.addEventListener("click", () => {
+    const q = getCurrentQuestion();
+    if (!q) return;
+    const p = state.progress[q.uid] || {};
+    p.revealed = !p.revealed;
+    if (p.revealed && p.answer !== undefined) p.isCorrect = evaluateAnswer(q, p.answer);
+    state.progress[q.uid] = p;
+    saveProgress();
+    renderAll();
+  });
+
+  els.btnSubmitTest.addEventListener("click", () => {
+    state.testSubmitted = true;
+    getSubjectQuestions().forEach((q) => {
+      const p = state.progress[q.uid];
+      if (p && p.answer !== undefined) { p.revealed = true; p.isCorrect = evaluateAnswer(q, p.answer); }
+    });
+    saveProgress();
+    showToast("Test submitted! Scores and explanations unlocked.");
+    renderAll();
+  });
+
+  els.btnExport.addEventListener("click", () => {
+    els.gearMenu.classList.add("hidden");
+    const blob = new Blob([JSON.stringify(state.progress, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `geopyq_progress_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+  });
+
+  els.importInput.addEventListener("change", (e) => {
+    els.gearMenu.classList.add("hidden");
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        state.progress = { ...state.progress, ...JSON.parse(reader.result) };
+        saveProgress();
+        showToast("Progress imported!");
+        renderAll();
+      } catch { showToast("Invalid JSON file"); }
+    };
+    reader.readAsText(file);
+  });
+
+  els.btnReset.addEventListener("click", () => {
+    els.gearMenu.classList.add("hidden");
+    if (!confirm("Reset all attempts and bookmarks for the current subject? This cannot be undone.")) return;
+    getSubjectQuestions().forEach((q) => delete state.progress[q.uid]);
+    state.testSubmitted = false;
+    saveProgress();
+    renderAll();
+  });
+
+  els.btnLightboxClose.addEventListener("click", () => els.lightbox.classList.add("hidden"));
+  els.lightbox.addEventListener("click", (e) => { if (e.target === els.lightbox) els.lightbox.classList.add("hidden"); });
+  els.btnLightboxInvert.addEventListener("click", () => els.lightboxImg.classList.toggle("inverted"));
+
+  document.addEventListener("keydown", (e) => {
+    if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+    if (e.key === "ArrowRight") stepQuestion(1);
+    else if (e.key === "ArrowLeft") stepQuestion(-1);
+    else if (e.key === "ArrowUp") { e.preventDefault(); stepYear(-1); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); stepYear(1); }
+    else if (e.key.toLowerCase() === "b") document.getElementById("btnBookmark")?.click();
+    else if (e.key === " ") { e.preventDefault(); els.btnReveal.click(); }
+    else if (["a", "b", "c", "d"].includes(e.key.toLowerCase())) {
+      const card = els.questionCard.querySelector(`.opt-card[data-opt="${e.key.toLowerCase()}"]`);
+      if (card) card.click();
+    } else if (e.key === "Escape") {
+      els.lightbox.classList.add("hidden");
+      els.helpModal.classList.add("hidden");
+      els.gearMenu.classList.add("hidden");
+      dismissProverbCard();
+    }
+  });
+
+
+  // ==========================================================================
+  // DAILY PROVERB SPLASH CARD (Once per day, 6s gentle fade, tap to dismiss)
+  // ==========================================================================
+  const PROVERB_META_KEY = "geopyq_daily_proverb_v1";
+  const PROVERB_THEMES = ["royal-blue", "deep-red", "deep-teal", "ivory-white"];
+  let proverbAutoTimer = null;
+  let proverbHideTimer = null;
+
+  function getTodayLocalStr() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function dismissProverbCard() {
+    const overlay = document.getElementById("proverbOverlay");
+    if (!overlay || overlay.classList.contains("hidden")) return;
+    clearTimeout(proverbAutoTimer);
+    overlay.classList.add("fading-out");
+    clearTimeout(proverbHideTimer);
+    proverbHideTimer = setTimeout(() => {
+      overlay.classList.add("hidden");
+      overlay.classList.remove("fading-out");
+    }, 650);
+  }
+
+  function showDailyProverb(forceShow = false) {
+    const deck = window.PYQ_PROVERBS;
+    const overlay = document.getElementById("proverbOverlay");
+    const card = document.getElementById("proverbCard");
+    if (!Array.isArray(deck) || !deck.length || !overlay || !card) return;
+
+    const today = getTodayLocalStr();
+    let meta = { lastDate: "", index: 0 };
+    try {
+      const raw = localStorage.getItem(PROVERB_META_KEY);
+      if (raw) meta = { ...meta, ...JSON.parse(raw) };
+    } catch {}
+
+    if (!forceShow && meta.lastDate === today) return;
+
+    let idx = Number.isFinite(meta.index) ? meta.index : 0;
+    if (meta.lastDate && meta.lastDate !== today) {
+      idx = (idx + 1) % deck.length;
+    } else if (forceShow && meta.lastDate === today) {
+      idx = (idx + 1) % deck.length;
+    }
+
+    const item = deck[idx % deck.length];
+    const theme = PROVERB_THEMES[idx % PROVERB_THEMES.length];
+    card.setAttribute("data-theme", theme);
+
+    const scriptEl = document.getElementById("proverbScript");
+    const divEl = document.getElementById("proverbDivider");
+    const enEl = document.getElementById("proverbEn");
+    const srcEl = document.getElementById("proverbSource");
+
+    if (item.script) {
+      scriptEl.textContent = item.script;
+      scriptEl.className = `proverb-script lang-${item.lang || "sanskrit"}`;
+      scriptEl.classList.remove("hidden");
+      divEl.classList.remove("hidden");
+      enEl.className = "proverb-en";
+    } else {
+      scriptEl.textContent = "";
+      scriptEl.classList.add("hidden");
+      divEl.classList.add("hidden");
+      enEl.className = "proverb-en english-only";
+    }
+
+    enEl.textContent = item.en;
+    srcEl.textContent = item.source || "Wisdom";
+
+    try {
+      localStorage.setItem(PROVERB_META_KEY, JSON.stringify({ lastDate: today, index: idx }));
+    } catch {}
+
+    clearTimeout(proverbAutoTimer);
+    clearTimeout(proverbHideTimer);
+    overlay.classList.remove("hidden", "fading-out");
+
+    if (!forceShow) {
+      proverbAutoTimer = setTimeout(dismissProverbCard, 18000);
+    }
+  }
+
+  async function init() {
+    loadProgress();
+    await ensureSubjectLoaded(state.examId, state.subjectId);
+    renderAll();
+    showDailyProverb(false);
+  }
+
+  init();
+})();

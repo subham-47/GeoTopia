@@ -136,7 +136,7 @@ export default function TimeScale() {
   };
 
   return (
-    <div className="flex h-screen bg-[#020617] text-slate-200 font-body overflow-hidden">
+    <div className="flex h-screen bg-[#071A2B] text-slate-200 font-body overflow-hidden">
       
       {/* MAIN CONTENT AREA */}
       <div className={`flex flex-col flex-1 min-w-0 transition-all duration-300 ${isChatOpen ? 'mr-80 md:mr-96' : 'mr-0'}`}>
@@ -149,7 +149,7 @@ export default function TimeScale() {
               </Link>
             </nav>
             <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-blue-500 mb-2 flex items-center gap-2">
-              <Clock className="w-4 h-4" /> Glacier Lab Interactive
+              <Clock className="w-4 h-4" /> GeoTopia Lab Interactive
             </div>
             <h1 className="text-4xl md:text-5xl font-display font-black">Geological <span className="text-blue-400 italic">Time Scale</span></h1>
           </div>
@@ -380,7 +380,7 @@ export default function TimeScale() {
       {/* --- THE PERIOD INSPECTOR MODAL --- */}
       {selectedPeriod && (
         <div 
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#020617]/80 backdrop-blur-md cursor-pointer"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#071A2B]/80 backdrop-blur-md cursor-pointer"
           onClick={() => setSelectedPeriod(null)}
         >
           <div 

@@ -1,5 +1,5 @@
 {
-  "name": "GeoGlacier - Earth Science Experience",
-  "description": "An immersive 3D earth science experience witnessing geological evolution from glacial ice to volcanic fury.",
+  "name": "GeoTopia - Earth Science & PYQ Platform",
+  "description": "An interactive earth science and UPSC GSI geology exam preparation platform combining 3D geological labs, mineral ontology, and modular PYQ practice.",
   "requestFramePermissions": []
 }

@@ -75,17 +75,24 @@ function App() {
   }, []);
 
   return (
-    <div className="relative bg-[#020617] text-slate-50 min-h-screen selection:bg-blue-500/30">
+    <div className="relative bg-[#071A2B] text-[#F4F1E8] min-h-screen selection:bg-[#E6C675]/30">
       <GlacierScene onPhaseUpdate={setPhase} />
 {/* ... (Keep the rest of your HTML code exactly as it is below here) ... */}
 
       {/* --- TOP NAVIGATION BAR --- */}
       {/* 🟢 CHANGED: "relative" is now "fixed top-0 left-0 w-full" */}
-      <nav className="fixed top-0 left-0 w-full z-50 px-6 py-4 flex items-center justify-between border-b border-white/5 bg-[#020617]/80 backdrop-blur-md">
+      <nav className="fixed top-0 left-0 w-full z-50 px-6 py-4 flex items-center justify-between border-b border-[#E6C675]/20 bg-[#071A2B]/85 backdrop-blur-md">
         
         {/* Logo/Brand */}
-        <Link to="/" className="font-display font-bold text-xl text-white tracking-wide">
-          Geo<span className="text-blue-500">Glacier</span>
+        <Link to="/" className="flex items-center gap-3 group">
+          <img
+            src="/geotopia-g4-mark-pyrite.svg"
+            alt="GeoTopia"
+            className="w-8 h-8 object-contain transition-transform duration-200 group-hover:scale-105"
+          />
+          <span className="font-display font-bold text-2xl text-[#F4F1E8] tracking-wide">
+            GeoTopia
+          </span>
         </Link>
 
         {/* Desktop Menu (Hidden on Mobile) */}
@@ -151,6 +158,14 @@ function App() {
               Quiz Hub <span className="text-[8px] opacity-50 group-hover:rotate-180 transition-transform">▼</span>
             </button>
             <div className="absolute top-[100%] left-1/2 -translate-x-1/2 w-[240px] invisible opacity-0 translate-y-4 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 ease-out bg-slate-950 border border-white/10 rounded-xl p-4 shadow-[0_24px_80px_rgba(0,0,0,0.8)] space-y-2 text-left normal-case tracking-normal">
+              <a href="/pyq/" className="hover:bg-[#E6C675]/10 p-3 rounded-lg cursor-pointer transition-colors flex items-center gap-3 border border-[#E6C675]/20">
+                <span>🏛️</span>
+                <div>
+                  <div className="text-sm font-bold text-[#E6C675]">PYQ Studio</div>
+                  <div className="text-xs text-slate-400">UPSC GSI Prelims</div>
+                </div>
+                <span className="ml-auto text-[9px] uppercase font-bold bg-[#E6C675]/20 text-[#E6C675] px-1.5 py-0.5 rounded">GSI</span>
+              </a>
               <Link to="/quiz" className="hover:bg-white/5 p-3 rounded-lg cursor-pointer transition-colors flex items-center gap-3">
                 <span>📝</span>
                 <div>
@@ -180,10 +195,10 @@ function App() {
             Exam Corner
           </button>
 
-          {/* 4. Glacier Lab */}
+          {/* 4. GeoTopia Lab */}
           <div className="relative group">
             <button className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400 hover:text-blue-400 transition-colors py-4">
-              Glacier Lab <span className="text-[8px] opacity-50 group-hover:rotate-180 transition-transform">▼</span>
+              GeoTopia Lab <span className="text-[8px] opacity-50 group-hover:rotate-180 transition-transform">▼</span>
             </button>
             <div className="absolute top-[100%] left-1/2 -translate-x-1/2 w-[260px] invisible opacity-0 translate-y-4 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 ease-out bg-slate-950 border border-white/10 rounded-xl p-4 shadow-[0_24px_80px_rgba(0,0,0,0.8)] space-y-2 text-left normal-case tracking-normal">
               <Link to="/lab" className="hover:bg-white/5 p-3 rounded-lg cursor-pointer transition-colors flex items-center gap-3">
@@ -220,9 +235,12 @@ function App() {
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
           </button>
-          <button className="hidden md:flex px-6 py-2 bg-blue-600/10 border border-blue-500/20 rounded-full text-[10px] font-mono uppercase tracking-widest hover:bg-blue-600/20 transition-all">
-            Start Quiz
-          </button>
+          <a
+            href="/pyq/"
+            className="hidden md:flex items-center gap-2 px-5 py-2 bg-[#E6C675] text-[#071A2B] font-bold rounded-full text-[11px] font-mono uppercase tracking-widest hover:bg-[#f0d48b] transition-all shadow-[0_0_20px_rgba(230,198,117,0.25)]"
+          >
+            PYQ Studio →
+          </a>
           
           {/* Hamburger Menu Icon */}
           <button 
@@ -236,7 +254,7 @@ function App() {
 
       {/* --- MOBILE DRAWER (Slide from left) --- */}
       <div 
-        className={`md:hidden fixed top-[70px] left-0 w-full h-[calc(100vh-70px)] bg-[#0b0f1a] z-40 overflow-y-auto transition-transform duration-300 ease-in-out border-t border-white/10 ${
+        className={`md:hidden fixed top-[70px] left-0 w-full h-[calc(100vh-70px)] bg-[#071A2B] z-40 overflow-y-auto transition-transform duration-300 ease-in-out border-t border-white/10 ${
           isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -273,11 +291,14 @@ function App() {
                 <span className="text-lg">🏠</span> Home
               </Link>
               <Link to="/lab" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 py-3 border-b border-white/5 text-slate-300 hover:text-blue-400 transition-colors">
-                <span className="text-lg">🔬</span> Glacier Lab Hub
+                <span className="text-lg">🔬</span> GeoTopia Lab Hub
               </Link>
               <Link to="/timescale" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 py-3 border-b border-white/5 text-slate-300 hover:text-blue-400 transition-colors">
                 <span className="text-lg">🕰️</span> Time Scale
               </Link>
+              <a href="/pyq/" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 py-3 border-b border-[#E6C675]/20 text-[#E6C675] font-semibold hover:text-[#f0d48b] transition-colors">
+                <span className="text-lg">🏛️</span> PYQ Studio (UPSC GSI)
+              </a>
               <Link to="/quiz" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 py-3 border-b border-white/5 text-slate-300 hover:text-blue-400 transition-colors">
                 <span className="text-lg">🧠</span> Practice Quiz
               </Link>
@@ -406,7 +427,7 @@ function App() {
 
       {/* --- FULL-SCREEN SEARCH OVERLAY --- */}
       {isSearchOpen && (
-        <div className="fixed inset-0 z-[100] bg-[#020617]/95 backdrop-blur-xl flex flex-col items-center pt-32 px-6 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[100] bg-[#071A2B]/95 backdrop-blur-xl flex flex-col items-center pt-32 px-6 animate-in fade-in duration-200">
           <div className="w-full max-w-2xl">
 
             {/* The Input Box */}

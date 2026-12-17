@@ -1,5 +1,7 @@
 {
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/pyq", "destination": "/pyq/index.html" },
+    { "source": "/pyq/", "destination": "/pyq/index.html" },
+    { "source": "/((?!pyq/).*)", "destination": "/index.html" }
   ]
 }

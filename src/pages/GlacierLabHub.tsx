@@ -41,7 +41,7 @@ const LAB_MODULES = [
 
 export default function GlacierLabHub() {
   return (
-    <div className="min-h-screen bg-[#020617] text-slate-50 font-body selection:bg-blue-500/30">
+    <div className="min-h-screen bg-[#071A2B] text-slate-50 font-body selection:bg-blue-500/30">
       
       {/* Background Glow */}
       <div className="fixed inset-0 pointer-events-none z-0">
@@ -64,7 +64,7 @@ export default function GlacierLabHub() {
       <main className="relative z-10 max-w-5xl mx-auto px-6 pt-12 pb-24">
         <header className="mb-16 text-center">
           <span className="font-mono text-[10px] uppercase tracking-[0.5em] text-blue-500 mb-4 block">Experimental Zone</span>
-          <h1 className="font-display text-5xl md:text-6xl font-black mb-6">Glacier <span className="text-blue-400">Lab</span></h1>
+          <h1 className="font-display text-5xl md:text-6xl font-black mb-6">GeoTopia <span className="text-[#E6C675]">Lab</span></h1>
           <p className="text-slate-400 max-w-2xl mx-auto leading-relaxed">
             Welcome to the interactive geology sandbox. Select a module below to begin your spatial and analytical experiments.
           </p>

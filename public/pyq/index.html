@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoTopia — PYQ Studio (UPSC GSI Geology)</title>
+  <link rel="icon" type="image/svg+xml" href="geotopia-g4-favicon-navy.svg" />
+  <link rel="shortcut icon" href="favicon-g4.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Tiro+Devanagari+Sanskrit:ital@0;1&display=swap" rel="stylesheet" />
+  <!-- KaTeX for inline/display math & stacked fractions -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- DAILY PROVERB SPLASH OVERLAY (Non-blocking, once per day, tap to dismiss) -->
+  <div class="proverb-overlay hidden" id="proverbOverlay" role="dialog" aria-modal="true" aria-label="Daily Proverb">
+    <div class="proverb-card" id="proverbCard" data-theme="royal-blue">
+      <!-- Concentric Carved Inner Gold Frame + Corner Filigree -->
+      <div class="proverb-inner-frame" aria-hidden="true">
+        <svg class="corner-ornament tl" viewBox="0 0 48 48" fill="none">
+          <path d="M4 44V16C4 9.37258 9.37258 4 16 4H44" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M10 40V18C10 13.5817 13.5817 10 18 10H40" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.75"/>
+          <path d="M15 15L22 15L15 22Z" fill="currentColor" fill-opacity="0.85"/>
+          <circle cx="25" cy="10" r="1.6" fill="currentColor"/>
+          <circle cx="10" cy="25" r="1.6" fill="currentColor"/>
+        </svg>
+        <svg class="corner-ornament tr" viewBox="0 0 48 48" fill="none">
+          <path d="M4 44V16C4 9.37258 9.37258 4 16 4H44" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M10 40V18C10 13.5817 13.5817 10 18 10H40" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.75"/>
+          <path d="M15 15L22 15L15 22Z" fill="currentColor" fill-opacity="0.85"/>
+          <circle cx="25" cy="10" r="1.6" fill="currentColor"/>
+          <circle cx="10" cy="25" r="1.6" fill="currentColor"/>
+        </svg>
+        <svg class="corner-ornament bl" viewBox="0 0 48 48" fill="none">
+          <path d="M4 44V16C4 9.37258 9.37258 4 16 4H44" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M10 40V18C10 13.5817 13.5817 10 18 10H40" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.75"/>
+          <path d="M15 15L22 15L15 22Z" fill="currentColor" fill-opacity="0.85"/>
+          <circle cx="25" cy="10" r="1.6" fill="currentColor"/>
+          <circle cx="10" cy="25" r="1.6" fill="currentColor"/>
+        </svg>
+        <svg class="corner-ornament br" viewBox="0 0 48 48" fill="none">
+          <path d="M4 44V16C4 9.37258 9.37258 4 16 4H44" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M10 40V18C10 13.5817 13.5817 10 18 10H40" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.75"/>
+          <path d="M15 15L22 15L15 22Z" fill="currentColor" fill-opacity="0.85"/>
+          <circle cx="25" cy="10" r="1.6" fill="currentColor"/>
+          <circle cx="10" cy="25" r="1.6" fill="currentColor"/>
+        </svg>
+      </div>
+
+      <div class="proverb-content">
+        <div class="proverb-crown">✦</div>
+        <div class="proverb-script" id="proverbScript"></div>
+        <div class="proverb-divider" id="proverbDivider">— ◆ —</div>
+        <div class="proverb-en" id="proverbEn"></div>
+      </div>
+
+      <div class="proverb-footer">
+        <span id="proverbSource"></span> · Tap to continue
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- TOP HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <a href="/" class="brand-link" title="Back to GeoTopia Home">
+          <div class="brand-mark" aria-hidden="true">
+            <img src="geotopia-g4-mark-pyrite.svg" alt="GeoTopia" class="brand-logo-svg" />
+          </div>
+          <div>
+            <div class="brand-title">GeoTopia</div>
+            <div class="brand-sub" id="examFullTitle">PYQ Studio · UPSC Combined Geo-Scientist Prelims (Paper II)</div>
+          </div>
+        </a>
+      </div>
+
+      <div class="topbar-actions">
+        <a href="/" class="home-back-link">← GeoTopia Home</a>
+        <div class="mode-switch" role="group" aria-label="Study mode">
+          <button class="mode-btn active" data-mode="practice" id="btnModePractice">Practice</button>
+          <button class="mode-btn" data-mode="test" id="btnModeTest">Test</button>
+        </div>
+
+        <button class="icon-pill" id="btnJumpMode" title="Year-jump strategy: Nearest Q# vs Same Position">
+          <span class="pill-dot"></span>
+          <span id="jumpModeLabel">Jump: Nearest #</span>
+        </button>
+
+        <div class="score-pill" id="scorePill" title="Score for current subject">
+          <span class="score-ok" id="statCorrect">0✓</span>
+          <span class="score-bad" id="statWrong">0✕</span>
+          <span class="score-pts" id="statScore">0.00 pts</span>
+        </div>
+
+        <!-- SETTINGS GEAR MENU -->
+        <div class="gear-wrap">
+          <button class="icon-btn gear-btn" id="btnGear" title="Settings & Data" aria-haspopup="true" aria-expanded="false">⚙</button>
+          <div class="gear-menu hidden" id="gearMenu">
+            <button class="gear-item" id="btnShowProverb">Daily Shloka / Proverb</button>
+            <div class="gear-divider"></div>
+            <button class="gear-item" id="btnExport">Export Progress (JSON)</button>
+            <label class="gear-item">
+              Import Progress (JSON)
+              <input type="file" id="importInput" accept=".json" hidden />
+            </label>
+            <div class="gear-divider"></div>
+            <button class="gear-item danger" id="btnReset">Reset Current Subject</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 4 HORIZONTAL SCROLLABLE NAVIGATION BARS -->
+    <nav class="nav-stack" aria-label="PYQ Navigation">
+      <!-- BAR 1: EXAM BAR -->
+      <div class="bar-row">
+        <div class="bar-label">EXAM</div>
+        <div class="scroll-strip" id="examBar"></div>
+      </div>
+
+      <!-- BAR 2: YEAR BAR -->
+      <div class="bar-row">
+        <div class="bar-label">YEAR</div>
+        <div class="scroll-strip" id="yearBar"></div>
+      </div>
+
+      <!-- BAR 3: SUBJECT BAR -->
+      <div class="bar-row">
+        <div class="bar-label">SUBJECT</div>
+        <div class="scroll-strip" id="subjectBar"></div>
+      </div>
+
+      <!-- BAR 4: QUESTION BAR -->
+      <div class="bar-row qbar-row">
+        <div class="bar-label" id="qBarLabel">Questions</div>
+        <div class="scroll-strip" id="questionBar"></div>
+        <div class="qbar-filters">
+          <select id="statusFilter" class="mini-select" title="Filter questions">
+            <option value="all">All</option>
+            <option value="unattempted">Unattempted</option>
+            <option value="wrong">Wrong</option>
+            <option value="bookmarked">Bookmarked</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- THIN PROGRESS BAR -->
+      <div class="progress-strip">
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+        <span class="progress-text" id="progressText">0 of 0</span>
+      </div>
+    </nav>
+
+    <!-- ACTIVE TAG FILTER BANNER -->
+    <div class="tag-banner hidden" id="tagBanner">
+      <span>Concept Drill: <strong id="activeTagLabel"></strong> (<span id="activeTagCount">0</span> questions across loaded years)</span>
+      <button class="mini-btn" id="btnClearTag">Exit Concept Drill ✕</button>
+    </div>
+
+    <!-- MAIN QUESTION WORKSPACE -->
+    <main class="workspace">
+      <section class="q-card" id="questionCard">
+        <!-- Rendered dynamically by engine.js -->
+      </section>
+    </main>
+
+    <!-- BOTTOM ACTION DOCK (Deep Navy Bar + Warm Cream Next Button) -->
+    <footer class="dock">
+      <div class="dock-inner">
+        <div class="dock-left">
+          <button class="nav-btn" id="btnPrev">← Prev</button>
+          <button class="icon-btn help-btn" id="btnHelp" title="Keyboard shortcuts">?</button>
+        </div>
+        <div class="dock-center">
+          <button class="nav-btn" id="btnReveal">Reveal / Check</button>
+          <button class="nav-btn cream hidden" id="btnSubmitTest">Submit Test</button>
+        </div>
+        <div class="dock-right">
+          <button class="nav-btn cream" id="btnNext">Next →</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- JUMP TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- KEYBOARD SHORTCUTS POPUP -->
+  <div class="modal hidden" id="helpModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span>Keyboard Shortcuts</span>
+        <button class="mini-btn" id="btnHelpClose">Close ✕</button>
+      </div>
+      <div class="shortcut-list">
+        <div class="shortcut-row"><span>Previous / Next Question</span><span><kbd>←</kbd> <kbd>→</kbd></span></div>
+        <div class="shortcut-row"><span>Jump Previous / Next Year</span><span><kbd>↑</kbd> <kbd>↓</kbd></span></div>
+        <div class="shortcut-row"><span>Select Option A–D</span><span><kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> <kbd>D</kbd></span></div>
+        <div class="shortcut-row"><span>Reveal / Hide Explanation</span><span><kbd>Space</kbd></span></div>
+        <div class="shortcut-row"><span>Toggle Bookmark</span><span><kbd>B</kbd></span></div>
+        <div class="shortcut-row"><span>Close Popup / Lightbox</span><span><kbd>Esc</kbd></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIAGRAM ZOOM LIGHTBOX -->
+  <div class="lightbox hidden" id="lightbox">
+    <div class="lightbox-inner">
+      <div class="lightbox-bar">
+        <span id="lightboxCaption">Diagram</span>
+        <div class="lightbox-tools">
+          <button class="mini-btn" id="btnLightboxInvert">Invert Light/Dark</button>
+          <button class="mini-btn" id="btnLightboxClose">Close ✕</button>
+        </div>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightboxImg" alt="Zoomed diagram" />
+      </div>
+    </div>
+  </div>
+
+  <script src="registry.js"></script>
+  <script src="proverbs.js"></script>
+  <script src="engine.js"></script>
+</body>
+</html>
