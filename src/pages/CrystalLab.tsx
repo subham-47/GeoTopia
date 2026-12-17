@@ -17,7 +17,7 @@ export default function CrystalLab() {
   return (
     <div className="w-full h-screen bg-[#071A2B] overflow-hidden">
       <iframe
-        src="/crystallography/index.html?v=5.6"
+        src="/crystallography/index.html?v=5.7"
         title="GeoTopia 3D Crystallography & Stereographic Projection Studio"
         className="w-full h-full border-0 block"
       />

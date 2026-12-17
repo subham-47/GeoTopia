@@ -1177,6 +1177,78 @@
     .quiz-canvas-wrap canvas { width: 260px; height: 260px; }
   }
 
+
+  /* ===== v5.7 POLISH: CALMER SIDEBAR DOTS, LARGER TEXT, ZERO-GAP OVERBAR ===== */
+  .ov {
+    display: inline-block;
+    position: relative;
+    line-height: 1.05;
+    margin-right: -0.02em;
+  }
+  .elem-pill {
+    gap: 5px;
+    letter-spacing: 0;
+  }
+  .elem-pill .ov {
+    margin-right: 0;
+  }
+
+  /* Calmer sidebar chips: subtle colored corner/bottom dots instead of heavy double rings */
+  .pg-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-width: 1px !important;
+    border-color: var(--border) !important;
+    border-bottom-width: 1px !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+    background: var(--bg-card) !important;
+  }
+  .pg-chip:hover {
+    background: var(--bg-hover) !important;
+    border-color: var(--border-strong) !important;
+  }
+  .pg-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 2.5px;
+    margin-left: 1px;
+  }
+  .pg-dot {
+    width: 5.5px;
+    height: 5.5px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .pg-dot.d-laue { background: var(--badge-laue); }
+  .pg-dot.d-holo { background: var(--badge-holo); }
+  .pg-dot.d-mirror { background: var(--badge-mirror); border-radius: 1px; }
+  .pg-dot.d-piezo { background: transparent; border: 1.5px solid var(--badge-mirror); border-radius: 1.5px; }
+  .pg-chip.selected .pg-dot.d-laue,
+  .pg-chip.selected .pg-dot.d-holo,
+  .pg-chip.selected .pg-dot.d-mirror {
+    box-shadow: 0 0 0 1px rgba(7, 26, 43, 0.45);
+  }
+
+  /* Slightly larger, more legible sidebar headings & study strip */
+  .sys-header {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    letter-spacing: 0.07em;
+  }
+  .study-strip {
+    font-size: 13px;
+    padding: 8px 16px;
+    gap: 8px 20px;
+  }
+  .study-label {
+    font-size: 11px;
+  }
+  .study-val.mono {
+    font-size: 12.5px;
+  }
+
 </style>
 </head>
 <body>
@@ -1223,10 +1295,10 @@
       </div>
       <div class="pg-list" id="pgList"></div>
       <div class="sidebar-legend">
-        <div class="leg-item"><span class="leg-dot" style="border:2px solid var(--badge-laue)"></span>Laue (11)</div>
-        <div class="leg-item"><span class="leg-dot" style="border:2px solid var(--badge-holo)"></span>Holohedral (7)</div>
-        <div class="leg-item"><span class="leg-dot" style="background:var(--badge-mirror);border-radius:1px;height:3px;"></span>Mirror-Only (5)</div>
-        <div class="leg-item"><span class="leg-dot" style="border:2px solid var(--badge-mirror);border-radius:2px;"></span>432 Exception</div>
+        <div class="leg-item"><span class="leg-dot" style="background:var(--badge-laue)"></span>Laue (11)</div>
+        <div class="leg-item"><span class="leg-dot" style="background:var(--badge-holo)"></span>Holohedral (7)</div>
+        <div class="leg-item"><span class="leg-dot" style="background:var(--badge-mirror);border-radius:2px;"></span>Mirror-Only (5)</div>
+        <div class="leg-item"><span class="leg-dot" style="border:1.5px solid var(--badge-mirror);border-radius:2px;"></span>432 Exception</div>
       </div>
     </aside>
 
@@ -1246,7 +1318,6 @@
 
       <!-- STRUCTURED CRYSTALLOGRAPHIC STUDY STRIP -->
       <div class="study-strip" id="studyStrip">
-        <div class="study-fact"><span class="study-label">Class</span><span class="study-val" id="studyClassName">—</span></div>
         <div class="study-fact"><span class="study-label">Schoenflies</span><span class="study-val mono" id="studySchoenflies">—</span></div>
         <div class="study-fact"><span class="study-label">Unit Cell</span><span class="study-val mono" id="studyAxes">—</span></div>
         <div class="study-fact"><span class="study-label">Optics</span><span class="study-val" id="studyOptics">—</span></div>
@@ -1745,19 +1816,19 @@
         ]
       },
 
-      // MONOCLINIC (3) — c-axis unique setting (gamma = 105° in xy)
+      // MONOCLINIC (3) — Standard textbook b-unique setting (α = γ = 90°, β ≠ 90°, b = East–West)
       {
-        hm:'2', sys:'Monoclinic', slots:[{t:'2',s:1}], mp:'0 MP (c-unique)',
-        gens:[matRot(D_Z,Math.PI)], planes:[], axes:[{d:D_Z,o:2,ri:false,s:1,lbl:'[001] unique'}]
+        hm:'2', sys:'Monoclinic', slots:[{t:'2',s:1}], mp:'0 MP (b-unique)',
+        gens:[matRot(D_X,Math.PI)], planes:[], axes:[{d:D_X,o:2,ri:false,s:1,lbl:'[010] b-unique'}]
       },
       {
-        hm:'m', sys:'Monoclinic', slots:[{t:'m',s:1}], mp:'1 MP (c-unique)',
-        gens:[matRefl(D_Z)], planes:[{n:D_Z,s:1,lbl:'(001) unique'}], axes:[]
+        hm:'m', sys:'Monoclinic', slots:[{t:'m',s:1}], mp:'1 MP (b-unique)',
+        gens:[matRefl(D_X)], planes:[{n:D_X,s:1,lbl:'(010) b-unique'}], axes:[]
       },
       {
-        hm:'2/m', sys:'Monoclinic', slots:[{t:'2/m',s:1}], mp:'1 MP (c-unique)',
-        gens:[matRot(D_Z,Math.PI), matRefl(D_Z)],
-        planes:[{n:D_Z,s:1,lbl:'(001) unique'}], axes:[{d:D_Z,o:2,ri:false,s:1,lbl:'[001] unique'}]
+        hm:'2/m', sys:'Monoclinic', slots:[{t:'2/m',s:1}], mp:'1 MP (b-unique)',
+        gens:[matRot(D_X,Math.PI), matRefl(D_X)],
+        planes:[{n:D_X,s:1,lbl:'(010) b-unique'}], axes:[{d:D_X,o:2,ri:false,s:1,lbl:'[010] b-unique'}]
       },
 
       // TRICLINIC (2)
@@ -1873,12 +1944,11 @@
       return planes;
     }
     if (sys === 'Monoclinic') {
-      // Oblique prism in xy (gamma = 105 deg) with vertical c-axis unique
-      const n1 = V3.norm([1, 0, 0]);
-      const n2 = V3.norm([Math.cos(105*Math.PI/180), Math.sin(105*Math.PI/180), 0]);
+      // Standard b-unique prism: b along x, oblique β = 105° in the a-c (y-z) plane
+      const nA = V3.norm([0, Math.sin(105*Math.PI/180), Math.cos(105*Math.PI/180)]);
       return [
-        [n1[0],n1[1],0,0.78],[-n1[0],-n1[1],0,0.78],
-        [n2[0],n2[1],0,0.88],[-n2[0],-n2[1],0,0.88],
+        [1,0,0,0.84],[-1,0,0,0.84],
+        [0,nA[1],nA[2],0.78],[0,-nA[1],-nA[2],0.78],
         [0,0,1,1.08],[0,0,-1,1.08]
       ];
     }
@@ -2065,7 +2135,7 @@
       if (uHovType == type && uHovIdx == idx) isMatch = true;
       if (uSelType == type && uSelIdx == idx) isMatch = true;
       if (uIsoSlot > 0 && slot == uIsoSlot && uSelType == 0 && uHovType == 0) isMatch = true;
-      return isMatch ? 1.85 : 0.14;
+      return isMatch ? 1.95 : 0.06;
     }
 
     void main() {
@@ -2099,7 +2169,7 @@
             float spec = pow(max(dot(reflect(-lightDir, n), -rd), 0.0), 20.0);
             vec3 baseC = slotColor(slot);
             if (emph < 0.5) {
-              baseC = mix(bgCol, baseC, 0.35);
+              baseC = mix(bgCol, baseC, 0.18);
             }
             vec3 c = baseC * diff + vec3(0.35) * spec;
             opaqueT = t;
@@ -2493,6 +2563,23 @@
       });
       ctx.globalAlpha = 1.0;
     }
+      // Draw crystallographic reference labels (+a, +b, +c) in 3D space
+      ctx.save();
+      ctx.font = `700 ${12 * dpr}px monospace`;
+      ctx.fillStyle = state.lightMode ? 'rgba(7, 26, 43, 0.75)' : 'rgba(230, 198, 117, 0.85)';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const refAxes = [
+        { v: [0, -1.78, 0], lbl: '+a' },
+        { v: [1.78, 0, 0],  lbl: '+b' },
+        { v: [0, 0, 1.78],  lbl: '+c' }
+      ];
+      refAxes.forEach(ra => {
+        const pt = project3Dto2D(ra.v, cam, w, h);
+        if (pt) ctx.fillText(ra.lbl, pt[0], pt[1]);
+      });
+      ctx.restore();
+
   }
 
   /* =========================================================================
@@ -2613,15 +2700,15 @@
       });
       lower.forEach(pt => {
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, (pt.isSeed ? 6.5 : 5.0) * scale, 0, Math.PI * 2);
-        ctx.strokeStyle = pt.isSeed ? '#f59e0b' : (isLight ? '#1e293b' : '#e2e8f0');
-        ctx.lineWidth = 1.6 * scale;
+        ctx.arc(pt.x, pt.y, (pt.isSeed ? 8.2 : 6.4) * scale, 0, Math.PI * 2);
+        ctx.strokeStyle = pt.isSeed ? '#E6C675' : (isLight ? '#1e293b' : '#e2e8f0');
+        ctx.lineWidth = 1.9 * scale;
         ctx.stroke();
       });
       upper.forEach(pt => {
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, (pt.isSeed ? 5.2 : 3.6) * scale, 0, Math.PI * 2);
-        ctx.fillStyle = pt.isSeed ? '#f59e0b' : (isLight ? '#0f172a' : '#f8fafc');
+        ctx.arc(pt.x, pt.y, (pt.isSeed ? 4.6 : 3.4) * scale, 0, Math.PI * 2);
+        ctx.fillStyle = pt.isSeed ? '#E6C675' : (isLight ? '#0f172a' : '#f8fafc');
         ctx.fill();
       });
 
@@ -2669,6 +2756,27 @@
       });
       ctx.restore();
     });
+
+
+    // Draw crystallographic reference axis labels (a, b, c) so setting is unmistakable
+    if (!mini) {
+      ctx.save();
+      ctx.font = `700 ${12 * scale}px var(--font-mono), monospace`;
+      ctx.fillStyle = isLight ? 'rgba(7, 26, 43, 0.65)' : 'rgba(230, 198, 117, 0.78)';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const pad = 16 * scale;
+      if (pg.sys === 'Hexagonal' || pg.sys === 'Trigonal') {
+        ctx.fillText('+a₂', cx + R + pad, cy);
+        ctx.fillText('+a₁', cx - R * 0.5 - pad * 0.7, cy + R * 0.866 + pad * 0.6);
+        ctx.fillText('+a₃', cx - R * 0.5 - pad * 0.7, cy - R * 0.866 - pad * 0.6);
+      } else {
+        ctx.fillText('+b', cx + R + pad, cy);
+        ctx.fillText('+a', cx, cy + R + pad);
+      }
+      ctx.fillText('c', cx + 11 * scale, cy - 11 * scale);
+      ctx.restore();
+    }
 
     // Inversion Center Indicator at center if 1̄
     if (pg.hm === '1̄' && !mini) {
@@ -2800,7 +2908,13 @@
           (pg.mirrorOnly ? ' badge-mirror-only' : '') +
           (pg.piezoExempt ? ' badge-piezo-exempt' : '') +
           (pg.hm === state.pg.hm ? ' selected' : '');
-        btn.innerHTML = formatHMHtml(pg.hm);
+        const dots = [
+          pg.laue ? '<span class="pg-dot d-laue" title="Laue"></span>' : '',
+          pg.holo ? '<span class="pg-dot d-holo" title="Holohedral"></span>' : '',
+          pg.mirrorOnly ? '<span class="pg-dot d-mirror" title="Mirror-Only"></span>' : '',
+          pg.piezoExempt ? '<span class="pg-dot d-piezo" title="432 Exception"></span>' : ''
+        ].filter(Boolean).join('');
+        btn.innerHTML = `<span>${formatHMHtml(pg.hm)}</span>${dots ? `<span class="pg-dots">${dots}</span>` : ''}`;
         btn.onclick = () => selectPointGroup(pg);
         chips.appendChild(btn);
       });
@@ -2831,7 +2945,6 @@
     const sysInfo = SYSTEM_INFO[pg.sys] || { axes: '—', optics: '—' };
     document.getElementById('sysSubtitle').textContent = `${edu.cls}  ·  ${pg.sys}  ·  |G| = ${pg.order}`;
     document.getElementById('mpBreakdown').textContent = `Mirror Planes: ${pg.mp}`;
-    document.getElementById('studyClassName').textContent = edu.cls;
     document.getElementById('studySchoenflies').innerHTML = edu.sch;
     document.getElementById('studyAxes').textContent = sysInfo.axes;
     document.getElementById('studyOptics').textContent = sysInfo.optics;
@@ -2879,7 +2992,10 @@
     const cats = [
       { id: 'all', label: `All (${pg.axes.length + pg.planes.length + (pg.hasInv ? 1 : 0)})` },
       ...(pg.axes.some(a => a.order >= 4) ? [{ id: 'hi', label: `4/6-fold (${pg.axes.filter(a => a.order >= 4).length})` }] : []),
-      ...(pg.axes.some(a => a.order === 3) ? [{ id: 'a3', label: `3-fold (${pg.axes.filter(a => a.order === 3).length})` }] : []),
+      ...(pg.axes.some(a => a.order === 3) ? [{
+        id: 'a3',
+        html: `${pg.axes.filter(a => a.order === 3).every(a => a.ri) ? '<span class="ov">3</span>' : '3'}-fold (${pg.axes.filter(a => a.order === 3).length})`
+      }] : []),
       ...(pg.axes.some(a => a.order === 2) ? [{ id: 'a2', label: `2-fold (${pg.axes.filter(a => a.order === 2).length})` }] : []),
       ...(pg.planes.length ? [{ id: 'm', label: `Mirrors (${pg.planes.length})` }] : []),
       ...(pg.hasInv ? [{ id: 'i', label: 'i' }] : [])
@@ -2889,7 +3005,7 @@
     cats.forEach(c => {
       const b = document.createElement('button');
       b.className = 'elem-cat-btn' + (state.elemCat === c.id ? ' active' : '');
-      b.textContent = c.label;
+      if (c.html) b.innerHTML = c.html; else b.textContent = c.label;
       b.onclick = () => { state.elemCat = c.id; renderHeaderAndElements(); };
       tabsEl.appendChild(b);
     });
