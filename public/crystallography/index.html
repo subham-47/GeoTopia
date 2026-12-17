@@ -1537,6 +1537,66 @@
     }
   }
 
+
+  /* ===== v5.9.3 TRUE FULL VIEW (CANVAS + SYMMETRY ELEMENTS ONLY) & MOBILE POINT-GROUP SWITCHER ===== */
+  .mobile-close-drawer,
+  .mobile-pg-inline {
+    display: none;
+  }
+
+  /* True Full View on both Desktop & Mobile */
+  body.focus-view {
+    overflow: hidden !important;
+    height: 100vh !important;
+  }
+  body.focus-view .app-shell {
+    height: 100vh !important;
+    height: 100dvh !important;
+  }
+  body.focus-view .topbar,
+  body.focus-view .sidebar,
+  body.focus-view .hm-header-bar,
+  body.focus-view .study-strip {
+    display: none !important;
+  }
+  body.focus-view .studio-main,
+  body.focus-view .workspace-center {
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+  body.focus-view .viewports-grid {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    grid-template-columns: 1fr !important;
+    grid-template-rows: 1fr !important;
+  }
+  body.focus-view .viewport-pane {
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+  body.focus-view .bottom-inspector {
+    flex-shrink: 0 !important;
+  }
+
+  @media (max-width: 980px) {
+    html, body {
+      overflow-x: clip !important; /* keeps position: sticky working on mobile! */
+    }
+    .mobile-close-drawer,
+    .mobile-pg-inline {
+      display: inline-flex;
+    }
+    .mobile-pg-inline {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    body.focus-view .bottom-inspector {
+      max-height: 36vh !important;
+      overflow-y: auto;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -1570,8 +1630,9 @@
   <div class="studio-main" id="studioView">
     <!-- LEFT SIDEBAR: 32 POINT GROUPS -->
     <aside class="sidebar" id="sidebarDrawer">
-      <div class="sidebar-search-wrap">
-        <input type="search" id="pgSearch" class="sidebar-search" placeholder="Search class, Schoenflies, or mineral (e.g. quartz)…" autocomplete="off" />
+      <div class="sidebar-search-wrap" style="display:flex;gap:6px;align-items:center;">
+        <input type="search" id="pgSearch" class="sidebar-search" placeholder="Search class, Schoenflies, or mineral…" autocomplete="off" />
+        <button class="btn btn-sm mobile-close-drawer" id="btnCloseSidebar" title="Close 32 Classes">✕</button>
       </div>
       <div class="sidebar-filters" id="filterBar">
         <button class="filter-pill active" data-filter="all">All (32)</button>
@@ -1596,6 +1657,7 @@
       <div class="hm-header-bar">
         <div class="hm-title-area">
           <div class="hm-symbol-interactive" id="hmInteractive" title="Click any colored slot to isolate it in 3D &amp; 2D"></div>
+          <button class="btn btn-sm mobile-pg-inline" id="btnMobileSidebar2" title="Switch Point Group">☰ 32 Classes</button>
           <div>
             <div style="font-size:13px;font-weight:700;" id="sysSubtitle">Tetragonal System</div>
             <div style="font-size:11px;color:var(--text-muted);" id="mpBreakdown">Mirror Planes: 1 + 2 + 2 = 5 MP</div>
@@ -3955,12 +4017,13 @@
       renderSidebar();
     });
   }
+  const toggleDrawer = () => document.getElementById('sidebarDrawer').classList.toggle('mobile-open');
   const btnMobSide = document.getElementById('btnMobileSidebar');
-  if (btnMobSide) {
-    btnMobSide.onclick = () => {
-      document.getElementById('sidebarDrawer').classList.toggle('mobile-open');
-    };
-  }
+  if (btnMobSide) btnMobSide.onclick = toggleDrawer;
+  const btnMobSide2 = document.getElementById('btnMobileSidebar2');
+  if (btnMobSide2) btnMobSide2.onclick = toggleDrawer;
+  const btnCloseSide = document.getElementById('btnCloseSidebar');
+  if (btnCloseSide) btnCloseSide.onclick = () => document.getElementById('sidebarDrawer').classList.remove('mobile-open');
 
 
   // Deep-link URL sync + Copy Link
@@ -3996,19 +4059,24 @@
   const vpGrid = document.querySelector('.viewports-grid');
   const btnExp3D = document.getElementById('btnExpand3D');
   const btnExp2D = document.getElementById('btnExpand2D');
+  const syncFocusView = () => {
+    const isFocus = vpGrid.classList.contains('expand-3d') || vpGrid.classList.contains('expand-2d');
+    document.body.classList.toggle('focus-view', isFocus);
+    setTimeout(() => { renderStereogram(); }, 40);
+  };
   btnExp3D.onclick = () => {
     vpGrid.classList.remove('expand-2d');
     btnExp2D.classList.remove('active-toggle');
     const isExp = vpGrid.classList.toggle('expand-3d');
     btnExp3D.classList.toggle('active-toggle', isExp);
-    setTimeout(renderStereogram, 40);
+    syncFocusView();
   };
   btnExp2D.onclick = () => {
     vpGrid.classList.remove('expand-3d');
     btnExp3D.classList.remove('active-toggle');
     const isExp = vpGrid.classList.toggle('expand-2d');
     btnExp2D.classList.toggle('active-toggle', isExp);
-    setTimeout(renderStereogram, 40);
+    syncFocusView();
   };
 
   // Quiz deck scope pills
