@@ -1,0 +1,3044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GeoTopia — 3D Crystallography &amp; Stereographic Projection Studio</title>
+<link rel="icon" type="image/svg+xml" href="/geotopia-g4-favicon-navy.svg" />
+<link rel="shortcut icon" href="/favicon-g4.ico" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    /* GeoTopia v5.0 Brand Palette — Dark Studio Mode */
+    --bg-app: #071A2B;
+    --bg-panel: #0A2136;
+    --bg-card: #0E2A44;
+    --bg-hover: #153757;
+    --border: rgba(230, 198, 117, 0.16);
+    --border-strong: rgba(230, 198, 117, 0.34);
+    --text-main: #F4F1E8;
+    --text-muted: #A8BACB;
+    --text-dim: #6F859B;
+    --accent: #E6C675;
+    --accent-hover: #F0D48B;
+    --accent-ink: #071A2B;
+    --accent-soft: rgba(230, 198, 117, 0.14);
+
+    /* Scientific Symmetry Slot Colors (High Contrast on Midnight Navy) */
+    --slot1: #EF4444;
+    --slot2: #38BDF8;
+    --slot3: #10B981;
+    --inv: #E6C675;
+    --badge-laue: #38BDF8;
+    --badge-holo: #EF4444;
+    --badge-mirror: #10B981;
+
+    --shadow: 0 12px 32px rgba(2, 10, 18, 0.52);
+    --font-display: "Playfair Display", Georgia, serif;
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  body.light-mode {
+    /* GeoTopia v5.0 Brand Palette — Warm Limestone Paper Mode */
+    --bg-app: #F4F1E8;
+    --bg-panel: #FFFFFF;
+    --bg-card: #FAF8F3;
+    --bg-hover: #EFE9DA;
+    --border: #E2DDD0;
+    --border-strong: #C9C2B2;
+    --text-main: #071A2B;
+    --text-muted: #52677A;
+    --text-dim: #6C7D8E;
+    --accent: #8D6C2E;
+    --accent-hover: #735622;
+    --accent-ink: #FFFFFF;
+    --accent-soft: rgba(141, 108, 46, 0.12);
+
+    --slot1: #DC2626;
+    --slot2: #0284C7;
+    --slot3: #059669;
+    --inv: #B45309;
+    --badge-laue: #0284C7;
+    --badge-holo: #DC2626;
+    --badge-mirror: #059669;
+
+    --shadow: 0 8px 24px rgba(7, 26, 43, 0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; width: 100%;
+    background: var(--bg-app);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Scrollbars */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+
+  /* Layout */
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* Top Header */
+  .topbar {
+    height: 54px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    gap: 12px;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .brand-icon {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--slot1), var(--slot2), var(--slot3));
+    display: grid; place-items: center;
+    color: #fff; font-size: 14px; font-weight: 800;
+    box-shadow: 0 2px 10px rgba(59,130,246,0.35);
+  }
+
+  .mode-tabs {
+    display: flex;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .mode-tab {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .mode-tab.active {
+    background: var(--slot2);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(59,130,246,0.3);
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--bg-hover); border-color: var(--text-dim); }
+  .btn-primary {
+    background: var(--slot2);
+    border-color: var(--slot2);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #2563eb; border-color: #2563eb; }
+  .btn-sm { padding: 4px 8px; font-size: 11.5px; border-radius: 6px; }
+  .btn.active-toggle {
+    background: rgba(59,130,246,0.18);
+    border-color: var(--slot2);
+    color: var(--slot2);
+  }
+
+  /* Main Studio Workspace */
+  .studio-main {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Left Sidebar */
+  .sidebar {
+    width: 268px;
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    min-height: 0;
+  }
+  .sidebar-filters {
+    padding: 10px 10px 8px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .filter-pill {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 3px 7px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-pill:hover { border-color: var(--text-dim); color: var(--text-main); }
+  .filter-pill.active { background: var(--slot2); border-color: var(--slot2); color: #fff; }
+
+  .pg-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 10px 16px;
+  }
+  .sys-group { margin-bottom: 12px; }
+  .sys-header {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .pg-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* Custom User-Note Badge Styling for Point Group Chips */
+  .pg-chip {
+    position: relative;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 14px;
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1.5px solid var(--border);
+    cursor: pointer;
+    transition: transform 0.12s, background 0.12s, box-shadow 0.12s;
+    user-select: none;
+  }
+  .pg-chip:hover { transform: translateY(-1px); background: var(--bg-hover); }
+  .pg-chip.selected {
+    background: rgba(59,130,246,0.22);
+    outline: 2px solid var(--text-main);
+    outline-offset: 2px;
+  }
+  /* Blue Ring = Laue (11) */
+  .pg-chip.badge-laue {
+    border-color: var(--badge-laue);
+    background: rgba(59,130,246,0.1);
+  }
+  /* Red Outer Ring = Holohedral (7) */
+  .pg-chip.badge-holo {
+    box-shadow: 0 0 0 2px var(--bg-panel), 0 0 0 3.8px var(--badge-holo);
+  }
+  /* Green Underline = Mirror-only / Polar without perp A2 (5) */
+  .pg-chip.badge-mirror-only {
+    border-bottom: 3px solid var(--badge-mirror);
+    border-radius: 6px;
+  }
+  /* Green Box = 432 Exception */
+  .pg-chip.badge-piezo-exempt {
+    border: 2px solid var(--badge-mirror);
+    border-radius: 5px;
+    background: rgba(16,185,129,0.12);
+  }
+
+  .sidebar-legend {
+    padding: 8px 10px;
+    border-top: 1px solid var(--border);
+    font-size: 10.5px;
+    color: var(--text-muted);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 6px;
+    background: var(--bg-card);
+  }
+  .leg-item { display: flex; align-items: center; gap: 5px; }
+  .leg-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Center Workspace */
+  .workspace-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  /* Interactive Color-Coded HM Bar */
+  .hm-header-bar {
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .hm-title-area {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .hm-symbol-interactive {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 2px;
+    font-family: var(--font-mono);
+    font-size: 26px;
+    font-weight: 800;
+    background: var(--bg-card);
+    padding: 3px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .hm-slot-btn {
+    cursor: pointer;
+    padding: 1px 4px;
+    border-radius: 5px;
+    transition: all 0.15s;
+    border-bottom: 3px solid transparent;
+  }
+  .hm-slot-btn:hover { background: var(--bg-hover); }
+  .hm-slot-btn.slot-1 { color: var(--slot1); border-bottom-color: var(--slot1); }
+  .hm-slot-btn.slot-2 { color: var(--slot2); border-bottom-color: var(--slot2); }
+  .hm-slot-btn.slot-3 { color: var(--slot3); border-bottom-color: var(--slot3); }
+  .hm-slot-btn.isolated {
+    background: rgba(255,255,255,0.12);
+    transform: scale(1.08);
+  }
+  body.light-mode .hm-slot-btn.isolated { background: rgba(15,23,42,0.08); }
+
+  .hm-meta-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+  .meta-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .meta-tag.t-laue { border-color: var(--badge-laue); color: var(--badge-laue); }
+  .meta-tag.t-holo { border-color: var(--badge-holo); color: var(--badge-holo); }
+  .meta-tag.t-green { border-color: var(--badge-mirror); color: var(--badge-mirror); }
+  .meta-tag.t-amber { border-color: var(--inv); color: var(--inv); }
+
+  /* Dual Viewports */
+  .viewports-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    min-height: 0;
+  }
+
+  .viewport-pane {
+    position: relative;
+    background: var(--bg-app);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .pane-toolbar {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+    z-index: 5;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .pane-toolbar-group {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    pointer-events: auto;
+    background: rgba(17,24,39,0.78);
+    backdrop-filter: blur(8px);
+    padding: 4px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  body.light-mode .pane-toolbar-group {
+    background: rgba(255,255,255,0.85);
+  }
+
+  .canvas-stage {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+  .canvas-stage canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  #glCanvas { cursor: grab; }
+  #glCanvas:active { cursor: grabbing; }
+  #overlay2dCanvas { pointer-events: none; }
+  #stereoCanvas { cursor: crosshair; }
+
+  /* Floating Inspector Tooltip */
+  .float-tooltip {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    background: rgba(17,24,39,0.9);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 12px;
+    font-size: 12px;
+    max-width: 310px;
+    pointer-events: none;
+    z-index: 8;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.15s, transform 0.15s;
+    box-shadow: var(--shadow);
+  }
+  body.light-mode .float-tooltip { background: rgba(255,255,255,0.95); }
+  .float-tooltip.visible { opacity: 1; transform: translateY(0); }
+
+  /* Bottom Symmetry Element Inspector Bar */
+  .bottom-inspector {
+    height: 112px;
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 8px 14px;
+    gap: 14px;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .elem-list-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    height: 100%;
+  }
+  .elem-list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .elem-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    overflow-y: auto;
+    padding-bottom: 4px;
+  }
+  .elem-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .elem-pill:hover { background: var(--bg-hover); }
+  .elem-pill.active {
+    background: rgba(255,255,255,0.12);
+    box-shadow: 0 0 0 1.5px currentColor;
+  }
+  .elem-swatch { width: 8px; height: 8px; border-radius: 50%; }
+
+  .anim-action-box {
+    width: 240px;
+    flex-shrink: 0;
+    border-left: 1px solid var(--border);
+    padding-left: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    height: 100%;
+  }
+  .anim-info {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    line-height: 1.35;
+  }
+
+  /* Mode 2: 32-Class Poster View */
+  .poster-view {
+    display: none;
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px 40px;
+    background: var(--bg-app);
+  }
+  .poster-view.active { display: block; }
+  .poster-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+  }
+  .poster-sys-section { margin-bottom: 22px; }
+  .poster-sys-title {
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .poster-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 12px;
+  }
+  .poster-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+  }
+  .poster-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--slot2);
+    box-shadow: var(--shadow);
+  }
+  .poster-card-top {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .poster-card canvas {
+    width: 128px;
+    height: 128px;
+    display: block;
+  }
+  .poster-card-foot {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+  }
+
+  /* Export Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    backdrop-filter: blur(4px);
+    display: none;
+    place-items: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: grid; }
+  .modal-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 480px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .modal-head h3 { font-size: 16px; font-weight: 700; }
+  .export-opts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 12px;
+    background: var(--bg-card);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+  }
+  .export-opts label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+  }
+  .export-grid-btns {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .export-btn-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-main);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+  }
+  .export-btn-row:hover { border-color: var(--slot2); background: var(--bg-hover); }
+  .export-btn-row strong { display: block; font-size: 13px; }
+  .export-btn-row span { font-size: 11px; color: var(--text-muted); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--slot2);
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.2s;
+    z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 980px) {
+    .sidebar { width: 210px; }
+    .viewports-grid { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+    .bottom-inspector { height: auto; flex-direction: column; align-items: stretch; }
+    .anim-action-box { width: 100%; border-left: none; border-top: 1px solid var(--border); padding-left: 0; padding-top: 8px; }
+  }
+
+  /* ===== GEOTOPIA v5.0 STRUCTURAL & EDUCATIONAL POLISH ===== */
+  .topbar {
+    height: 58px;
+    background: #071A2B;
+    border-bottom: 1.5px solid rgba(230, 198, 117, 0.28);
+    color: #F4F1E8;
+  }
+  body.light-mode .topbar {
+    background: #071A2B;
+    border-bottom: 1.5px solid rgba(230, 198, 117, 0.35);
+    color: #F4F1E8;
+  }
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .back-lab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(230, 198, 117, 0.36);
+    background: rgba(230, 198, 117, 0.10);
+    color: #E6C675;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .back-lab-btn:hover {
+    background: rgba(230, 198, 117, 0.22);
+    border-color: #E6C675;
+    color: #F7EFDB;
+  }
+  .brand-geotopia {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    cursor: pointer;
+    text-decoration: none;
+    color: #F4F1E8;
+  }
+  .brand-geotopia img {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+    display: block;
+  }
+  .brand-wordmark {
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.015em;
+    color: #F4F1E8;
+    line-height: 1;
+  }
+  .brand-module-pill {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #E6C675;
+    background: rgba(230, 198, 117, 0.12);
+    border: 1px solid rgba(230, 198, 117, 0.28);
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .topbar .mode-tabs {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(230, 198, 117, 0.22);
+  }
+  .topbar .mode-tab {
+    color: #B9C8D6;
+  }
+  .topbar .mode-tab:hover {
+    color: #F4F1E8;
+  }
+  .topbar .mode-tab.active {
+    background: #E6C675;
+    color: #071A2B;
+    box-shadow: 0 2px 10px rgba(230, 198, 117, 0.30);
+  }
+
+  .topbar .btn {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(230, 198, 117, 0.24);
+    color: #F4F1E8;
+  }
+  .topbar .btn:hover {
+    background: rgba(230, 198, 117, 0.16);
+    border-color: #E6C675;
+  }
+  .topbar .btn-primary,
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 700;
+  }
+  .topbar .btn-primary:hover,
+  .btn-primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: var(--accent-ink);
+  }
+  .btn.active-toggle {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .filter-pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  /* Sidebar Search Input */
+  .sidebar-search-wrap {
+    padding: 10px 10px 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-search {
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .sidebar-search::placeholder {
+    color: var(--text-dim);
+  }
+  .sidebar-search:focus {
+    border-color: var(--accent);
+  }
+
+  .pg-chip.selected {
+    background: var(--accent-soft);
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Structured Crystallographic Study Strip */
+  .study-strip {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 7px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 18px;
+    font-size: 11.5px;
+    flex-shrink: 0;
+  }
+  .study-fact {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    color: var(--text-muted);
+  }
+  .study-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--accent);
+  }
+  .study-val {
+    color: var(--text-main);
+    font-weight: 500;
+  }
+  .study-val.mono {
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  .pane-toolbar-group {
+    background: rgba(7, 26, 43, 0.82);
+    border: 1px solid var(--border);
+  }
+  body.light-mode .pane-toolbar-group {
+    background: rgba(255, 255, 255, 0.90);
+  }
+  .float-tooltip {
+    background: rgba(7, 26, 43, 0.94);
+    border-color: var(--border-strong);
+  }
+  body.light-mode .float-tooltip {
+    background: rgba(255, 255, 255, 0.96);
+  }
+
+  .poster-header h2,
+  .modal-head h3 {
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
+  }
+  .poster-card:hover {
+    border-color: var(--accent);
+  }
+  .export-btn-row:hover {
+    border-color: var(--accent);
+  }
+  .toast {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  /* Mobile Sidebar Toggle */
+  .mobile-pg-toggle {
+    display: none;
+  }
+  @media (max-width: 980px) {
+    .brand-module-pill { display: none; }
+    .mobile-pg-toggle { display: inline-flex; }
+    .sidebar {
+      position: fixed;
+      top: 58px;
+      left: 0;
+      bottom: 0;
+      width: 272px;
+      z-index: 60;
+      transform: translateX(-105%);
+      transition: transform 0.22s ease;
+      box-shadow: var(--shadow);
+    }
+    .sidebar.mobile-open {
+      transform: translateX(0);
+    }
+    .study-strip {
+      padding: 6px 12px;
+      gap: 4px 12px;
+    }
+  }
+
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- TOP NAVIGATION -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="back-lab-btn" id="btnBackLab" title="Return to GeoTopia Lab Hub">← Lab</button>
+      <button class="btn btn-sm mobile-pg-toggle" id="btnMobileSidebar">☰ 32 Classes</button>
+      <a class="brand-geotopia" id="brandHomeLink" href="/" title="GeoTopia Home">
+        <img src="/geotopia-g4-mark-pyrite.svg" alt="GeoTopia" />
+        <span class="brand-wordmark">GeoTopia</span>
+      </a>
+      <span class="brand-module-pill">Crystallography · 32 Classes</span>
+    </div>
+
+    <div class="mode-tabs">
+      <button class="mode-tab active" id="tabStudio">3D &amp; Stereogram</button>
+      <button class="mode-tab" id="tabPoster">All 32 Classes Poster</button>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn" id="btnTheme" title="Toggle Midnight Navy / Limestone Paper Mode">☀ Paper Mode</button>
+      <button class="btn btn-primary" id="btnOpenExport">⬇ Export PNG</button>
+    </div>
+  </header>
+
+  <!-- MODE 1: STUDIO WORKSPACE -->
+  <div class="studio-main" id="studioView">
+    <!-- LEFT SIDEBAR: 32 POINT GROUPS -->
+    <aside class="sidebar" id="sidebarDrawer">
+      <div class="sidebar-search-wrap">
+        <input type="search" id="pgSearch" class="sidebar-search" placeholder="Search class, Schoenflies, or mineral (e.g. quartz)…" autocomplete="off" />
+      </div>
+      <div class="sidebar-filters" id="filterBar">
+        <button class="filter-pill active" data-filter="all">All (32)</button>
+        <button class="filter-pill" data-filter="laue">Laue (11)</button>
+        <button class="filter-pill" data-filter="holo">Holo (7)</button>
+        <button class="filter-pill" data-filter="mirrorOnly">Mirror-Only (5)</button>
+        <button class="filter-pill" data-filter="chiral">Chiral (11)</button>
+        <button class="filter-pill" data-filter="piezo">Piezo (20)</button>
+      </div>
+      <div class="pg-list" id="pgList"></div>
+      <div class="sidebar-legend">
+        <div class="leg-item"><span class="leg-dot" style="border:2px solid var(--badge-laue)"></span>Laue (11)</div>
+        <div class="leg-item"><span class="leg-dot" style="border:2px solid var(--badge-holo)"></span>Holohedral (7)</div>
+        <div class="leg-item"><span class="leg-dot" style="background:var(--badge-mirror);border-radius:1px;height:3px;"></span>Mirror-Only (5)</div>
+        <div class="leg-item"><span class="leg-dot" style="border:2px solid var(--badge-mirror);border-radius:2px;"></span>432 Exception</div>
+      </div>
+    </aside>
+
+    <!-- CENTER WORKSPACE -->
+    <main class="workspace-center">
+      <!-- COLOR-CODED HM HEADER -->
+      <div class="hm-header-bar">
+        <div class="hm-title-area">
+          <div class="hm-symbol-interactive" id="hmInteractive" title="Click any colored slot to isolate it in 3D &amp; 2D"></div>
+          <div>
+            <div style="font-size:13px;font-weight:700;" id="sysSubtitle">Tetragonal System</div>
+            <div style="font-size:11px;color:var(--text-muted);" id="mpBreakdown">Mirror Planes: 1 + 2 + 2 = 5 MP</div>
+          </div>
+        </div>
+        <div class="hm-meta-tags" id="hmMetaTags"></div>
+      </div>
+
+      <!-- STRUCTURED CRYSTALLOGRAPHIC STUDY STRIP -->
+      <div class="study-strip" id="studyStrip">
+        <div class="study-fact"><span class="study-label">Class</span><span class="study-val" id="studyClassName">—</span></div>
+        <div class="study-fact"><span class="study-label">Schoenflies</span><span class="study-val mono" id="studySchoenflies">—</span></div>
+        <div class="study-fact"><span class="study-label">Unit Cell</span><span class="study-val mono" id="studyAxes">—</span></div>
+        <div class="study-fact"><span class="study-label">Optics</span><span class="study-val" id="studyOptics">—</span></div>
+        <div class="study-fact"><span class="study-label">Minerals</span><span class="study-val" id="studyMinerals">—</span></div>
+      </div>
+
+      <!-- DUAL SYNCHRONIZED VIEWPORTS -->
+      <div class="viewports-grid">
+        <!-- 3D ANALYTICAL RAYCASTER -->
+        <section class="viewport-pane">
+          <div class="pane-toolbar">
+            <div class="pane-toolbar-group">
+              <button class="btn btn-sm" data-cam="iso">Iso 3D</button>
+              <button class="btn btn-sm" data-cam="top">Basal [001]</button>
+              <button class="btn btn-sm" data-cam="front">[100]</button>
+              <button class="btn btn-sm" data-cam="side">[010]</button>
+            </div>
+            <div class="pane-toolbar-group">
+              <button class="btn btn-sm active-toggle" id="btnTogglePlanes">Mirrors</button>
+              <button class="btn btn-sm active-toggle" id="btnToggleAxes">Axes</button>
+              <button class="btn btn-sm active-toggle" id="btnTogglePoles3D">Poles</button>
+              <button class="btn btn-sm" id="btnAutoRotate">Auto-Spin</button>
+            </div>
+          </div>
+          <div class="canvas-stage">
+            <canvas id="glCanvas"></canvas>
+            <canvas id="overlay2dCanvas"></canvas>
+          </div>
+          <div class="float-tooltip" id="tooltip3d"></div>
+        </section>
+
+        <!-- 2D STEREOGRAPHIC PROJECTION -->
+        <section class="viewport-pane">
+          <div class="pane-toolbar">
+            <div class="pane-toolbar-group">
+              <span style="font-size:11px;font-weight:700;padding:3px 6px;color:var(--text-muted);">Stereogram (Click/Hover Elements or Drag Pole)</span>
+            </div>
+            <div class="pane-toolbar-group">
+              <button class="btn btn-sm active-toggle" id="btnToggleWulff">Wulff Net</button>
+              <button class="btn btn-sm active-toggle" id="btnTogglePoles2D">Poles (hkl)</button>
+            </div>
+          </div>
+          <div class="canvas-stage">
+            <canvas id="stereoCanvas"></canvas>
+          </div>
+          <div class="float-tooltip" id="tooltip2d"></div>
+        </section>
+      </div>
+
+      <!-- BOTTOM SYMMETRY ELEMENT BREAKDOWN & ANIMATION -->
+      <div class="bottom-inspector">
+        <div class="elem-list-wrap">
+          <div class="elem-list-header">
+            <span>Symmetry Elements (Click to Highlight in 3D &amp; 2D)</span>
+            <button class="btn btn-sm" id="btnClearSelection" style="padding:2px 7px;font-size:10.5px;">Clear Highlight</button>
+          </div>
+          <div class="elem-pills" id="elemPills"></div>
+        </div>
+        <div class="anim-action-box">
+          <div class="anim-info" id="animInfo">Select any rotation axis, mirror plane, or inversion center to animate its symmetry operation.</div>
+          <button class="btn btn-primary btn-sm" id="btnAnimateOp" disabled>▶ Animate Operation</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODE 2: ALL 32 CLASSES POSTER VIEW -->
+  <div class="poster-view" id="posterView">
+    <div class="poster-header">
+      <div>
+        <h2 style="font-size:20px;font-weight:800;letter-spacing:-0.02em;">The 32 Crystallographic Point Groups — Color-Coded Reference Poster</h2>
+        <p style="font-size:12.5px;color:var(--text-muted);margin-top:3px;">
+          <span style="color:var(--slot1);font-weight:700;">■ Slot 1 (Primary)</span> &nbsp;
+          <span style="color:var(--slot2);font-weight:700;">■ Slot 2 (Secondary)</span> &nbsp;
+          <span style="color:var(--slot3);font-weight:700;">■ Slot 3 (Tertiary/Diagonal)</span> &nbsp;
+          <span style="color:var(--inv);font-weight:700;">● Inversion (i)</span> &nbsp;— Click any class to inspect in 3D.
+        </p>
+      </div>
+      <button class="btn btn-primary" id="btnPosterDirectExport">⬇ Export Full Poster PNG (3600×2400)</button>
+    </div>
+    <div id="posterContainer"></div>
+  </div>
+</div>
+
+<!-- EXPORT MODAL -->
+<div class="modal-backdrop" id="exportModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>High-DPI PNG Exporter (PPT &amp; Notes)</h3>
+      <button class="btn btn-sm" id="btnCloseExport">✕</button>
+    </div>
+    <div class="export-opts">
+      <label><input type="radio" name="expScale" value="2" checked> 2× HD (Slides)</label>
+      <label><input type="radio" name="expScale" value="4"> 4× 4K (Print)</label>
+      <label><input type="checkbox" id="expTransparent" checked> Transparent BG</label>
+      <label><input type="checkbox" id="expLightText"> Light Paper Theme</label>
+    </div>
+    <div class="export-grid-btns">
+      <button class="export-btn-row" id="exp3D">
+        <div><strong>3D Analytical Crystal PNG</strong><span>WebGL raycaster + crisp 2D axis polygon end-caps</span></div>
+        <span>⬇</span>
+      </button>
+      <button class="export-btn-row" id="expStereo">
+        <div><strong>2D Stereographic Projection PNG</strong><span>Color-coded mirror arcs, axis symbols &amp; general poles</span></div>
+        <span>⬇</span>
+      </button>
+      <button class="export-btn-row" id="expCard">
+        <div><strong>Combined Slide Card PNG (16:9)</strong><span>H-M title, badges, 3D crystal + stereogram + slot legend</span></div>
+        <span>⬇</span>
+      </button>
+      <button class="export-btn-row" id="expPoster">
+        <div><strong>Full 32-Class Reference Poster PNG</strong><span>All 32 point groups &amp; stereograms (3600×2400)</span></div>
+        <span>⬇</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     1. LINEAR ALGEBRA & 3x3 SYMMETRY GROUP ENGINE
+     ========================================================================= */
+  const V3 = {
+    add: (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]],
+    sub: (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]],
+    scale: (a, s) => [a[0]*s, a[1]*s, a[2]*s],
+    dot: (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2],
+    cross: (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]],
+    len: (a) => Math.hypot(a[0], a[1], a[2]),
+    norm: (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0]/l, a[1]/l, a[2]/l]; }
+  };
+
+  function matMul(A, B) {
+    const C = new Array(9).fill(0);
+    for (let r = 0; r < 3; r++)
+      for (let c = 0; c < 3; c++)
+        C[r*3+c] = A[r*3]*B[c] + A[r*3+1]*B[3+c] + A[r*3+2]*B[6+c];
+    return C;
+  }
+  function matVec(M, v) {
+    return [
+      M[0]*v[0] + M[1]*v[1] + M[2]*v[2],
+      M[3]*v[0] + M[4]*v[1] + M[5]*v[2],
+      M[6]*v[0] + M[7]*v[1] + M[8]*v[2]
+    ];
+  }
+  function matRot(axis, angleRad) {
+    const [x, y, z] = V3.norm(axis);
+    const c = Math.cos(angleRad), s = Math.sin(angleRad), t = 1 - c;
+    return [
+      t*x*x + c,   t*x*y - s*z, t*x*z + s*y,
+      t*x*y + s*z, t*y*y + c,   t*y*z - s*x,
+      t*x*z - s*y, t*y*z + s*x, t*z*z + c
+    ];
+  }
+  function matRefl(normal) {
+    const [x, y, z] = V3.norm(normal);
+    return [
+      1-2*x*x, -2*x*y,  -2*x*z,
+      -2*x*y,  1-2*y*y, -2*y*z,
+      -2*x*z,  -2*y*z,  1-2*z*z
+    ];
+  }
+  const MAT_I = [1,0,0, 0,1,0, 0,0,1];
+  const MAT_INV = [-1,0,0, 0,-1,0, 0,0,-1];
+  function matRotoInv(axis, n) { return matMul(MAT_INV, matRot(axis, 2*Math.PI/n)); }
+
+  function matKey(M) {
+    return M.map(v => Math.round(v * 1000) === 0 ? '0' : String(Math.round(v * 1000))).join(',');
+  }
+  function generateGroup(generators) {
+    const map = new Map();
+    const queue = [MAT_I];
+    map.set(matKey(MAT_I), MAT_I);
+    while (queue.length > 0 && map.size < 64) {
+      const cur = queue.shift();
+      for (const g of generators) {
+        const nxt = matMul(cur, g);
+        const k = matKey(nxt);
+        if (!map.has(k)) {
+          map.set(k, nxt);
+          queue.push(nxt);
+        }
+      }
+    }
+    return Array.from(map.values());
+  }
+
+  /* =========================================================================
+     2. ALL 32 CRYSTALLOGRAPHIC POINT GROUPS DATASET
+     ========================================================================= */
+  const SLOT_HEX = { 1: '#EF4444', 2: '#38BDF8', 3: '#10B981', 4: '#E6C675' };
+
+  const D_X = [1,0,0], D_Y = [0,1,0], D_Z = [0,0,1];
+  const D_111 = [1,1,1], D_1m11 = [1,-1,1], D_m111 = [-1,1,1], D_11m1 = [1,1,-1];
+  const D_110 = [1,1,0], D_1m10 = [1,-1,0], D_101 = [1,0,1], D_10m1 = [1,0,-1], D_011 = [0,1,1], D_01m1 = [0,1,-1];
+  const hexDir = (deg) => [Math.cos(deg*Math.PI/180), Math.sin(deg*Math.PI/180), 0];
+
+  const LAUE_SET = new Set(['m3̄','m3̄m','4/m','4/mmm','mmm','6/m','6/mmm','3̄','3̄m','2/m','1̄']);
+  const HOLO_SET = new Set(['m3̄m','4/mmm','mmm','6/mmm','3̄m','2/m','1̄']);
+  const MIRROR_ONLY_SET = new Set(['4mm','mm2','6mm','3m','m']);
+  const CHIRAL_SET = new Set(['23','432','4','422','222','6','622','3','32','2','1']);
+  const PYRO_SET = new Set(['1','2','m','mm2','4','4mm','3','3m','6','6mm']);
+
+  function buildPointGroups() {
+    const raw = [
+      // CUBIC (5)
+      {
+        hm:'23', sys:'Cubic', slots:[{t:'2',s:1},{t:'3',s:2}], mp:'0 + 0 = 0 MP',
+        gens:[matRot(D_X,Math.PI), matRot(D_Y,Math.PI), matRot(D_111,2*Math.PI/3)],
+        planes:[],
+        axes:[
+          {d:D_X,o:2,ri:false,s:1,lbl:'[100]'},{d:D_Y,o:2,ri:false,s:1,lbl:'[010]'},{d:D_Z,o:2,ri:false,s:1,lbl:'[001]'},
+          {d:D_111,o:3,ri:false,s:2,lbl:'[111]'},{d:D_1m11,o:3,ri:false,s:2,lbl:'[1-11]'},{d:D_m111,o:3,ri:false,s:2,lbl:'[-111]'},{d:D_11m1,o:3,ri:false,s:2,lbl:'[11-1]'}
+        ]
+      },
+      {
+        hm:'m3̄', sys:'Cubic', slots:[{t:'m',s:1},{t:'3̄',s:2}], mp:'3 + 0 = 3 MP',
+        gens:[matRefl(D_X), matRefl(D_Y), matRefl(D_Z), matRotoInv(D_111,3)],
+        planes:[{n:D_X,s:1,lbl:'(100)'},{n:D_Y,s:1,lbl:'(010)'},{n:D_Z,s:1,lbl:'(001)'}],
+        axes:[
+          {d:D_X,o:2,ri:false,s:1,lbl:'[100]'},{d:D_Y,o:2,ri:false,s:1,lbl:'[010]'},{d:D_Z,o:2,ri:false,s:1,lbl:'[001]'},
+          {d:D_111,o:3,ri:true,s:2,lbl:'[111]'},{d:D_1m11,o:3,ri:true,s:2,lbl:'[1-11]'},{d:D_m111,o:3,ri:true,s:2,lbl:'[-111]'},{d:D_11m1,o:3,ri:true,s:2,lbl:'[11-1]'}
+        ]
+      },
+      {
+        hm:'432', sys:'Cubic', slots:[{t:'4',s:1},{t:'3',s:2},{t:'2',s:3}], mp:'0 + 0 = 0 MP',
+        gens:[matRot(D_Z,Math.PI/2), matRot(D_111,2*Math.PI/3)],
+        planes:[],
+        axes:[
+          {d:D_X,o:4,ri:false,s:1,lbl:'[100]'},{d:D_Y,o:4,ri:false,s:1,lbl:'[010]'},{d:D_Z,o:4,ri:false,s:1,lbl:'[001]'},
+          {d:D_111,o:3,ri:false,s:2,lbl:'[111]'},{d:D_1m11,o:3,ri:false,s:2,lbl:'[1-11]'},{d:D_m111,o:3,ri:false,s:2,lbl:'[-111]'},{d:D_11m1,o:3,ri:false,s:2,lbl:'[11-1]'},
+          {d:D_110,o:2,ri:false,s:3,lbl:'[110]'},{d:D_1m10,o:2,ri:false,s:3,lbl:'[1-10]'},{d:D_101,o:2,ri:false,s:3,lbl:'[101]'},{d:D_10m1,o:2,ri:false,s:3,lbl:'[10-1]'},{d:D_011,o:2,ri:false,s:3,lbl:'[011]'},{d:D_01m1,o:2,ri:false,s:3,lbl:'[01-1]'}
+        ]
+      },
+      {
+        hm:'4̄3m', sys:'Cubic', slots:[{t:'4̄',s:1},{t:'3',s:2},{t:'m',s:3}], mp:'0 + 6 = 6 MP',
+        gens:[matRotoInv(D_Z,4), matRot(D_111,2*Math.PI/3)],
+        planes:[
+          {n:D_110,s:3,lbl:'(110)'},{n:D_1m10,s:3,lbl:'(1-10)'},{n:D_101,s:3,lbl:'(101)'},
+          {n:D_10m1,s:3,lbl:'(10-1)'},{n:D_011,s:3,lbl:'(011)'},{n:D_01m1,s:3,lbl:'(01-1)'}
+        ],
+        axes:[
+          {d:D_X,o:4,ri:true,s:1,lbl:'[100]'},{d:D_Y,o:4,ri:true,s:1,lbl:'[010]'},{d:D_Z,o:4,ri:true,s:1,lbl:'[001]'},
+          {d:D_111,o:3,ri:false,s:2,lbl:'[111]'},{d:D_1m11,o:3,ri:false,s:2,lbl:'[1-11]'},{d:D_m111,o:3,ri:false,s:2,lbl:'[-111]'},{d:D_11m1,o:3,ri:false,s:2,lbl:'[11-1]'}
+        ]
+      },
+      {
+        hm:'m3̄m', sys:'Cubic', slots:[{t:'m',s:1},{t:'3̄',s:2},{t:'m',s:3}], mp:'3 + 6 = 9 MP',
+        gens:[matRot(D_Z,Math.PI/2), matRot(D_111,2*Math.PI/3), MAT_INV],
+        planes:[
+          {n:D_X,s:1,lbl:'(100)'},{n:D_Y,s:1,lbl:'(010)'},{n:D_Z,s:1,lbl:'(001)'},
+          {n:D_110,s:3,lbl:'(110)'},{n:D_1m10,s:3,lbl:'(1-10)'},{n:D_101,s:3,lbl:'(101)'},
+          {n:D_10m1,s:3,lbl:'(10-1)'},{n:D_011,s:3,lbl:'(011)'},{n:D_01m1,s:3,lbl:'(01-1)'}
+        ],
+        axes:[
+          {d:D_X,o:4,ri:false,s:1,lbl:'[100]'},{d:D_Y,o:4,ri:false,s:1,lbl:'[010]'},{d:D_Z,o:4,ri:false,s:1,lbl:'[001]'},
+          {d:D_111,o:3,ri:true,s:2,lbl:'[111]'},{d:D_1m11,o:3,ri:true,s:2,lbl:'[1-11]'},{d:D_m111,o:3,ri:true,s:2,lbl:'[-111]'},{d:D_11m1,o:3,ri:true,s:2,lbl:'[11-1]'},
+          {d:D_110,o:2,ri:false,s:3,lbl:'[110]'},{d:D_1m10,o:2,ri:false,s:3,lbl:'[1-10]'},{d:D_101,o:2,ri:false,s:3,lbl:'[101]'},{d:D_10m1,o:2,ri:false,s:3,lbl:'[10-1]'},{d:D_011,o:2,ri:false,s:3,lbl:'[011]'},{d:D_01m1,o:2,ri:false,s:3,lbl:'[01-1]'}
+        ]
+      },
+
+      // TETRAGONAL (7)
+      {
+        hm:'4', sys:'Tetragonal', slots:[{t:'4',s:1}], mp:'0 + 0 + 0 = 0 MP',
+        gens:[matRot(D_Z,Math.PI/2)], planes:[], axes:[{d:D_Z,o:4,ri:false,s:1,lbl:'[001]'}]
+      },
+      {
+        hm:'4̄', sys:'Tetragonal', slots:[{t:'4̄',s:1}], mp:'0 + 0 + 0 = 0 MP',
+        gens:[matRotoInv(D_Z,4)], planes:[], axes:[{d:D_Z,o:4,ri:true,s:1,lbl:'[001]'}]
+      },
+      {
+        hm:'4/m', sys:'Tetragonal', slots:[{t:'4/m',s:1}], mp:'1 + 0 + 0 = 1 MP',
+        gens:[matRot(D_Z,Math.PI/2), matRefl(D_Z)],
+        planes:[{n:D_Z,s:1,lbl:'(001)'}], axes:[{d:D_Z,o:4,ri:false,s:1,lbl:'[001]'}]
+      },
+      {
+        hm:'422', sys:'Tetragonal', slots:[{t:'4',s:1},{t:'2',s:2},{t:'2',s:3}], mp:'0 + 0 + 0 = 0 MP',
+        gens:[matRot(D_Z,Math.PI/2), matRot(D_X,Math.PI)],
+        planes:[],
+        axes:[
+          {d:D_Z,o:4,ri:false,s:1,lbl:'[001]'},
+          {d:D_X,o:2,ri:false,s:2,lbl:'[100]'},{d:D_Y,o:2,ri:false,s:2,lbl:'[010]'},
+          {d:D_110,o:2,ri:false,s:3,lbl:'[110]'},{d:D_1m10,o:2,ri:false,s:3,lbl:'[1-10]'}
+        ]
+      },
+      {
+        hm:'4mm', sys:'Tetragonal', slots:[{t:'4',s:1},{t:'m',s:2},{t:'m',s:3}], mp:'0 + 2 + 2 = 4 MP',
+        gens:[matRot(D_Z,Math.PI/2), matRefl(D_X)],
+        planes:[
+          {n:D_X,s:2,lbl:'(100)'},{n:D_Y,s:2,lbl:'(010)'},
+          {n:D_110,s:3,lbl:'(110)'},{n:D_1m10,s:3,lbl:'(1-10)'}
+        ],
+        axes:[{d:D_Z,o:4,ri:false,s:1,lbl:'[001]'}]
+      },
+      {
+        hm:'4̄2m', sys:'Tetragonal', slots:[{t:'4̄',s:1},{t:'2',s:2},{t:'m',s:3}], mp:'0 + 0 + 2 = 2 MP',
+        gens:[matRotoInv(D_Z,4), matRot(D_X,Math.PI)],
+        planes:[{n:D_110,s:3,lbl:'(110)'},{n:D_1m10,s:3,lbl:'(1-10)'}],
+        axes:[
+          {d:D_Z,o:4,ri:true,s:1,lbl:'[001]'},
+          {d:D_X,o:2,ri:false,s:2,lbl:'[100]'},{d:D_Y,o:2,ri:false,s:2,lbl:'[010]'}
+        ]
+      },
+      {
+        hm:'4/mmm', sys:'Tetragonal', slots:[{t:'4/m',s:1},{t:'m',s:2},{t:'m',s:3}], mp:'1 + 2 + 2 = 5 MP',
+        gens:[matRot(D_Z,Math.PI/2), matRot(D_X,Math.PI), MAT_INV],
+        planes:[
+          {n:D_Z,s:1,lbl:'(001)'},
+          {n:D_X,s:2,lbl:'(100)'},{n:D_Y,s:2,lbl:'(010)'},
+          {n:D_110,s:3,lbl:'(110)'},{n:D_1m10,s:3,lbl:'(1-10)'}
+        ],
+        axes:[
+          {d:D_Z,o:4,ri:false,s:1,lbl:'[001]'},
+          {d:D_X,o:2,ri:false,s:2,lbl:'[100]'},{d:D_Y,o:2,ri:false,s:2,lbl:'[010]'},
+          {d:D_110,o:2,ri:false,s:3,lbl:'[110]'},{d:D_1m10,o:2,ri:false,s:3,lbl:'[1-10]'}
+        ]
+      },
+
+      // ORTHORHOMBIC (3)
+      {
+        hm:'222', sys:'Orthorhombic', slots:[{t:'2',s:1},{t:'2',s:2},{t:'2',s:3}], mp:'0 + 0 + 0 = 0 MP',
+        gens:[matRot(D_X,Math.PI), matRot(D_Y,Math.PI)],
+        planes:[],
+        axes:[{d:D_X,o:2,ri:false,s:1,lbl:'[100]'},{d:D_Y,o:2,ri:false,s:2,lbl:'[010]'},{d:D_Z,o:2,ri:false,s:3,lbl:'[001]'}]
+      },
+      {
+        hm:'mm2', sys:'Orthorhombic', slots:[{t:'m',s:1},{t:'m',s:2},{t:'2',s:3}], mp:'1 + 1 + 0 = 2 MP',
+        gens:[matRefl(D_X), matRefl(D_Y)],
+        planes:[{n:D_X,s:1,lbl:'(100)'},{n:D_Y,s:2,lbl:'(010)'}],
+        axes:[{d:D_Z,o:2,ri:false,s:3,lbl:'[001]'}]
+      },
+      {
+        hm:'mmm', sys:'Orthorhombic', slots:[{t:'m',s:1},{t:'m',s:2},{t:'m',s:3}], mp:'1 + 1 + 1 = 3 MP',
+        gens:[matRefl(D_X), matRefl(D_Y), matRefl(D_Z)],
+        planes:[{n:D_X,s:1,lbl:'(100)'},{n:D_Y,s:2,lbl:'(010)'},{n:D_Z,s:3,lbl:'(001)'}],
+        axes:[{d:D_X,o:2,ri:false,s:1,lbl:'[100]'},{d:D_Y,o:2,ri:false,s:2,lbl:'[010]'},{d:D_Z,o:2,ri:false,s:3,lbl:'[001]'}]
+      },
+
+      // HEXAGONAL (7)
+      {
+        hm:'6', sys:'Hexagonal', slots:[{t:'6',s:1}], mp:'0 + 0 + 0 = 0 MP',
+        gens:[matRot(D_Z,Math.PI/3)], planes:[], axes:[{d:D_Z,o:6,ri:false,s:1,lbl:'[0001]'}]
+      },
+      {
+        hm:'6̄', sys:'Hexagonal', slots:[{t:'6̄',s:1}], mp:'1 + 0 + 0 = 1 MP',
+        gens:[matRotoInv(D_Z,6)], planes:[{n:D_Z,s:1,lbl:'(0001)'}], axes:[{d:D_Z,o:6,ri:true,s:1,lbl:'[0001]'}]
+      },
+      {
+        hm:'6/m', sys:'Hexagonal', slots:[{t:'6/m',s:1}], mp:'1 + 0 + 0 = 1 MP',
+        gens:[matRot(D_Z,Math.PI/3), matRefl(D_Z)],
+        planes:[{n:D_Z,s:1,lbl:'(0001)'}], axes:[{d:D_Z,o:6,ri:false,s:1,lbl:'[0001]'}]
+      },
+      {
+        hm:'622', sys:'Hexagonal', slots:[{t:'6',s:1},{t:'2',s:2},{t:'2',s:3}], mp:'0 + 0 + 0 = 0 MP',
+        gens:[matRot(D_Z,Math.PI/3), matRot(hexDir(0),Math.PI)],
+        planes:[],
+        axes:[
+          {d:D_Z,o:6,ri:false,s:1,lbl:'[0001]'},
+          {d:hexDir(0),o:2,ri:false,s:2,lbl:'a1 [100]'},{d:hexDir(60),o:2,ri:false,s:2,lbl:'a3 [110]'},{d:hexDir(120),o:2,ri:false,s:2,lbl:'a2 [010]'},
+          {d:hexDir(30),o:2,ri:false,s:3,lbl:'[210]'},{d:hexDir(90),o:2,ri:false,s:3,lbl:'[120]'},{d:hexDir(150),o:2,ri:false,s:3,lbl:'[-110]'}
+        ]
+      },
+      {
+        hm:'6mm', sys:'Hexagonal', slots:[{t:'6',s:1},{t:'m',s:2},{t:'m',s:3}], mp:'0 + 3 + 3 = 6 MP',
+        gens:[matRot(D_Z,Math.PI/3), matRefl(hexDir(0))],
+        planes:[
+          {n:hexDir(0),s:2,lbl:'(2-1-10)'},{n:hexDir(60),s:2,lbl:'(11-20)'},{n:hexDir(120),s:2,lbl:'(-12-10)'},
+          {n:hexDir(30),s:3,lbl:'(10-10)'},{n:hexDir(90),s:3,lbl:'(01-10)'},{n:hexDir(150),s:3,lbl:'(-1100)'}
+        ],
+        axes:[{d:D_Z,o:6,ri:false,s:1,lbl:'[0001]'}]
+      },
+      {
+        hm:'6̄m2', sys:'Hexagonal', slots:[{t:'6̄',s:1},{t:'m',s:2},{t:'2',s:3}], mp:'1 + 3 + 0 = 4 MP',
+        gens:[matRotoInv(D_Z,6), matRefl(hexDir(0))],
+        planes:[
+          {n:D_Z,s:1,lbl:'(0001)'},
+          {n:hexDir(0),s:2,lbl:'(2-1-10)'},{n:hexDir(60),s:2,lbl:'(11-20)'},{n:hexDir(120),s:2,lbl:'(-12-10)'}
+        ],
+        axes:[
+          {d:D_Z,o:6,ri:true,s:1,lbl:'[0001]'},
+          {d:hexDir(30),o:2,ri:false,s:3,lbl:'[210]'},{d:hexDir(90),o:2,ri:false,s:3,lbl:'[120]'},{d:hexDir(150),o:2,ri:false,s:3,lbl:'[-110]'}
+        ]
+      },
+      {
+        hm:'6/mmm', sys:'Hexagonal', slots:[{t:'6/m',s:1},{t:'m',s:2},{t:'m',s:3}], mp:'1 + 3 + 3 = 7 MP',
+        gens:[matRot(D_Z,Math.PI/3), matRot(hexDir(0),Math.PI), MAT_INV],
+        planes:[
+          {n:D_Z,s:1,lbl:'(0001)'},
+          {n:hexDir(0),s:2,lbl:'(2-1-10)'},{n:hexDir(60),s:2,lbl:'(11-20)'},{n:hexDir(120),s:2,lbl:'(-12-10)'},
+          {n:hexDir(30),s:3,lbl:'(10-10)'},{n:hexDir(90),s:3,lbl:'(01-10)'},{n:hexDir(150),s:3,lbl:'(-1100)'}
+        ],
+        axes:[
+          {d:D_Z,o:6,ri:false,s:1,lbl:'[0001]'},
+          {d:hexDir(0),o:2,ri:false,s:2,lbl:'a1 [100]'},{d:hexDir(60),o:2,ri:false,s:2,lbl:'a3 [110]'},{d:hexDir(120),o:2,ri:false,s:2,lbl:'a2 [010]'},
+          {d:hexDir(30),o:2,ri:false,s:3,lbl:'[210]'},{d:hexDir(90),o:2,ri:false,s:3,lbl:'[120]'},{d:hexDir(150),o:2,ri:false,s:3,lbl:'[-110]'}
+        ]
+      },
+
+      // TRIGONAL (5)
+      {
+        hm:'3', sys:'Trigonal', slots:[{t:'3',s:1}], mp:'0 + 0 = 0 MP',
+        gens:[matRot(D_Z,2*Math.PI/3)], planes:[], axes:[{d:D_Z,o:3,ri:false,s:1,lbl:'[0001]'}]
+      },
+      {
+        hm:'3̄', sys:'Trigonal', slots:[{t:'3̄',s:1}], mp:'0 + 0 = 0 MP',
+        gens:[matRotoInv(D_Z,3)], planes:[], axes:[{d:D_Z,o:3,ri:true,s:1,lbl:'[0001]'}]
+      },
+      {
+        hm:'32', sys:'Trigonal', slots:[{t:'3',s:1},{t:'2',s:2}], mp:'0 + 0 = 0 MP',
+        gens:[matRot(D_Z,2*Math.PI/3), matRot(hexDir(0),Math.PI)],
+        planes:[],
+        axes:[
+          {d:D_Z,o:3,ri:false,s:1,lbl:'[0001]'},
+          {d:hexDir(0),o:2,ri:false,s:2,lbl:'a1'},{d:hexDir(60),o:2,ri:false,s:2,lbl:'a3'},{d:hexDir(120),o:2,ri:false,s:2,lbl:'a2'}
+        ]
+      },
+      {
+        hm:'3m', sys:'Trigonal', slots:[{t:'3',s:1},{t:'m',s:2}], mp:'0 + 3 = 3 MP',
+        gens:[matRot(D_Z,2*Math.PI/3), matRefl(hexDir(0))],
+        planes:[{n:hexDir(0),s:2,lbl:'(2-1-10)'},{n:hexDir(60),s:2,lbl:'(11-20)'},{n:hexDir(120),s:2,lbl:'(-12-10)'}],
+        axes:[{d:D_Z,o:3,ri:false,s:1,lbl:'[0001]'}]
+      },
+      {
+        hm:'3̄m', sys:'Trigonal', slots:[{t:'3̄',s:1},{t:'m',s:2}], mp:'0 + 3 = 3 MP',
+        gens:[matRotoInv(D_Z,3), matRefl(hexDir(0))],
+        planes:[{n:hexDir(0),s:2,lbl:'(2-1-10)'},{n:hexDir(60),s:2,lbl:'(11-20)'},{n:hexDir(120),s:2,lbl:'(-12-10)'}],
+        axes:[
+          {d:D_Z,o:3,ri:true,s:1,lbl:'[0001]'},
+          {d:hexDir(0),o:2,ri:false,s:2,lbl:'a1'},{d:hexDir(60),o:2,ri:false,s:2,lbl:'a3'},{d:hexDir(120),o:2,ri:false,s:2,lbl:'a2'}
+        ]
+      },
+
+      // MONOCLINIC (3) — c-axis unique setting (gamma = 105° in xy)
+      {
+        hm:'2', sys:'Monoclinic', slots:[{t:'2',s:1}], mp:'0 MP (c-unique)',
+        gens:[matRot(D_Z,Math.PI)], planes:[], axes:[{d:D_Z,o:2,ri:false,s:1,lbl:'[001] unique'}]
+      },
+      {
+        hm:'m', sys:'Monoclinic', slots:[{t:'m',s:1}], mp:'1 MP (c-unique)',
+        gens:[matRefl(D_Z)], planes:[{n:D_Z,s:1,lbl:'(001) unique'}], axes:[]
+      },
+      {
+        hm:'2/m', sys:'Monoclinic', slots:[{t:'2/m',s:1}], mp:'1 MP (c-unique)',
+        gens:[matRot(D_Z,Math.PI), matRefl(D_Z)],
+        planes:[{n:D_Z,s:1,lbl:'(001) unique'}], axes:[{d:D_Z,o:2,ri:false,s:1,lbl:'[001] unique'}]
+      },
+
+      // TRICLINIC (2)
+      {
+        hm:'1', sys:'Triclinic', slots:[{t:'1',s:1}], mp:'0 MP',
+        gens:[MAT_I], planes:[], axes:[]
+      },
+      {
+        hm:'1̄', sys:'Triclinic', slots:[{t:'1̄',s:1}], mp:'0 MP (Inversion only)',
+        gens:[MAT_INV], planes:[], axes:[]
+      }
+    ];
+
+    return raw.map((pg, idx) => {
+      const matrices = generateGroup(pg.gens);
+      const hasInv = matrices.some(m => matKey(m) === matKey(MAT_INV));
+      return {
+        idx,
+        hm: pg.hm,
+        sys: pg.sys,
+        slots: pg.slots,
+        mp: pg.mp,
+        matrices,
+        order: matrices.length,
+        hasInv,
+        laue: LAUE_SET.has(pg.hm),
+        holo: HOLO_SET.has(pg.hm),
+        mirrorOnly: MIRROR_ONLY_SET.has(pg.hm),
+        piezoExempt: pg.hm === '432',
+        chiral: CHIRAL_SET.has(pg.hm),
+        piezo: !hasInv && pg.hm !== '432',
+        pyro: PYRO_SET.has(pg.hm),
+        planes: pg.planes.map((p, i) => ({ id: i, n: V3.norm(p.n), slot: p.s, lbl: p.lbl })),
+        axes: pg.axes.map((a, i) => ({ id: i, d: V3.norm(a.d), order: a.o, ri: a.ri, slot: a.s, lbl: a.lbl }))
+      };
+    });
+  }
+
+
+  const SYSTEM_INFO = {
+    'Cubic':        { axes: 'a = b = c; α = β = γ = 90°', optics: 'Isotropic' },
+    'Tetragonal':   { axes: 'a = b ≠ c; α = β = γ = 90°', optics: 'Uniaxial' },
+    'Orthorhombic': { axes: 'a ≠ b ≠ c; α = β = γ = 90°', optics: 'Biaxial' },
+    'Hexagonal':    { axes: 'a₁ = a₂ = a₃ ≠ c; α = β = 90°, γ = 120°', optics: 'Uniaxial' },
+    'Trigonal':     { axes: 'a₁ = a₂ = a₃ ≠ c; α = β = 90°, γ = 120°', optics: 'Uniaxial' },
+    'Monoclinic':   { axes: 'a ≠ b ≠ c; α = γ = 90°, β ≠ 90°', optics: 'Biaxial' },
+    'Triclinic':    { axes: 'a ≠ b ≠ c; α ≠ β ≠ γ ≠ 90°', optics: 'Biaxial' }
+  };
+
+  const PG_EDU = {
+    '23':    { sch: 'T',       cls: 'Tetartoidal',               minerals: 'Ullmannite, Langbeinite' },
+    'm3̄':   { sch: 'Tₕ',      cls: 'Diploidal',                 minerals: 'Pyrite, Cobaltite, Sperrylite' },
+    '432':   { sch: 'O',       cls: 'Gyroidal',                  minerals: 'Cuprite (rare), Petzite' },
+    '4̄3m':  { sch: 'T_d',     cls: 'Hextetrahedral',            minerals: 'Sphalerite, Tetrahedrite, Boracite' },
+    'm3̄m':  { sch: 'Oₕ',      cls: 'Hexoctahedral',             minerals: 'Galena, Halite, Fluorite, Garnet, Magnetite' },
+    '4':     { sch: 'C₄',      cls: 'Tetragonal-pyramidal',      minerals: 'Wulfenite, Pinnoite' },
+    '4̄':    { sch: 'S₄',      cls: 'Tetragonal-disphenoidal',   minerals: 'Cahnite, Tugtupite' },
+    '4/m':   { sch: 'C₄ₕ',     cls: 'Tetragonal-dipyramidal',    minerals: 'Scheelite, Scapolite, Fergusonite' },
+    '422':   { sch: 'D₄',      cls: 'Tetragonal-trapezohedral',  minerals: 'Low Cristobalite, Wardite' },
+    '4mm':   { sch: 'C₄ᵥ',     cls: 'Ditetragonal-pyramidal',    minerals: 'Diaboleite, Fresnoite' },
+    '4̄2m':  { sch: 'D₂_d',    cls: 'Tetragonal-scalenohedral',  minerals: 'Chalcopyrite, Stannite, Melilite' },
+    '4/mmm': { sch: 'D₄ₕ',     cls: 'Ditetragonal-dipyramidal',  minerals: 'Zircon, Rutile, Cassiterite, Vesuvianite' },
+    '222':   { sch: 'D₂',      cls: 'Rhombic-disphenoidal',      minerals: 'Epsomite, Austinite' },
+    'mm2':   { sch: 'C₂ᵥ',     cls: 'Rhombic-pyramidal',         minerals: 'Hemimorphite, Prehnite, Natrolite' },
+    'mmm':   { sch: 'D₂ₕ',     cls: 'Rhombic-dipyramidal',       minerals: 'Olivine, Barite, Topaz, Aragonite, Andalusite' },
+    '6':     { sch: 'C₆',      cls: 'Hexagonal-pyramidal',       minerals: 'Nepheline, Cancrinite' },
+    '6̄':    { sch: 'C₃ₕ',     cls: 'Trigonal-dipyramidal',      minerals: 'Laurelite, Liottite' },
+    '6/m':   { sch: 'C₆ₕ',     cls: 'Hexagonal-dipyramidal',     minerals: 'Apatite, Pyromorphite, Vanadinite' },
+    '622':   { sch: 'D₆',      cls: 'Hexagonal-trapezohedral',   minerals: 'High Quartz (β-Quartz), Kalsilite' },
+    '6mm':   { sch: 'C₆ᵥ',     cls: 'Dihexagonal-pyramidal',     minerals: 'Wurtzite, Greenockite, Zincite' },
+    '6̄m2':  { sch: 'D₃ₕ',     cls: 'Ditrigonal-dipyramidal',    minerals: 'Benitoite, Bastnäsite' },
+    '6/mmm': { sch: 'D₆ₕ',     cls: 'Dihexagonal-dipyramidal',   minerals: 'Beryl, Graphite, Molybdenite, Pyrrhotite' },
+    '3':     { sch: 'C₃',      cls: 'Trigonal-pyramidal',        minerals: 'Gratonite, Carlinite' },
+    '3̄':    { sch: 'S₆ (C₃ᵢ)',cls: 'Rhombohedral',              minerals: 'Dolomite, Ilmenite, Dioptase' },
+    '32':    { sch: 'D₃',      cls: 'Trigonal-trapezohedral',    minerals: 'Low Quartz (α-Quartz), Cinnabar' },
+    '3m':    { sch: 'C₃ᵥ',     cls: 'Ditrigonal-pyramidal',      minerals: 'Tourmaline, Pyrargyrite, Proustite' },
+    '3̄m':   { sch: 'D₃_d',    cls: 'Hexagonal-scalenohedral',   minerals: 'Calcite, Corundum, Hematite, Siderite' },
+    '2':     { sch: 'C₂',      cls: 'Sphenoidal',                minerals: 'Pickeringite, Halotrichite' },
+    'm':     { sch: 'Cₛ',      cls: 'Domatic',                   minerals: 'Clinohedrite, Scolecite' },
+    '2/m':   { sch: 'C₂ₕ',     cls: 'Prismatic',                 minerals: 'Orthoclase, Gypsum, Hornblende, Augite, Mica' },
+    '1':     { sch: 'C₁',      cls: 'Pedial',                    minerals: 'Kaolinite, Axinite (rare)' },
+    '1̄':    { sch: 'Cᵢ',      cls: 'Pinacoidal',                minerals: 'Plagioclase, Microcline, Kyanite, Wollastonite' }
+  };
+
+  const POINT_GROUPS = buildPointGroups();
+  const SYSTEMS = ['Cubic','Tetragonal','Orthorhombic','Hexagonal','Trigonal','Monoclinic','Triclinic'];
+
+  /* =========================================================================
+     3. CRYSTAL POLYHEDRON HULLS (HALF-SPACE PLANES: [nx, ny, nz, d])
+     ========================================================================= */
+  function getHullPlanes(sys) {
+    if (sys === 'Cubic') {
+      return [
+        [1,0,0,0.88],[-1,0,0,0.88],[0,1,0,0.88],[0,-1,0,0.88],[0,0,1,0.88],[0,0,-1,0.88]
+      ];
+    }
+    if (sys === 'Tetragonal') {
+      return [
+        [1,0,0,0.78],[-1,0,0,0.78],[0,1,0,0.78],[0,-1,0,0.78],[0,0,1,1.12],[0,0,-1,1.12]
+      ];
+    }
+    if (sys === 'Orthorhombic') {
+      return [
+        [1,0,0,0.68],[-1,0,0,0.68],[0,1,0,0.92],[0,-1,0,0.92],[0,0,1,1.15],[0,0,-1,1.15]
+      ];
+    }
+    if (sys === 'Hexagonal' || sys === 'Trigonal') {
+      const planes = [[0,0,1,1.08],[0,0,-1,1.08]];
+      for (let i = 0; i < 6; i++) {
+        const a = (30 + i * 60) * Math.PI / 180;
+        planes.push([Math.cos(a), Math.sin(a), 0, 0.85]);
+      }
+      return planes;
+    }
+    if (sys === 'Monoclinic') {
+      // Oblique prism in xy (gamma = 105 deg) with vertical c-axis unique
+      const n1 = V3.norm([1, 0, 0]);
+      const n2 = V3.norm([Math.cos(105*Math.PI/180), Math.sin(105*Math.PI/180), 0]);
+      return [
+        [n1[0],n1[1],0,0.78],[-n1[0],-n1[1],0,0.78],
+        [n2[0],n2[1],0,0.88],[-n2[0],-n2[1],0,0.88],
+        [0,0,1,1.08],[0,0,-1,1.08]
+      ];
+    }
+    // Triclinic: obliquely sheared parallelepiped
+    const n1 = V3.norm([1, 0.18, 0.12]);
+    const n2 = V3.norm([-0.25, 1, 0.22]);
+    const n3 = V3.norm([0.2, -0.22, 1]);
+    return [
+      [n1[0],n1[1],n1[2],0.75],[-n1[0],-n1[1],-n1[2],0.75],
+      [n2[0],n2[1],n2[2],0.85],[-n2[0],-n2[1],-n2[2],0.85],
+      [n3[0],n3[1],n3[2],0.98],[-n3[0],-n3[1],-n3[2],0.98]
+    ];
+  }
+
+  /* =========================================================================
+     4. APPLICATION STATE
+     ========================================================================= */
+  const state = {
+    pg: POINT_GROUPS.find(p => p.hm === '4/mmm'),
+    filter: 'all',
+    searchQuery: '',
+    mode: 'studio', // 'studio' | 'poster'
+    lightMode: false,
+    camTheta: 0.62,
+    camPhi: 0.44,
+    camDist: 4.3,
+    autoRotate: false,
+    showPlanes: true,
+    showAxes: true,
+    showPoles3D: true,
+    showPoles2D: true,
+    showWulff: true,
+    isolatedSlot: 0, // 0=all, 1, 2, 3
+    selected: null,  // { type: 'plane'|'axis'|'inv', idx: number }
+    hovered: null,   // { type: 'plane'|'axis'|'inv', idx: number }
+    seedPole: V3.norm([0.42, 0.22, 0.88]),
+    anim: { active: false, startTime: 0, duration: 1800, trail: [] }
+  };
+
+  /* =========================================================================
+     5. WEBGL ANALYTICAL PER-PIXEL RAYCASTER
+     ========================================================================= */
+  const glCanvas = document.getElementById('glCanvas');
+  const overlay2d = document.getElementById('overlay2dCanvas');
+  const gl = glCanvas.getContext('webgl', { alpha: true, antialias: true, preserveDrawingBuffer: true });
+
+  const VS_SRC = `
+    attribute vec2 aPos;
+    varying vec2 vUv;
+    void main() {
+      vUv = aPos;
+      gl_Position = vec4(aPos, 0.0, 1.0);
+    }
+  `;
+
+  const FS_SRC = `
+    precision highp float;
+    varying vec2 vUv;
+
+    uniform vec3 uCamPos;
+    uniform vec3 uCamRight;
+    uniform vec3 uCamUp;
+    uniform vec3 uCamFwd;
+    uniform float uAspect;
+    uniform float uTime;
+    uniform int uLightMode;
+    uniform int uTransparentBg;
+
+    uniform vec4 uHullPlanes[8];
+    uniform int uNumHull;
+
+    uniform vec4 uMirrors[10]; // xyz=normal, w=slot
+    uniform int uNumMirrors;
+    uniform int uShowMirrors;
+
+    uniform vec4 uAxes[14];    // xyz=dir, w=slot
+    uniform int uNumAxes;
+    uniform int uShowAxes;
+
+    uniform int uHasInv;
+
+    uniform vec4 uPoles[48];   // xyz=pos, w=1.0
+    uniform int uNumPoles;
+    uniform int uShowPoles;
+
+    uniform vec3 uAnimPole;
+    uniform int uAnimActive;
+
+    uniform int uSelType; // 0=none, 1=mirror, 2=axis, 3=inv
+    uniform int uSelIdx;
+    uniform int uHovType;
+    uniform int uHovIdx;
+    uniform int uIsoSlot;
+
+    vec3 slotColor(int s) {
+      if (s == 1) return vec3(0.937, 0.267, 0.267); // Crimson Red
+      if (s == 2) return vec3(0.220, 0.741, 0.973); // Sky Blue
+      if (s == 3) return vec3(0.063, 0.725, 0.506); // Emerald Green
+      return vec3(0.902, 0.776, 0.459);             // GeoTopia Pyrite Gold
+    }
+
+    // Exact convex polyhedron half-space intersection
+    vec2 intersectHull(vec3 ro, vec3 rd, out vec3 nNear, out vec3 nFar) {
+      float tNear = -1e5;
+      float tFar = 1e5;
+      nNear = vec3(0.0);
+      nFar = vec3(0.0);
+      for (int i = 0; i < 8; i++) {
+        if (i >= uNumHull) break;
+        vec3 n = uHullPlanes[i].xyz;
+        float d = uHullPlanes[i].w;
+        float denom = dot(rd, n);
+        float num = d - dot(ro, n);
+        if (abs(denom) < 1e-6) {
+          if (num < 0.0) return vec2(1.0, -1.0);
+        } else {
+          float t = num / denom;
+          if (denom < 0.0) {
+            if (t > tNear) { tNear = t; nNear = n; }
+          } else {
+            if (t < tFar) { tFar = t; nFar = n; }
+          }
+        }
+      }
+      return vec2(tNear, tFar);
+    }
+
+    // Distance to nearest hull boundary edge for a point on/inside hull
+    float hullEdgeDist(vec3 p) {
+      float d1 = 1e5;
+      float d2 = 1e5;
+      for (int i = 0; i < 8; i++) {
+        if (i >= uNumHull) break;
+        float dist = uHullPlanes[i].w - dot(p, uHullPlanes[i].xyz);
+        if (dist < d1) { d2 = d1; d1 = dist; }
+        else if (dist < d2) { d2 = dist; }
+      }
+      return d2;
+    }
+
+    float hullMinMargin(vec3 p) {
+      float m = 1e5;
+      for (int i = 0; i < 8; i++) {
+        if (i >= uNumHull) break;
+        m = min(m, uHullPlanes[i].w - dot(p, uHullPlanes[i].xyz));
+      }
+      return m;
+    }
+
+    // Ray-cylinder intersection along unit axis d passing through origin
+    float intersectAxis(vec3 ro, vec3 rd, vec3 d, float r, float halfLen, out vec3 outN) {
+      vec3 ra = ro - d * dot(ro, d);
+      vec3 rda = rd - d * dot(rd, d);
+      float a = dot(rda, rda);
+      float b = dot(ra, rda);
+      float c = dot(ra, ra) - r * r;
+      float disc = b*b - a*c;
+      if (disc < 0.0 || a < 1e-6) return -1.0;
+      float t = (-b - sqrt(disc)) / a;
+      if (t < 0.0) return -1.0;
+      vec3 p = ro + rd * t;
+      if (abs(dot(p, d)) > halfLen) return -1.0;
+      outN = normalize(p - d * dot(p, d));
+      return t;
+    }
+
+    float intersectSphere(vec3 ro, vec3 rd, vec3 center, float r, out vec3 outN) {
+      vec3 oc = ro - center;
+      float b = dot(oc, rd);
+      float c = dot(oc, oc) - r * r;
+      float disc = b*b - c;
+      if (disc < 0.0) return -1.0;
+      float t = -b - sqrt(disc);
+      if (t < 0.0) return -1.0;
+      outN = normalize((ro + rd * t) - center);
+      return t;
+    }
+
+    float getEmphasis(int type, int idx, int slot) {
+      bool hasFocus = (uSelType > 0) || (uHovType > 0) || (uIsoSlot > 0);
+      if (!hasFocus) return 1.0;
+      bool isMatch = false;
+      if (uHovType == type && uHovIdx == idx) isMatch = true;
+      if (uSelType == type && uSelIdx == idx) isMatch = true;
+      if (uIsoSlot > 0 && slot == uIsoSlot && uSelType == 0 && uHovType == 0) isMatch = true;
+      return isMatch ? 1.85 : 0.14;
+    }
+
+    void main() {
+      vec2 uv = vec2(vUv.x * uAspect, vUv.y);
+      vec3 ro = uCamPos;
+      vec3 rd = normalize(uCamFwd * 1.95 + uCamRight * uv.x + uCamUp * uv.y);
+      vec3 lightDir = normalize(uCamRight * 0.45 + uCamUp * 0.65 - uCamFwd * 0.6);
+
+      // GeoTopia v5.0 Background (Midnight Navy / Warm Limestone Paper)
+      vec3 bgCol = (uLightMode == 1)
+        ? mix(vec3(0.957, 0.945, 0.910), vec3(0.910, 0.894, 0.847), length(vUv) * 0.55)
+        : mix(vec3(0.043, 0.125, 0.204), vec3(0.024, 0.082, 0.137), length(vUv) * 0.72);
+
+      // STEP A: Opaque Pass (Rotation Axes, Inversion Center, 3D General Poles, Animated Pole)
+      float opaqueT = 1e5;
+      vec3 opaqueCol = vec3(0.0);
+      bool hasOpaque = false;
+
+      if (uShowAxes == 1) {
+        for (int i = 0; i < 14; i++) {
+          if (i >= uNumAxes) break;
+          vec3 ad = uAxes[i].xyz;
+          int slot = int(uAxes[i].w + 0.5);
+          float emph = getEmphasis(2, i, slot);
+          float rad = (emph > 1.2) ? 0.042 : ((emph < 0.5) ? 0.015 : 0.026);
+          vec3 n;
+          float t = intersectAxis(ro, rd, ad, rad, 1.48, n);
+          if (t > 0.0 && t < opaqueT) {
+            float diff = 0.55 + 0.45 * max(dot(n, lightDir), 0.0);
+            float spec = pow(max(dot(reflect(-lightDir, n), -rd), 0.0), 20.0);
+            vec3 baseC = slotColor(slot);
+            if (emph < 0.5) {
+              baseC = mix(bgCol, baseC, 0.35);
+            }
+            vec3 c = baseC * diff + vec3(0.35) * spec;
+            opaqueT = t;
+            opaqueCol = c * ((emph > 1.2) ? (1.15 + 0.15 * sin(uTime * 6.0)) : 1.0);
+            hasOpaque = true;
+          }
+        }
+      }
+
+      if (uHasInv == 1) {
+        float emph = getEmphasis(3, 0, 4);
+        float rad = (emph > 1.2) ? 0.135 : 0.095;
+        vec3 n;
+        float t = intersectSphere(ro, rd, vec3(0.0), rad, n);
+        if (t > 0.0 && t < opaqueT) {
+          float diff = 0.45 + 0.55 * max(dot(n, lightDir), 0.0);
+          float spec = pow(max(dot(reflect(-lightDir, n), -rd), 0.0), 24.0);
+          vec3 c = slotColor(4) * diff + vec3(0.6) * spec;
+          opaqueT = t; opaqueCol = c; hasOpaque = true;
+        }
+      }
+
+      if (uShowPoles == 1) {
+        for (int i = 0; i < 48; i++) {
+          if (i >= uNumPoles) break;
+          vec3 pos = uPoles[i].xyz * 1.45;
+          vec3 n;
+          float t = intersectSphere(ro, rd, pos, 0.045, n);
+          if (t > 0.0 && t < opaqueT) {
+            float diff = 0.5 + 0.5 * max(dot(n, lightDir), 0.0);
+            vec3 pCol = (i == 0) ? vec3(0.98, 0.75, 0.15) : ((uLightMode == 1) ? vec3(0.15, 0.2, 0.3) : vec3(0.88, 0.93, 1.0));
+            opaqueT = t; opaqueCol = pCol * diff; hasOpaque = true;
+          }
+        }
+      }
+
+      if (uAnimActive == 1) {
+        vec3 n;
+        float t = intersectSphere(ro, rd, uAnimPole * 1.45, 0.075, n);
+        if (t > 0.0 && t < opaqueT) {
+          opaqueT = t; opaqueCol = vec3(1.0, 0.92, 0.25); hasOpaque = true;
+        }
+      }
+
+      // STEP B: Zero-Array Iterative Front-to-Back Depth Peeling (strictly GLSL ES 1.00 compliant)
+      vec3 nNear, nFar;
+      vec2 hHit = intersectHull(ro, rd, nNear, nFar);
+      float tEntry = hHit.x;
+      float tExit = hHit.y;
+      bool hitCrystal = (tExit > max(tEntry, 0.0));
+
+      vec3 wireCol = (uLightMode == 1) ? vec3(0.15, 0.22, 0.35) : vec3(0.75, 0.85, 0.98);
+      vec3 glassCol = (uLightMode == 1) ? vec3(0.65, 0.76, 0.90) : vec3(0.35, 0.55, 0.85);
+
+      float tPrev = 0.0;
+      int lastId = -1;
+      vec3 accumRGB = vec3(0.0);
+      float accumA = 0.0;
+
+      for (int pass = 0; pass < 12; pass++) {
+        float tBest = opaqueT;
+        int bestId = -1;
+        vec4 bestCol = vec4(0.0);
+
+        // Crystal front entry face (id = 0)
+        if (hitCrystal && tEntry > 0.0) {
+          bool afterPrev = (tEntry > tPrev + 1e-5) || (abs(tEntry - tPrev) <= 1e-5 && 0 > lastId);
+          if (afterPrev && tEntry < tBest) {
+            vec3 p = ro + rd * tEntry;
+            float ed = hullEdgeDist(p);
+            float edgeMask = 1.0 - smoothstep(0.012, 0.028, ed);
+            float fres = pow(1.0 - abs(dot(rd, nNear)), 2.5);
+            vec3 col = mix(glassCol, wireCol, edgeMask);
+            float alpha = max(edgeMask * 0.82, 0.05 + fres * 0.16);
+            tBest = tEntry;
+            bestId = 0;
+            bestCol = vec4(col, alpha);
+          }
+        }
+
+        // Crystal back exit face (id = 1)
+        if (hitCrystal && tExit > 0.0) {
+          bool afterPrev = (tExit > tPrev + 1e-5) || (abs(tExit - tPrev) <= 1e-5 && 1 > lastId);
+          if (afterPrev && tExit < tBest) {
+            vec3 p = ro + rd * tExit;
+            float ed = hullEdgeDist(p);
+            float edgeMask = 1.0 - smoothstep(0.012, 0.028, ed);
+            vec3 col = mix(glassCol, wireCol, edgeMask);
+            float alpha = max(edgeMask * 0.32, 0.03);
+            tBest = tExit;
+            bestId = 1;
+            bestCol = vec4(col, alpha);
+          }
+        }
+
+        // Analytical Mirror Planes (id = 2 + m), clipped to crystal polyhedron
+        if (uShowMirrors == 1 && hitCrystal) {
+          for (int m = 0; m < 10; m++) {
+            if (m >= uNumMirrors) break;
+            vec3 mn = uMirrors[m].xyz;
+            float denom = dot(rd, mn);
+            if (abs(denom) > 1e-4) {
+              float t = -dot(ro, mn) / denom;
+              int id = 2 + m;
+              bool afterPrev = (t > tPrev + 1e-5) || (abs(t - tPrev) <= 1e-5 && id > lastId);
+              if (afterPrev && t > 0.0 && t < tBest && t >= tEntry - 0.002 && t <= tExit + 0.002) {
+                vec3 p = ro + rd * t;
+                float margin = hullMinMargin(p);
+                if (margin >= -0.004) {
+                  int slot = int(uMirrors[m].w + 0.5);
+                  float emph = getEmphasis(1, m, slot);
+                  vec3 baseCol = slotColor(slot);
+                  float border = 1.0 - smoothstep(0.0, 0.045, margin);
+
+                  // Analytical intersection seam glow with other mirror planes
+                  float seam = 0.0;
+                  for (int k = 0; k < 10; k++) {
+                    if (k >= uNumMirrors) break;
+                    if (k != m) {
+                      float dSeam = abs(dot(p, uMirrors[k].xyz));
+                      seam = max(seam, 1.0 - smoothstep(0.0, 0.025, dSeam));
+                    }
+                  }
+
+                  float pulse = (emph > 1.2) ? (0.88 + 0.12 * sin(uTime * 6.0)) : 1.0;
+                  vec3 col = mix(baseCol * (0.85 + 0.45 * border), vec3(1.0), seam * 0.55) * pulse;
+                  float alpha = clamp((0.24 + 0.50 * border + 0.30 * seam) * emph, 0.03, 0.90);
+                  tBest = t;
+                  bestId = id;
+                  bestCol = vec4(col, alpha);
+                }
+              }
+            }
+          }
+        }
+
+        if (bestId == -1) break;
+        accumRGB += (1.0 - accumA) * bestCol.rgb * bestCol.a;
+        accumA += (1.0 - accumA) * bestCol.a;
+        tPrev = tBest;
+        lastId = bestId;
+        if (accumA > 0.985) break;
+      }
+
+      // STEP C: Final Composite with Opaque Hit or Background
+      if (hasOpaque) {
+        accumRGB += (1.0 - accumA) * opaqueCol;
+        accumA = 1.0;
+      }
+
+      if (uTransparentBg == 1) {
+        vec3 outRgb = (accumA > 0.001) ? (accumRGB / accumA) : vec3(0.0);
+        gl_FragColor = vec4(outRgb, accumA);
+      } else {
+        vec3 finalCol = accumRGB + (1.0 - accumA) * bgCol;
+        gl_FragColor = vec4(finalCol, 1.0);
+      }
+    }
+  `;
+
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.error(gl.getShaderInfoLog(sh));
+    }
+    return sh;
+  }
+
+  let prog, U = {};
+  if (gl) {
+    prog = gl.createProgram();
+    gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VS_SRC));
+    gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FS_SRC));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'aPos');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+    const uNames = [
+      'uCamPos','uCamRight','uCamUp','uCamFwd','uAspect','uTime','uLightMode','uTransparentBg',
+      'uHullPlanes','uNumHull','uMirrors','uNumMirrors','uShowMirrors',
+      'uAxes','uNumAxes','uShowAxes','uHasInv','uPoles','uNumPoles','uShowPoles',
+      'uAnimPole','uAnimActive','uSelType','uSelIdx','uHovType','uHovIdx','uIsoSlot'
+    ];
+    uNames.forEach(n => U[n] = gl.getUniformLocation(prog, n));
+  }
+
+  function getCameraBasis() {
+    const ct = Math.cos(state.camTheta), st = Math.sin(state.camTheta);
+    const cp = Math.cos(state.camPhi), sp = Math.sin(state.camPhi);
+    const pos = [state.camDist * cp * ct, state.camDist * cp * st, state.camDist * sp];
+    const fwd = V3.norm(V3.scale(pos, -1));
+    const worldUp = Math.abs(fwd[2]) > 0.99 ? [0, 1, 0] : [0, 0, 1];
+    const right = V3.norm(V3.cross(fwd, worldUp));
+    const up = V3.norm(V3.cross(right, fwd));
+    return { pos, right, up, fwd };
+  }
+
+  function project3Dto2D(p, cam, w, h) {
+    const rel = V3.sub(p, cam.pos);
+    const z = V3.dot(rel, cam.fwd);
+    if (z <= 0.1) return null;
+    const x = V3.dot(rel, cam.right);
+    const y = V3.dot(rel, cam.up);
+    const aspect = w / h;
+    const u = (x * 1.95) / (z * aspect);
+    const v = (y * 1.95) / z;
+    return [(u * 0.5 + 0.5) * w, (0.5 - v * 0.5) * h];
+  }
+
+  /* =========================================================================
+     6. CRYSTALLOGRAPHIC POLYGON SYMBOLS (SHARED BY 3D OVERLAY & 2D STEREOGRAM)
+     ========================================================================= */
+  function drawAxisSymbol(ctx, x, y, order, ri, color, scale = 1, isHighlighted = false) {
+    ctx.save();
+    ctx.translate(x, y);
+    const r = (isHighlighted ? 9.5 : 7.0) * scale;
+    ctx.fillStyle = color;
+    ctx.strokeStyle = state.lightMode ? '#0f172a' : '#ffffff';
+    ctx.lineWidth = (isHighlighted ? 2.2 : 1.3) * scale;
+
+    if (isHighlighted) {
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 14;
+    }
+
+    if (order === 2) {
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r * 1.15, r * 0.55, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    } else if (order === 3) {
+      ctx.beginPath();
+      for (let i = 0; i < 3; i++) {
+        const a = -Math.PI/2 + i * 2*Math.PI/3;
+        i === 0 ? ctx.moveTo(Math.cos(a)*r, Math.sin(a)*r) : ctx.lineTo(Math.cos(a)*r, Math.sin(a)*r);
+      }
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      if (ri) {
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.34, 0, Math.PI * 2);
+        ctx.fillStyle = state.lightMode ? '#F4F1E8' : '#071A2B';
+        ctx.fill();
+      }
+    } else if (order === 4) {
+      const s = r * 0.82;
+      ctx.beginPath();
+      ctx.rect(-s, -s, s*2, s*2);
+      ctx.fill(); ctx.stroke();
+      if (ri) {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, s * 0.72, s * 0.34, 0, 0, Math.PI * 2);
+        ctx.fillStyle = state.lightMode ? '#F4F1E8' : '#071A2B';
+        ctx.fill();
+      }
+    } else if (order === 6) {
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = i * Math.PI/3;
+        i === 0 ? ctx.moveTo(Math.cos(a)*r, Math.sin(a)*r) : ctx.lineTo(Math.cos(a)*r, Math.sin(a)*r);
+      }
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      if (ri) {
+        ctx.beginPath();
+        for (let i = 0; i < 3; i++) {
+          const a = -Math.PI/2 + i * 2*Math.PI/3;
+          i === 0 ? ctx.moveTo(Math.cos(a)*r*0.52, Math.sin(a)*r*0.52) : ctx.lineTo(Math.cos(a)*r*0.52, Math.sin(a)*r*0.52);
+        }
+        ctx.closePath();
+        ctx.fillStyle = state.lightMode ? '#F4F1E8' : '#071A2B';
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  /* =========================================================================
+     7. RENDER 3D WEBGL + 2D AXIS GLYPH OVERLAY
+     ========================================================================= */
+  function getUniquePoles(pg, seed) {
+    const poles = [];
+    const seen = new Set();
+    for (const M of pg.matrices) {
+      const p = V3.norm(matVec(M, seed));
+      const k = p.map(v => Math.round(v * 500)).join(',');
+      if (!seen.has(k)) {
+        seen.add(k);
+        poles.push(p);
+      }
+    }
+    return poles;
+  }
+
+  function render3D(timeSec, transparentBg = false) {
+    if (!gl) return;
+    const dpr = window.devicePixelRatio || 1;
+    const rect = glCanvas.getBoundingClientRect();
+    const w = Math.max(1, Math.floor(rect.width * dpr));
+    const h = Math.max(1, Math.floor(rect.height * dpr));
+    if (glCanvas.width !== w || glCanvas.height !== h) {
+      glCanvas.width = w; glCanvas.height = h;
+      overlay2d.width = w; overlay2d.height = h;
+    }
+
+    gl.viewport(0, 0, w, h);
+    gl.useProgram(prog);
+
+    const cam = getCameraBasis();
+    const pg = state.pg;
+    const hull = getHullPlanes(pg.sys);
+    const hullFlat = new Float32Array(32);
+    hull.forEach((p, i) => { hullFlat[i*4]=p[0]; hullFlat[i*4+1]=p[1]; hullFlat[i*4+2]=p[2]; hullFlat[i*4+3]=p[3]; });
+
+    const mirFlat = new Float32Array(40);
+    pg.planes.forEach((p, i) => { mirFlat[i*4]=p.n[0]; mirFlat[i*4+1]=p.n[1]; mirFlat[i*4+2]=p.n[2]; mirFlat[i*4+3]=p.slot; });
+
+    const axFlat = new Float32Array(56);
+    pg.axes.forEach((a, i) => { axFlat[i*4]=a.d[0]; axFlat[i*4+1]=a.d[1]; axFlat[i*4+2]=a.d[2]; axFlat[i*4+3]=a.slot; });
+
+    const poles = getUniquePoles(pg, state.seedPole);
+    const poleFlat = new Float32Array(48 * 4);
+    poles.forEach((p, i) => { if (i < 48) { poleFlat[i*4]=p[0]; poleFlat[i*4+1]=p[1]; poleFlat[i*4+2]=p[2]; poleFlat[i*4+3]=1; } });
+
+    const typeId = (obj) => !obj ? 0 : (obj.type === 'plane' ? 1 : (obj.type === 'axis' ? 2 : 3));
+
+    gl.uniform3fv(U.uCamPos, cam.pos);
+    gl.uniform3fv(U.uCamRight, cam.right);
+    gl.uniform3fv(U.uCamUp, cam.up);
+    gl.uniform3fv(U.uCamFwd, cam.fwd);
+    gl.uniform1f(U.uAspect, w / h);
+    gl.uniform1f(U.uTime, timeSec);
+    gl.uniform1i(U.uLightMode, state.lightMode ? 1 : 0);
+    gl.uniform1i(U.uTransparentBg, transparentBg ? 1 : 0);
+
+    gl.uniform4fv(U.uHullPlanes, hullFlat);
+    gl.uniform1i(U.uNumHull, hull.length);
+
+    gl.uniform4fv(U.uMirrors, mirFlat);
+    gl.uniform1i(U.uNumMirrors, pg.planes.length);
+    gl.uniform1i(U.uShowMirrors, state.showPlanes ? 1 : 0);
+
+    gl.uniform4fv(U.uAxes, axFlat);
+    gl.uniform1i(U.uNumAxes, pg.axes.length);
+    gl.uniform1i(U.uShowAxes, state.showAxes ? 1 : 0);
+
+    gl.uniform1i(U.uHasInv, pg.hasInv ? 1 : 0);
+
+    gl.uniform4fv(U.uPoles, poleFlat);
+    gl.uniform1i(U.uNumPoles, Math.min(48, poles.length));
+    gl.uniform1i(U.uShowPoles, state.showPoles3D ? 1 : 0);
+
+    gl.uniform1i(U.uAnimActive, state.anim.active ? 1 : 0);
+    if (state.anim.active && state.anim.curPole) gl.uniform3fv(U.uAnimPole, state.anim.curPole);
+
+    gl.uniform1i(U.uSelType, typeId(state.selected));
+    gl.uniform1i(U.uSelIdx, state.selected ? state.selected.idx : -1);
+    gl.uniform1i(U.uHovType, typeId(state.hovered));
+    gl.uniform1i(U.uHovIdx, state.hovered ? state.hovered.idx : -1);
+    gl.uniform1i(U.uIsoSlot, state.isolatedSlot);
+
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+    // 2D Overlay: crisp polygon end-caps at 3D axis tips
+    const ctx = overlay2d.getContext('2d');
+    ctx.clearRect(0, 0, w, h);
+    if (state.showAxes) {
+      const hasFocus = !!(state.selected || state.hovered || state.isolatedSlot);
+      pg.axes.forEach((ax, i) => {
+        const isMatch = (state.selected && state.selected.type === 'axis' && state.selected.idx === i) ||
+                        (state.hovered && state.hovered.type === 'axis' && state.hovered.idx === i) ||
+                        (state.isolatedSlot > 0 && ax.slot === state.isolatedSlot && !state.selected && !state.hovered);
+        ctx.globalAlpha = (!hasFocus || isMatch) ? 1.0 : 0.18;
+        const tip = V3.scale(ax.d, 1.54);
+        const pt = project3Dto2D(tip, cam, w, h);
+        if (pt) drawAxisSymbol(ctx, pt[0], pt[1], ax.order, ax.ri, SLOT_HEX[ax.slot], dpr * 0.9, isMatch);
+      });
+      ctx.globalAlpha = 1.0;
+    }
+  }
+
+  /* =========================================================================
+     8. SYNCHRONIZED 2D STEREOGRAPHIC PROJECTION & BI-DIRECTIONAL HIT-TESTING
+     ========================================================================= */
+  const stereoCanvas = document.getElementById('stereoCanvas');
+  let stereoHitTargets = { axes: [], planes: [], cx: 0, cy: 0, R: 100 };
+
+  function stereoProject(v) {
+    const u = V3.norm(v);
+    const z = Math.abs(u[2]);
+    return [u[0] / (1 + z), -u[1] / (1 + z), u[2]]; // canvas y inverted
+  }
+
+  function renderStereogramOnCanvas(canvas, pg, opts = {}) {
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    const isLight = opts.lightMode !== undefined ? opts.lightMode : state.lightMode;
+    const transparent = !!opts.transparent;
+    const mini = !!opts.mini;
+    const scale = opts.scale || (window.devicePixelRatio || 1);
+
+    ctx.clearRect(0, 0, w, h);
+    if (!transparent) {
+      ctx.fillStyle = isLight ? '#F4F1E8' : '#071A2B';
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    const cx = w / 2, cy = h / 2;
+    const R = Math.min(w, h) * (mini ? 0.42 : 0.39);
+    const recordHits = !mini && !opts.noHits;
+    if (recordHits) stereoHitTargets = { axes: [], planes: [], cx, cy, R };
+
+    // Optional Wulff Net
+    if (!mini && state.showWulff) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+      ctx.strokeStyle = isLight ? 'rgba(100,116,139,0.16)' : 'rgba(148,163,184,0.12)';
+      ctx.lineWidth = 1 * scale;
+      for (let deg = 15; deg < 90; deg += 15) {
+        const rad = deg * Math.PI / 180;
+        const rMer = R / Math.cos(rad);
+        const off = R * Math.tan(rad);
+        ctx.beginPath(); ctx.arc(cx + off, cy, rMer, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx - off, cy, rMer, 0, Math.PI * 2); ctx.stroke();
+        const rPar = R * Math.tan(rad);
+        const yPar = R / Math.cos(rad);
+        ctx.beginPath(); ctx.arc(cx, cy + yPar, rPar, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy - yPar, rPar, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Base Primitive Circle (dashed unless horizontal mirror exists)
+    const hasHorizMirror = pg.planes.some(p => Math.abs(p.n[2]) > 0.99);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.strokeStyle = isLight ? '#94a3b8' : '#334155';
+    ctx.lineWidth = (mini ? 1.2 : 1.6) * scale;
+    if (!hasHorizMirror) ctx.setLineDash([5 * scale, 4 * scale]);
+    ctx.stroke();
+    ctx.restore();
+
+    const hasFocus = !mini && !!(state.selected || state.hovered || state.isolatedSlot);
+
+    // Draw Mirror Planes
+    pg.planes.forEach((p, idx) => {
+      const isMatch = !mini && (
+        (state.selected && state.selected.type === 'plane' && state.selected.idx === idx) ||
+        (state.hovered && state.hovered.type === 'plane' && state.hovered.idx === idx) ||
+        (state.isolatedSlot > 0 && p.slot === state.isolatedSlot && !state.selected && !state.hovered)
+      );
+      const col = SLOT_HEX[p.slot];
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.globalAlpha = (!hasFocus || isMatch) ? 1.0 : 0.16;
+      ctx.lineWidth = (isMatch ? 4.2 : (mini ? 2.0 : 2.6)) * scale;
+      if (isMatch) { ctx.shadowColor = col; ctx.shadowBlur = 12 * scale; }
+
+      const [nx, ny, nz] = p.n;
+      if (Math.abs(nz) > 0.99) {
+        // Horizontal mirror = primitive circle
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+        if (recordHits) stereoHitTargets.planes.push({ idx, kind: 'rim' });
+      } else if (Math.abs(nz) < 0.005) {
+        // Vertical mirror = diameter line perpendicular to (nx, ny)
+        const dx = -ny, dy = -nx; // canvas y is inverted so (nx, -ny) perp is (ny, nx) -> (-ny, -nx)
+        const tx = -ny, ty = -nx;
+        // Exact: plane nx*x + ny*y = 0 -> dir (-ny, nx) -> canvas (-ny, -nx)
+        const x1 = cx + tx * R, y1 = cy + ty * R;
+        const x2 = cx - tx * R, y2 = cy - ty * R;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        if (recordHits) stereoHitTargets.planes.push({ idx, kind: 'line', x1, y1, x2, y2 });
+      } else {
+        // Inclined mirror = great circle arc clipped to primitive circle
+        const sgn = nz > 0 ? 1 : -1;
+        const anx = nx * sgn, any = ny * sgn, anz = nz * sgn;
+        const ccx = cx - (anx / anz) * R;
+        const ccy = cy + (any / anz) * R; // canvas y inverted
+        const cr = R / anz;
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+        ctx.beginPath(); ctx.arc(ccx, ccy, cr, 0, Math.PI * 2); ctx.stroke();
+        if (recordHits) stereoHitTargets.planes.push({ idx, kind: 'arc', ccx, ccy, cr });
+      }
+      ctx.restore();
+    });
+
+    // Draw General Face Poles (hkl)
+    if (!mini && state.showPoles2D) {
+      const poles = getUniquePoles(pg, state.seedPole);
+      const upper = [], lower = [];
+      poles.forEach((p, i) => {
+        const [sx, sy, sz] = stereoProject(p);
+        const px = cx + sx * R, py = cy + sy * R;
+        if (sz >= -0.01) upper.push({ x: px, y: py, isSeed: i === 0 });
+        if (sz <= 0.01) lower.push({ x: px, y: py, isSeed: i === 0 });
+      });
+      lower.forEach(pt => {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, (pt.isSeed ? 6.5 : 5.0) * scale, 0, Math.PI * 2);
+        ctx.strokeStyle = pt.isSeed ? '#f59e0b' : (isLight ? '#1e293b' : '#e2e8f0');
+        ctx.lineWidth = 1.6 * scale;
+        ctx.stroke();
+      });
+      upper.forEach(pt => {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, (pt.isSeed ? 5.2 : 3.6) * scale, 0, Math.PI * 2);
+        ctx.fillStyle = pt.isSeed ? '#f59e0b' : (isLight ? '#0f172a' : '#f8fafc');
+        ctx.fill();
+      });
+
+      // Animation trail on stereogram
+      if (state.anim.active && state.anim.trail.length > 1) {
+        ctx.save();
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 2.2 * scale;
+        ctx.beginPath();
+        state.anim.trail.forEach((tp, k) => {
+          const [sx, sy] = stereoProject(tp);
+          k === 0 ? ctx.moveTo(cx + sx*R, cy + sy*R) : ctx.lineTo(cx + sx*R, cy + sy*R);
+        });
+        ctx.stroke();
+        const last = state.anim.trail[state.anim.trail.length - 1];
+        const [lx, ly] = stereoProject(last);
+        ctx.beginPath(); ctx.arc(cx + lx*R, cy + ly*R, 6.5 * scale, 0, Math.PI * 2);
+        ctx.fillStyle = '#facc15'; ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // Draw Rotation / Rotoinversion Axes
+    pg.axes.forEach((ax, idx) => {
+      const isMatch = !mini && (
+        (state.selected && state.selected.type === 'axis' && state.selected.idx === idx) ||
+        (state.hovered && state.hovered.type === 'axis' && state.hovered.idx === idx) ||
+        (state.isolatedSlot > 0 && ax.slot === state.isolatedSlot && !state.selected && !state.hovered)
+      );
+      ctx.save();
+      ctx.globalAlpha = (!hasFocus || isMatch) ? 1.0 : 0.18;
+      const pts = [];
+      const [sx, sy, sz] = stereoProject(ax.d);
+      pts.push([cx + sx * R, cy + sy * R]);
+      if (Math.abs(sz) < 0.02) {
+        // On primitive circle: draw antipodal end too
+        pts.push([cx - sx * R, cy - sy * R]);
+      }
+      pts.forEach(([px, py]) => {
+        drawAxisSymbol(ctx, px, py, ax.order, ax.ri, SLOT_HEX[ax.slot], (mini ? 0.65 : 1.0) * scale, isMatch);
+        if (recordHits) stereoHitTargets.axes.push({ idx, x: px, y: py });
+      });
+      ctx.restore();
+    });
+
+    // Inversion Center Indicator at center if 1̄
+    if (pg.hm === '1̄' && !mini) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, 5 * scale, 0, Math.PI * 2);
+      ctx.strokeStyle = SLOT_HEX[4]; ctx.lineWidth = 2 * scale; ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function renderStereogram() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = stereoCanvas.getBoundingClientRect();
+    const w = Math.max(1, Math.floor(rect.width * dpr));
+    const h = Math.max(1, Math.floor(rect.height * dpr));
+    if (stereoCanvas.width !== w || stereoCanvas.height !== h) {
+      stereoCanvas.width = w; stereoCanvas.height = h;
+    }
+    renderStereogramOnCanvas(stereoCanvas, state.pg, { scale: dpr });
+  }
+
+  // Exact geometric hit-testing on the 2D Stereogram
+  function hitTestStereogram(mx, my) {
+    const dpr = window.devicePixelRatio || 1;
+    const x = mx * dpr, y = my * dpr;
+    const tolAx = 14 * dpr;
+    const tolPl = 8 * dpr;
+
+    for (const a of stereoHitTargets.axes) {
+      if (Math.hypot(x - a.x, y - a.y) <= tolAx) return { type: 'axis', idx: a.idx };
+    }
+    const { cx, cy, R } = stereoHitTargets;
+    const distFromCenter = Math.hypot(x - cx, y - cy);
+    for (const p of stereoHitTargets.planes) {
+      if (p.kind === 'rim' && Math.abs(distFromCenter - R) <= tolPl) {
+        return { type: 'plane', idx: p.idx };
+      }
+      if (p.kind === 'line' && distFromCenter <= R + tolPl) {
+        const dx = p.x2 - p.x1, dy = p.y2 - p.y1;
+        const len = Math.hypot(dx, dy) || 1;
+        const dist = Math.abs(dy * x - dx * y + p.x2 * p.y1 - p.y2 * p.x1) / len;
+        if (dist <= tolPl) return { type: 'plane', idx: p.idx };
+      }
+      if (p.kind === 'arc' && distFromCenter <= R + tolPl) {
+        const dArc = Math.abs(Math.hypot(x - p.ccx, y - p.ccy) - p.cr);
+        if (dArc <= tolPl) return { type: 'plane', idx: p.idx };
+      }
+    }
+    return null;
+  }
+
+  /* =========================================================================
+     9. SYMMETRY OPERATION ANIMATION ENGINE
+     ========================================================================= */
+  function startAnimation() {
+    if (!state.selected) return;
+    state.anim = { active: true, startTime: performance.now(), duration: 1700, trail: [state.seedPole.slice()], curPole: state.seedPole.slice() };
+  }
+
+  function updateAnimation(now) {
+    if (!state.anim.active || !state.selected) return;
+    const t = Math.min(1, (now - state.anim.startTime) / state.anim.duration);
+    const ease = t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2;
+    const pg = state.pg;
+    let cur = state.seedPole.slice();
+
+    if (state.selected.type === 'axis') {
+      const ax = pg.axes[state.selected.idx];
+      const ang = (2 * Math.PI / ax.order) * ease;
+      cur = V3.norm(matVec(matRot(ax.d, ang), state.seedPole));
+      if (ax.ri && t > 0.5) {
+        const k = (ease - 0.5) * 2;
+        const target = V3.scale(cur, -1);
+        cur = V3.norm(V3.add(V3.scale(cur, 1 - k), V3.scale(target, k)));
+      }
+    } else if (state.selected.type === 'plane') {
+      const pl = pg.planes[state.selected.idx];
+      const target = V3.norm(matVec(matRefl(pl.n), state.seedPole));
+      cur = V3.norm(V3.add(V3.scale(state.seedPole, 1 - ease), V3.scale(target, ease)));
+    } else if (state.selected.type === 'inv') {
+      const target = V3.scale(state.seedPole, -1);
+      cur = V3.norm(V3.add(V3.scale(state.seedPole, 1 - ease), V3.scale(target, ease)));
+    }
+
+    state.anim.curPole = cur;
+    state.anim.trail.push(cur);
+    if (t >= 1) {
+      setTimeout(() => { state.anim.active = false; renderStereogram(); }, 450);
+    }
+  }
+
+  /* =========================================================================
+     10. UI RENDERING & INTERACTIONS
+     ========================================================================= */
+  function renderSidebar() {
+    const container = document.getElementById('pgList');
+    container.innerHTML = '';
+    SYSTEMS.forEach(sys => {
+      const q = (state.searchQuery || '').trim().toLowerCase();
+      const list = POINT_GROUPS.filter(p => {
+        if (p.sys !== sys) return false;
+        const passFilter = (
+          state.filter === 'all' ||
+          (state.filter === 'laue' && p.laue) ||
+          (state.filter === 'holo' && p.holo) ||
+          (state.filter === 'mirrorOnly' && p.mirrorOnly) ||
+          (state.filter === 'chiral' && p.chiral) ||
+          (state.filter === 'piezo' && p.piezo)
+        );
+        if (!passFilter) return false;
+        if (!q) return true;
+        const edu = PG_EDU[p.hm] || {};
+        const hay = `${p.hm} ${p.sys} ${edu.sch || ''} ${edu.cls || ''} ${edu.minerals || ''}`.toLowerCase();
+        return hay.includes(q);
+      });
+      if (list.length === 0) return;
+
+      const grp = document.createElement('div');
+      grp.className = 'sys-group';
+      grp.innerHTML = `<div class="sys-header"><span>${sys}</span><span>${list.length}</span></div>`;
+      const chips = document.createElement('div');
+      chips.className = 'pg-chips';
+
+      list.forEach(pg => {
+        const btn = document.createElement('button');
+        btn.className = 'pg-chip' +
+          (pg.laue ? ' badge-laue' : '') +
+          (pg.holo ? ' badge-holo' : '') +
+          (pg.mirrorOnly ? ' badge-mirror-only' : '') +
+          (pg.piezoExempt ? ' badge-piezo-exempt' : '') +
+          (pg.hm === state.pg.hm ? ' selected' : '');
+        btn.textContent = pg.hm;
+        btn.onclick = () => selectPointGroup(pg);
+        chips.appendChild(btn);
+      });
+      grp.appendChild(chips);
+      container.appendChild(grp);
+    });
+  }
+
+  function renderHeaderAndElements() {
+    const pg = state.pg;
+    const hmBox = document.getElementById('hmInteractive');
+    hmBox.innerHTML = '';
+    pg.slots.forEach(sl => {
+      const sp = document.createElement('span');
+      sp.className = `hm-slot-btn slot-${sl.s}` + (state.isolatedSlot === sl.s ? ' isolated' : '');
+      sp.textContent = sl.t;
+      sp.title = `Click to isolate Slot ${sl.s} symmetry elements`;
+      sp.onclick = () => {
+        state.selected = null;
+        state.isolatedSlot = (state.isolatedSlot === sl.s) ? 0 : sl.s;
+        renderHeaderAndElements();
+        renderStereogram();
+      };
+      hmBox.appendChild(sp);
+    });
+
+    document.getElementById('sysSubtitle').textContent = `${pg.sys} System  •  Order |G| = ${pg.order}`;
+    document.getElementById('mpBreakdown').textContent = `Mirror Planes: ${pg.mp}`;
+    const edu = PG_EDU[pg.hm] || { sch: '—', cls: '—', minerals: '—' };
+    const sysInfo = SYSTEM_INFO[pg.sys] || { axes: '—', optics: '—' };
+    document.getElementById('studyClassName').textContent = edu.cls;
+    document.getElementById('studySchoenflies').textContent = edu.sch.replace('_', '');
+    document.getElementById('studyAxes').textContent = sysInfo.axes;
+    document.getElementById('studyOptics').textContent = sysInfo.optics;
+    document.getElementById('studyMinerals').textContent = edu.minerals;
+
+    const tags = document.getElementById('hmMetaTags');
+    tags.innerHTML = '';
+    const addTag = (txt, cls = '') => {
+      const el = document.createElement('span');
+      el.className = 'meta-tag ' + cls;
+      el.textContent = txt;
+      tags.appendChild(el);
+    };
+    if (pg.laue) addTag('Laue / Centrosymmetric', 't-laue');
+    if (pg.holo) addTag('Holohedral (Normal)', 't-holo');
+    if (pg.mirrorOnly) addTag('Mirror-Only (No ⊥A2)', 't-green');
+    if (pg.piezoExempt) addTag('432 Piezo Exception', 't-green');
+    if (pg.chiral) addTag('Chiral', 't-amber');
+    if (pg.piezo) addTag('Piezoelectric');
+    if (pg.pyro) addTag('Pyroelectric / Polar');
+
+    // Bottom Symmetry Elements list
+    const pills = document.getElementById('elemPills');
+    pills.innerHTML = '';
+    const addPill = (type, idx, slot, text) => {
+      const btn = document.createElement('button');
+      const isAct = state.selected && state.selected.type === type && state.selected.idx === idx;
+      btn.className = 'elem-pill' + (isAct ? ' active' : '');
+      btn.style.color = SLOT_HEX[slot];
+      btn.innerHTML = `<span class="elem-swatch" style="background:${SLOT_HEX[slot]}"></span>${text}`;
+      btn.onmouseenter = () => { state.hovered = { type, idx }; updateTooltips(); renderStereogram(); };
+      btn.onmouseleave = () => { state.hovered = null; updateTooltips(); renderStereogram(); };
+      btn.onclick = () => {
+        state.isolatedSlot = 0;
+        state.selected = isAct ? null : { type, idx };
+        renderHeaderAndElements();
+        updateTooltips();
+        renderStereogram();
+      };
+      pills.appendChild(btn);
+    };
+
+    pg.axes.forEach((a, i) => addPill('axis', i, a.slot, `${a.order}${a.ri ? '̄' : ''}-fold ${a.lbl}`));
+    pg.planes.forEach((p, i) => addPill('plane', i, p.slot, `m ${p.lbl}`));
+    if (pg.hasInv) addPill('inv', 0, 4, `Inversion (i)`);
+
+    const animBtn = document.getElementById('btnAnimateOp');
+    const animInfo = document.getElementById('animInfo');
+    if (state.selected) {
+      animBtn.disabled = false;
+      if (state.selected.type === 'axis') {
+        const a = pg.axes[state.selected.idx];
+        animInfo.innerHTML = `Selected: <b style="color:${SLOT_HEX[a.slot]}">${a.order}${a.ri?'̄':''}-fold axis ${a.lbl}</b> (Slot ${a.slot}). Ready to rotate pole by ${360/a.order}°.`;
+      } else if (state.selected.type === 'plane') {
+        const p = pg.planes[state.selected.idx];
+        animInfo.innerHTML = `Selected: <b style="color:${SLOT_HEX[p.slot]}">Mirror plane ${p.lbl}</b> (Slot ${p.slot}). Ready to reflect pole.`;
+      } else {
+        animInfo.innerHTML = `Selected: <b style="color:${SLOT_HEX[4]}">Inversion center (i)</b>. Ready to invert pole through origin.`;
+      }
+    } else {
+      animBtn.disabled = true;
+      animInfo.textContent = 'Click any axis or mirror plane in the stereogram or list to highlight in 3D & animate.';
+    }
+  }
+
+  function updateTooltips() {
+    const target = state.hovered || state.selected;
+    const t2 = document.getElementById('tooltip2d');
+    const t3 = document.getElementById('tooltip3d');
+    if (!target) {
+      t2.classList.remove('visible');
+      t3.classList.remove('visible');
+      return;
+    }
+    const pg = state.pg;
+    let html = '';
+    if (target.type === 'axis') {
+      const a = pg.axes[target.idx];
+      html = `<strong style="color:${SLOT_HEX[a.slot]}">${a.order}${a.ri?'̄':''}-Fold ${a.ri?'Rotoinversion':'Rotation'} Axis</strong><br>Direction: <code>${a.lbl}</code> • H-M Slot ${a.slot}`;
+    } else if (target.type === 'plane') {
+      const p = pg.planes[target.idx];
+      html = `<strong style="color:${SLOT_HEX[p.slot]}">Mirror Plane (m)</strong><br>Miller Index: <code>${p.lbl}</code> • H-M Slot ${p.slot}`;
+    } else {
+      html = `<strong style="color:${SLOT_HEX[4]}">Inversion Center (i / 1̄)</strong><br>Maps (x, y, z) → (-x, -y, -z)`;
+    }
+    t2.innerHTML = html; t2.classList.add('visible');
+    t3.innerHTML = html; t3.classList.add('visible');
+  }
+
+  function selectPointGroup(pg) {
+    state.pg = pg;
+    const drw = document.getElementById('sidebarDrawer'); if (drw) drw.classList.remove('mobile-open');
+    state.selected = null;
+    state.hovered = null;
+    state.isolatedSlot = 0;
+    state.anim.active = false;
+    renderSidebar();
+    renderHeaderAndElements();
+    updateTooltips();
+    renderStereogram();
+  }
+
+  /* =========================================================================
+     11. MODE 2: ALL 32 CLASSES POSTER VIEW
+     ========================================================================= */
+  function renderPosterView() {
+    const container = document.getElementById('posterContainer');
+    container.innerHTML = '';
+    SYSTEMS.forEach(sys => {
+      const list = POINT_GROUPS.filter(p => p.sys === sys);
+      const sec = document.createElement('section');
+      sec.className = 'poster-sys-section';
+      sec.innerHTML = `<div class="poster-sys-title">${sys} System (${list.length})</div>`;
+      const grid = document.createElement('div');
+      grid.className = 'poster-grid';
+
+      list.forEach(pg => {
+        const card = document.createElement('div');
+        card.className = 'poster-card';
+        const hmHtml = pg.slots.map(s => `<span style="color:${SLOT_HEX[s.s]}">${s.t}</span>`).join('');
+        const badgeCls = (pg.laue ? ' badge-laue' : '') + (pg.holo ? ' badge-holo' : '') +
+                         (pg.mirrorOnly ? ' badge-mirror-only' : '') + (pg.piezoExempt ? ' badge-piezo-exempt' : '');
+        card.innerHTML = `
+          <div class="poster-card-top">
+            <span class="pg-chip${badgeCls}" style="pointer-events:none;font-size:13px;">${hmHtml}</span>
+            <span style="font-size:10.5px;color:var(--text-dim);font-family:var(--font-mono);">|G|=${pg.order}</span>
+          </div>
+          <canvas width="256" height="256"></canvas>
+          <div class="poster-card-foot">
+            <span>${pg.mp.split('(')[0].trim()}</span>
+            <span>${pg.laue ? 'Laue' : (pg.piezo ? 'Piezo' : '432')}</span>
+          </div>
+        `;
+        const cvs = card.querySelector('canvas');
+        renderStereogramOnCanvas(cvs, pg, { mini: true, transparent: true, scale: 1.6 });
+        card.onclick = () => {
+          selectPointGroup(pg);
+          switchMode('studio');
+        };
+        grid.appendChild(card);
+      });
+      sec.appendChild(grid);
+      container.appendChild(sec);
+    });
+  }
+
+  function switchMode(mode) {
+    state.mode = mode;
+    document.getElementById('tabStudio').classList.toggle('active', mode === 'studio');
+    document.getElementById('tabPoster').classList.toggle('active', mode === 'poster');
+    document.getElementById('studioView').style.display = mode === 'studio' ? 'flex' : 'none';
+    document.getElementById('posterView').classList.toggle('active', mode === 'poster');
+    if (mode === 'poster') renderPosterView();
+    else renderStereogram();
+  }
+
+  /* =========================================================================
+     12. HIGH-DPI TRANSPARENT PNG EXPORTER
+     ========================================================================= */
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  function downloadCanvasPNG(canvas, filename) {
+    const a = document.createElement('a');
+    a.download = filename;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+    showToast(`Exported ${filename}`);
+  }
+
+  function getExportOpts() {
+    const scale = parseInt(document.querySelector('input[name="expScale"]:checked').value, 10);
+    const transparent = document.getElementById('expTransparent').checked;
+    const lightMode = document.getElementById('expLightText').checked;
+    return { scale, transparent, lightMode };
+  }
+
+  function export3DPNG() {
+    const { scale, transparent, lightMode } = getExportOpts();
+    const prevLight = state.lightMode;
+    state.lightMode = lightMode;
+    render3D(performance.now() * 0.001, transparent);
+
+    const out = document.createElement('canvas');
+    out.width = glCanvas.width * (scale / (window.devicePixelRatio || 1));
+    out.height = glCanvas.height * (scale / (window.devicePixelRatio || 1));
+    const ctx = out.getContext('2d');
+    ctx.drawImage(glCanvas, 0, 0, out.width, out.height);
+    ctx.drawImage(overlay2d, 0, 0, out.width, out.height);
+
+    state.lightMode = prevLight;
+    render3D(performance.now() * 0.001, false);
+    downloadCanvasPNG(out, `crystal_3d_${state.pg.hm.replace('/','_')}.png`);
+  }
+
+  function exportStereoPNG() {
+    const { scale, transparent, lightMode } = getExportOpts();
+    const size = 600 * scale;
+    const out = document.createElement('canvas');
+    out.width = size; out.height = size;
+    renderStereogramOnCanvas(out, state.pg, { lightMode, transparent, scale: scale * 1.4, noHits: true });
+    downloadCanvasPNG(out, `stereogram_${state.pg.hm.replace('/','_')}.png`);
+  }
+
+  function exportSlideCardPNG() {
+    const { scale, transparent, lightMode } = getExportOpts();
+    const prevLight = state.lightMode;
+    state.lightMode = lightMode;
+    render3D(performance.now() * 0.001, true);
+
+    const W = 960 * scale, H = 540 * scale;
+    const out = document.createElement('canvas');
+    out.width = W; out.height = H;
+    const ctx = out.getContext('2d');
+
+    if (!transparent) {
+      ctx.fillStyle = lightMode ? '#F4F1E8' : '#071A2B';
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // Header
+    ctx.font = `800 ${34*scale}px monospace`;
+    let xCur = 40 * scale;
+    state.pg.slots.forEach(sl => {
+      ctx.fillStyle = SLOT_HEX[sl.s];
+      ctx.fillText(sl.t, xCur, 62 * scale);
+      xCur += ctx.measureText(sl.t).width + 4 * scale;
+    });
+
+    ctx.fillStyle = lightMode ? '#071A2B' : '#F4F1E8';
+    ctx.font = `700 ${18*scale}px sans-serif`;
+    ctx.fillText(`${state.pg.sys} System  •  |G| = ${state.pg.order}  •  ${state.pg.mp}`, xCur + 18*scale, 56 * scale);
+
+    // 3D Render on left
+    const r3Size = 400 * scale;
+    ctx.drawImage(glCanvas, 35 * scale, 95 * scale, r3Size, r3Size * (glCanvas.height / glCanvas.width));
+    ctx.drawImage(overlay2d, 35 * scale, 95 * scale, r3Size, r3Size * (glCanvas.height / glCanvas.width));
+
+    // Stereogram on right
+    const stCvs = document.createElement('canvas');
+    stCvs.width = 400 * scale; stCvs.height = 400 * scale;
+    renderStereogramOnCanvas(stCvs, state.pg, { lightMode, transparent: true, scale: scale * 1.1, noHits: true });
+    ctx.drawImage(stCvs, 510 * scale, 90 * scale);
+
+    // Footer legend
+    ctx.font = `600 ${13*scale}px sans-serif`;
+    ctx.fillStyle = SLOT_HEX[1]; ctx.fillText('■ Slot 1 (Primary)', 40*scale, H - 24*scale);
+    ctx.fillStyle = SLOT_HEX[2]; ctx.fillText('■ Slot 2 (Secondary)', 200*scale, H - 24*scale);
+    ctx.fillStyle = SLOT_HEX[3]; ctx.fillText('■ Slot 3 (Tertiary/Diagonal)', 380*scale, H - 24*scale);
+    ctx.fillStyle = SLOT_HEX[4]; ctx.fillText('● Inversion (i)', 600*scale, H - 24*scale);
+
+    state.lightMode = prevLight;
+    render3D(performance.now() * 0.001, false);
+    downloadCanvasPNG(out, `slide_card_${state.pg.hm.replace('/','_')}.png`);
+  }
+
+  function exportFullPosterPNG() {
+    const { transparent, lightMode } = getExportOpts();
+    const W = 3600, H = 2400;
+    const out = document.createElement('canvas');
+    out.width = W; out.height = H;
+    const ctx = out.getContext('2d');
+
+    if (!transparent) {
+      ctx.fillStyle = lightMode ? '#F4F1E8' : '#071A2B';
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    ctx.fillStyle = lightMode ? '#071A2B' : '#F4F1E8';
+    ctx.font = '800 54px sans-serif';
+    ctx.fillText('The 32 Crystallographic Point Groups — Color-Coded Stereographic Reference', 70, 95);
+
+    ctx.font = '700 26px sans-serif';
+    ctx.fillStyle = SLOT_HEX[1]; ctx.fillText('■ Slot 1 (Primary)', 70, 145);
+    ctx.fillStyle = SLOT_HEX[2]; ctx.fillText('■ Slot 2 (Secondary)', 370, 145);
+    ctx.fillStyle = SLOT_HEX[3]; ctx.fillText('■ Slot 3 (Tertiary/Diagonal)', 690, 145);
+    ctx.fillStyle = SLOT_HEX[4]; ctx.fillText('● Inversion (i)', 1110, 145);
+    ctx.fillStyle = lightMode ? '#475569' : '#94a3b8';
+    ctx.fillText('Blue Ring: Laue (11)  |  Red Ring: Holohedral (7)  |  Green Underline: Mirror-Only (5)  |  Green Box: 432 Exception', 1400, 145);
+
+    const cols = 8, rows = 4;
+    const cellW = (W - 140) / cols;
+    const cellH = (H - 220) / rows;
+    const tmp = document.createElement('canvas');
+    tmp.width = 280; tmp.height = 280;
+
+    POINT_GROUPS.forEach((pg, i) => {
+      const c = i % cols, r = Math.floor(i / cols);
+      const x = 70 + c * cellW, y = 190 + r * cellH;
+
+      ctx.strokeStyle = lightMode ? '#cbd5e1' : '#1e293b';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x + 8, y + 8, cellW - 16, cellH - 16);
+
+      // Colored HM symbol
+      ctx.font = '800 32px monospace';
+      let tx = x + 26;
+      pg.slots.forEach(sl => {
+        ctx.fillStyle = SLOT_HEX[sl.s];
+        ctx.fillText(sl.t, tx, y + 52);
+        tx += ctx.measureText(sl.t).width + 3;
+      });
+
+      ctx.fillStyle = lightMode ? '#475569' : '#94a3b8';
+      ctx.font = '600 20px sans-serif';
+      ctx.fillText(`${pg.sys} (|G|=${pg.order})`, x + 26, y + 82);
+
+      renderStereogramOnCanvas(tmp, pg, { lightMode, transparent: true, mini: true, scale: 1.7, noHits: true });
+      ctx.drawImage(tmp, x + (cellW - 280) / 2, y + 100);
+
+      ctx.fillStyle = lightMode ? '#334155' : '#cbd5e1';
+      ctx.font = '600 19px monospace';
+      ctx.fillText(pg.mp, x + 26, y + cellH - 28);
+    });
+
+    downloadCanvasPNG(out, '32_crystallographic_point_groups_poster.png');
+  }
+
+  /* =========================================================================
+     13. EVENT LISTENERS (ORBIT, BI-DIRECTIONAL PICKING, CONTROLS)
+     ========================================================================= */
+  // 3D Orbit & Zoom
+  let dragging3D = false, lastX = 0, lastY = 0;
+  glCanvas.addEventListener('pointerdown', e => { dragging3D = true; lastX = e.clientX; lastY = e.clientY; glCanvas.setPointerCapture(e.pointerId); });
+  glCanvas.addEventListener('pointermove', e => {
+    if (!dragging3D) return;
+    state.camTheta -= (e.clientX - lastX) * 0.008;
+    state.camPhi = Math.max(-1.45, Math.min(1.45, state.camPhi + (e.clientY - lastY) * 0.008));
+    lastX = e.clientX; lastY = e.clientY;
+  });
+  glCanvas.addEventListener('pointerup', () => dragging3D = false);
+  glCanvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    state.camDist = Math.max(2.6, Math.min(7.5, state.camDist + e.deltaY * 0.003));
+  }, { passive: false });
+
+  // 2D Stereogram Bi-Directional Hover, Click & Pole Drag
+  let draggingPole = false;
+  function updatePoleFromMouse(e) {
+    const rect = stereoCanvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const x = (e.clientX - rect.left) * dpr - stereoHitTargets.cx;
+    const y = (e.clientY - rect.top) * dpr - stereoHitTargets.cy;
+    const R = stereoHitTargets.R;
+    let sx = x / R, sy = -y / R;
+    const r2 = sx*sx + sy*sy;
+    if (r2 > 0.96) { const s = Math.sqrt(0.96 / r2); sx *= s; sy *= s; }
+    const denom = 1 + sx*sx + sy*sy;
+    state.seedPole = V3.norm([2*sx/denom, 2*sy/denom, (1 - sx*sx - sy*sy)/denom]);
+    renderStereogram();
+  }
+
+  stereoCanvas.addEventListener('pointerdown', e => {
+    const rect = stereoCanvas.getBoundingClientRect();
+    const hit = hitTestStereogram(e.clientX - rect.left, e.clientY - rect.top);
+    if (hit) {
+      state.isolatedSlot = 0;
+      const same = state.selected && state.selected.type === hit.type && state.selected.idx === hit.idx;
+      state.selected = same ? null : hit;
+      renderHeaderAndElements();
+      updateTooltips();
+      renderStereogram();
+    } else {
+      draggingPole = true;
+      stereoCanvas.setPointerCapture(e.pointerId);
+      updatePoleFromMouse(e);
+    }
+  });
+  stereoCanvas.addEventListener('pointermove', e => {
+    if (draggingPole) { updatePoleFromMouse(e); return; }
+    const rect = stereoCanvas.getBoundingClientRect();
+    const hit = hitTestStereogram(e.clientX - rect.left, e.clientY - rect.top);
+    const prev = state.hovered;
+    if ((!hit && prev) || (hit && (!prev || prev.type !== hit.type || prev.idx !== hit.idx))) {
+      state.hovered = hit;
+      stereoCanvas.style.cursor = hit ? 'pointer' : 'crosshair';
+      updateTooltips();
+      renderStereogram();
+    }
+  });
+  stereoCanvas.addEventListener('pointerup', () => draggingPole = false);
+  stereoCanvas.addEventListener('pointerleave', () => { state.hovered = null; updateTooltips(); renderStereogram(); });
+
+  // Camera Snaps
+  document.querySelectorAll('[data-cam]').forEach(btn => {
+    btn.onclick = () => {
+      const c = btn.dataset.cam;
+      if (c === 'iso') { state.camTheta = 0.62; state.camPhi = 0.44; }
+      if (c === 'top') { state.camTheta = 0.0; state.camPhi = 1.44; }
+      if (c === 'front') { state.camTheta = 0.0; state.camPhi = 0.02; }
+      if (c === 'side') { state.camTheta = Math.PI / 2; state.camPhi = 0.02; }
+    };
+  });
+
+  // Layer Toggles
+  const bindToggle = (id, key, cb) => {
+    const el = document.getElementById(id);
+    el.onclick = () => {
+      state[key] = !state[key];
+      el.classList.toggle('active-toggle', state[key]);
+      if (cb) cb();
+    };
+  };
+  bindToggle('btnTogglePlanes', 'showPlanes');
+  bindToggle('btnToggleAxes', 'showAxes');
+  bindToggle('btnTogglePoles3D', 'showPoles3D');
+  bindToggle('btnAutoRotate', 'autoRotate');
+  bindToggle('btnToggleWulff', 'showWulff', renderStereogram);
+  bindToggle('btnTogglePoles2D', 'showPoles2D', renderStereogram);
+
+  // Filter Pills
+  document.querySelectorAll('.filter-pill').forEach(p => {
+    p.onclick = () => {
+      document.querySelectorAll('.filter-pill').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      state.filter = p.dataset.filter;
+      renderSidebar();
+    };
+  });
+
+  // Mode Tabs, Theme, Clear & Animate
+  document.getElementById('tabStudio').onclick = () => switchMode('studio');
+  document.getElementById('tabPoster').onclick = () => switchMode('poster');
+  document.getElementById('btnTheme').onclick = () => {
+    state.lightMode = !state.lightMode;
+    document.body.classList.toggle('light-mode', state.lightMode);
+    document.getElementById('btnTheme').textContent = state.lightMode ? '☾ Dark Navy' : '☀ Paper Mode';
+    document.getElementById('expLightText').checked = state.lightMode;
+    renderStereogram();
+    if (state.mode === 'poster') renderPosterView();
+  };
+  document.getElementById('btnClearSelection').onclick = () => {
+    state.selected = null; state.isolatedSlot = 0;
+    renderHeaderAndElements(); updateTooltips(); renderStereogram();
+  };
+  document.getElementById('btnAnimateOp').onclick = startAnimation;
+
+  // Export Modal
+  const modal = document.getElementById('exportModal');
+  document.getElementById('btnOpenExport').onclick = () => modal.classList.add('open');
+  document.getElementById('btnCloseExport').onclick = () => modal.classList.remove('open');
+  modal.onclick = e => { if (e.target === modal) modal.classList.remove('open'); };
+  document.getElementById('exp3D').onclick = export3DPNG;
+  document.getElementById('expStereo').onclick = exportStereoPNG;
+  document.getElementById('expCard').onclick = exportSlideCardPNG;
+  document.getElementById('expPoster').onclick = exportFullPosterPNG;
+  document.getElementById('btnPosterDirectExport').onclick = exportFullPosterPNG;
+
+  window.addEventListener('resize', () => { renderStereogram(); });
+
+  /* =========================================================================
+     14. MAIN ANIMATION LOOP
+     ========================================================================= */
+  function loop(now) {
+    if (state.autoRotate && !dragging3D) state.camTheta += 0.006;
+    if (state.anim.active) {
+      updateAnimation(now);
+      renderStereogram();
+    }
+    if (state.mode === 'studio') render3D(now * 0.001, false);
+    requestAnimationFrame(loop);
+  }
+
+
+  // GeoTopia Navigation (works cleanly both inside iframe & standalone)
+  function navigateGeoTopia(path) {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'GEOTOPIA_NAV', path }, '*');
+    } else {
+      window.location.href = path;
+    }
+  }
+  const btnBackLab = document.getElementById('btnBackLab');
+  if (btnBackLab) btnBackLab.onclick = () => navigateGeoTopia('/lab');
+  const brandHome = document.getElementById('brandHomeLink');
+  if (brandHome) brandHome.onclick = (e) => { e.preventDefault(); navigateGeoTopia('/'); };
+
+  // Sidebar Search & Mobile Drawer
+  const pgSearch = document.getElementById('pgSearch');
+  if (pgSearch) {
+    pgSearch.addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderSidebar();
+    });
+  }
+  const btnMobSide = document.getElementById('btnMobileSidebar');
+  if (btnMobSide) {
+    btnMobSide.onclick = () => {
+      document.getElementById('sidebarDrawer').classList.toggle('mobile-open');
+    };
+  }
+
+  // Initialize
+  renderSidebar();
+  renderHeaderAndElements();
+  renderStereogram();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

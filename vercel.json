@@ -2,6 +2,8 @@
   "rewrites": [
     { "source": "/pyq", "destination": "/pyq/index.html" },
     { "source": "/pyq/", "destination": "/pyq/index.html" },
-    { "source": "/((?!pyq/).*)", "destination": "/index.html" }
+    { "source": "/crystallography", "destination": "/crystallography/index.html" },
+    { "source": "/crystallography/", "destination": "/crystallography/index.html" },
+    { "source": "/((?!pyq/|crystallography/).*)", "destination": "/index.html" }
   ]
 }
