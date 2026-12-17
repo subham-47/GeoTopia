@@ -1313,10 +1313,10 @@
     left: 12px;
   }
 
-  /* Per-pane Expand modes */
-  .viewports-grid.expand-3d { grid-template-columns: 1fr 0fr; }
+  /* Per-pane Expand modes (single 1fr track so the remaining visible pane fills 100%) */
+  .viewports-grid.expand-3d,
+  .viewports-grid.expand-2d { grid-template-columns: 1fr; }
   .viewports-grid.expand-3d > section:nth-child(2) { display: none; }
-  .viewports-grid.expand-2d { grid-template-columns: 0fr 1fr; }
   .viewports-grid.expand-2d > section:nth-child(1) { display: none; }
 
   /* Quiz Mode: 1080px widescreen desktop layout + 420px stereogram */
@@ -3842,14 +3842,20 @@
 
   // Per-pane Expand / Collapse
   const vpGrid = document.querySelector('.viewports-grid');
-  document.getElementById('btnExpand3D').onclick = () => {
+  const btnExp3D = document.getElementById('btnExpand3D');
+  const btnExp2D = document.getElementById('btnExpand2D');
+  btnExp3D.onclick = () => {
     vpGrid.classList.remove('expand-2d');
-    vpGrid.classList.toggle('expand-3d');
+    btnExp2D.classList.remove('active-toggle');
+    const isExp = vpGrid.classList.toggle('expand-3d');
+    btnExp3D.classList.toggle('active-toggle', isExp);
     setTimeout(renderStereogram, 40);
   };
-  document.getElementById('btnExpand2D').onclick = () => {
+  btnExp2D.onclick = () => {
     vpGrid.classList.remove('expand-3d');
-    vpGrid.classList.toggle('expand-2d');
+    btnExp3D.classList.remove('active-toggle');
+    const isExp = vpGrid.classList.toggle('expand-2d');
+    btnExp2D.classList.toggle('active-toggle', isExp);
     setTimeout(renderStereogram, 40);
   };
 
