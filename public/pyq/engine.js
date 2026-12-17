@@ -399,6 +399,7 @@
 
     const q = getCurrentQuestion();
     if (!q) {
+      els.questionCard.classList.remove("has-media-split");
       els.questionCard.innerHTML = `
         <div class="empty-state">
           <h3>No questions in this view</h3>
@@ -564,6 +565,10 @@
       </div>
     ` : "";
 
+    els.questionCard.classList.toggle(
+      "has-media-split",
+      Boolean(q.media && (statementsHTML || optionsHTML || natHTML || matchHTML))
+    );
     els.questionCard.innerHTML = `
       <div class="q-meta-row">
         <div class="q-id-group">
@@ -582,13 +587,14 @@
       <div class="q-stem">${escapeHtml(q.q)}</div>
       ${q.promptTail ? `<div class="q-prompt-tail">${escapeHtml(q.promptTail)}</div>` : ""}
 
-      ${(q.media && !statementsHTML && (optionsHTML || natHTML)) ? `
+      ${(q.media && (statementsHTML || optionsHTML || natHTML || matchHTML)) ? `
         <div class="media-split-grid">
           <div class="media-split-left">
             ${renderMediaHTML(q)}
             ${matchHTML}
           </div>
           <div class="media-split-right">
+            ${statementsHTML}
             ${optionsHTML}
             ${natHTML}
           </div>
