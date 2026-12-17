@@ -1267,6 +1267,164 @@
     white-space: nowrap;
   }
 
+
+  /* ===== v5.9 FINAL POLISH ===== */
+  .ui-ico {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    display: inline-block;
+  }
+  .btn { gap: 6px; }
+
+  /* Slightly more breathing room between sidebar systems + scroll padding */
+  .pg-list { scroll-padding-top: 12px; padding-top: 10px; }
+  .sys-group { margin-bottom: 16px; }
+
+  /* Paper Mode selected chip: crisp Ink Navy with Warm Paper text */
+  body.light-mode {
+    --bg-app: #F5F3EC;
+    --text-main: #102B40;
+    --accent: #A47B30;
+  }
+  body.light-mode .pg-chip.selected {
+    background: #102B40 !important;
+    color: #F5F3EC !important;
+    border-color: #102B40 !important;
+    outline: 2px solid #A47B30;
+    outline-offset: 2px;
+  }
+
+  /* Fixed-height bottom dock: zero vertical layout shift across all 32 classes */
+  .bottom-inspector {
+    height: 124px !important;
+    min-height: 124px !important;
+    max-height: 124px !important;
+  }
+  .elem-cat-btn {
+    padding: 4px 10px;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+
+  /* Float tooltip anchored cleanly ABOVE the stereogram legend bar */
+  .float-tooltip {
+    bottom: 46px;
+    left: 12px;
+  }
+
+  /* Per-pane Expand modes */
+  .viewports-grid.expand-3d { grid-template-columns: 1fr 0fr; }
+  .viewports-grid.expand-3d > section:nth-child(2) { display: none; }
+  .viewports-grid.expand-2d { grid-template-columns: 0fr 1fr; }
+  .viewports-grid.expand-2d > section:nth-child(1) { display: none; }
+
+  /* Quiz Mode: 1080px widescreen desktop layout + 420px stereogram */
+  .quiz-card {
+    max-width: 1080px;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 32px;
+    padding: 28px 32px;
+  }
+  .quiz-canvas-wrap canvas {
+    width: 420px;
+    height: 420px;
+  }
+  .quiz-stereo-key {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+  .quiz-top-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .quiz-deck-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .quiz-progress-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .quiz-prog-track {
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--bg-card);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .quiz-prog-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.25s ease;
+  }
+  .quiz-heading {
+    font-family: var(--font-display);
+    font-size: 24px;
+    line-height: 1.25;
+  }
+  .quiz-opt-btn {
+    padding: 16px 14px;
+    font-size: 21px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .opt-mark { font-size: 16px; font-weight: 800; }
+
+  /* 32-Class Poster refinements */
+  .poster-grid {
+    grid-template-columns: repeat(auto-fill, minmax(192px, 1fr));
+    gap: 14px;
+  }
+  .poster-pair-row {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 20px;
+  }
+  .poster-hm-badge {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0;
+  }
+  .poster-card-sub {
+    width: 100%;
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .poster-card-sub .mono { font-family: var(--font-mono); font-weight: 600; color: var(--text-main); }
+  .poster-card canvas {
+    width: 148px;
+    height: 148px;
+  }
+  .poster-card-foot {
+    color: var(--text-muted);
+    font-size: 11px;
+  }
+  @media (max-width: 980px) {
+    .quiz-card { grid-template-columns: 1fr; padding: 18px; }
+    .quiz-canvas-wrap canvas { width: 300px; height: 300px; }
+    .poster-pair-row { grid-template-columns: 1fr; }
+  }
+
 </style>
 </head>
 <body>
@@ -1291,8 +1449,8 @@
     </div>
 
     <div class="top-actions">
-      <button class="btn" id="btnTheme" title="Toggle Midnight Navy / Limestone Paper Mode">☀ Paper Mode</button>
-      <button class="btn btn-primary" id="btnOpenExport">⬇ Export PNG</button>
+      <button class="btn" id="btnTheme" title="Toggle Midnight Navy / Paper Mode"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span>Paper Mode</span></button>
+      <button class="btn" id="btnOpenExport" title="Export 3D, Stereogram, or Poster PNG"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Export PNG</span></button>
     </div>
   </header>
 
@@ -1331,7 +1489,10 @@
             <div style="font-size:11px;color:var(--text-muted);" id="mpBreakdown">Mirror Planes: 1 + 2 + 2 = 5 MP</div>
           </div>
         </div>
-        <div class="hm-meta-tags" id="hmMetaTags"></div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="hm-meta-tags" id="hmMetaTags"></div>
+          <button class="btn btn-sm" id="btnCopyLink" title="Copy direct link to this point group"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Copy Link</span></button>
+        </div>
       </div>
 
       <!-- STRUCTURED CRYSTALLOGRAPHIC STUDY STRIP -->
@@ -1358,6 +1519,7 @@
               <button class="btn btn-sm active-toggle" id="btnToggleAxes">Axes</button>
               <button class="btn btn-sm active-toggle" id="btnTogglePoles3D">Poles</button>
               <button class="btn btn-sm" id="btnAutoRotate">Auto-Spin</button>
+              <button class="btn btn-sm" id="btnExpand3D" title="Expand / Restore 3D View"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
             </div>
           </div>
           <div class="canvas-stage">
@@ -1376,6 +1538,7 @@
             <div class="pane-toolbar-group">
               <button class="btn btn-sm active-toggle" id="btnToggleWulff">Wulff Net</button>
               <button class="btn btn-sm active-toggle" id="btnTogglePoles2D">Poles (hkl)</button>
+              <button class="btn btn-sm" id="btnExpand2D" title="Expand / Restore Stereogram"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
             </div>
           </div>
           <div class="canvas-stage">
@@ -1409,7 +1572,7 @@
         </div>
         <div class="anim-action-box">
           <div class="anim-info" id="animInfo">Select any rotation axis, mirror plane, or inversion center to animate its symmetry operation.</div>
-          <button class="btn btn-primary btn-sm" id="btnAnimateOp" disabled>▶ Animate Operation</button>
+          <button class="btn btn-primary btn-sm" id="btnAnimateOp" disabled><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Animate Operation</span></button>
         </div>
       </div>
     </main>
@@ -1427,7 +1590,7 @@
           <span style="color:var(--inv);font-weight:700;">● Inversion (i)</span> &nbsp;— Click any class to inspect in 3D.
         </p>
       </div>
-      <button class="btn btn-primary" id="btnPosterDirectExport">⬇ Export Full Poster PNG (3600×2400)</button>
+      <button class="btn" id="btnPosterDirectExport"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Export Full Poster PNG (3600×2400)</span></button>
     </div>
     <div id="posterContainer"></div>
   </div>
@@ -1435,28 +1598,44 @@
   <div class="quiz-view" id="quizView">
     <div class="quiz-card">
       <div class="quiz-canvas-wrap">
-        <canvas id="quizCanvas" width="640" height="640"></canvas>
-        <div style="font-size:11.5px;color:var(--text-muted);">Identify the Hermann-Mauguin point group from its stereogram</div>
+        <canvas id="quizCanvas" width="840" height="840"></canvas>
+        <div class="quiz-stereo-key">
+          <span>● Upper</span>
+          <span>○ Lower</span>
+          <span>⬮ 2</span>
+          <span>▲ 3</span>
+          <span>△ <span class="ov">3</span></span>
+          <span>■ 4</span>
+          <span>⬢ 6</span>
+        </div>
       </div>
       <div class="quiz-right">
-        <div class="quiz-stats-row">
-          <span id="quizScoreText">Score: 0 / 0</span>
-          <span id="quizStreakText">Streak: 0</span>
+        <div class="quiz-top-meta">
+          <div class="quiz-deck-pills" id="quizDeckPills">
+            <button class="elem-cat-btn active" data-deck="all">All 32</button>
+            <button class="elem-cat-btn" data-deck="hi">Cubic / Tetra</button>
+            <button class="elem-cat-btn" data-deck="hex">Hex / Trig</button>
+            <button class="elem-cat-btn" data-deck="low">Ortho / Mono / Tri</button>
+          </div>
+          <div class="quiz-progress-row">
+            <span id="quizCounterText">Question 01 / 32</span>
+            <span id="quizScoreText">Score: 0 / 0 · Streak: 0</span>
+          </div>
+          <div class="quiz-prog-track"><div class="quiz-prog-fill" id="quizProgFill" style="width:3%"></div></div>
         </div>
-        <h3 style="font-family:var(--font-display);font-size:21px;line-height:1.25;">Which point group is this?</h3>
+
+        <h3 class="quiz-heading">Which point group is represented?</h3>
         <div class="quiz-options" id="quizOptions"></div>
-        <div class="quiz-hint-box" id="quizFeedback">Click an option above, or use <strong>Hint</strong> to reveal the crystal system and mirror count.</div>
+        <div class="quiz-hint-box" id="quizFeedback">Select a Hermann–Mauguin symbol above, or click <strong>Hint</strong> for the crystal system and mirror count.</div>
         <div class="quiz-actions">
-          <button class="btn btn-sm" id="btnQuizHint">💡 Hint</button>
-          <button class="btn btn-sm" id="btnQuizInspect" disabled>🔍 Inspect in 3D</button>
-          <button class="btn btn-primary btn-sm" id="btnQuizNext">Next Stereogram →</button>
+          <button class="btn btn-sm" id="btnQuizHint"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Hint</span></button>
+          <button class="btn btn-sm" id="btnQuizInspect" disabled><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><span>Inspect in 3D</span></button>
+          <button class="btn btn-primary btn-sm" id="btnQuizNext"><span>Next Stereogram</span><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
         </div>
       </div>
     </div>
   </div>
-
 </div>
-
 <!-- EXPORT MODAL -->
 <div class="modal-backdrop" id="exportModal">
   <div class="modal-card">
@@ -1596,11 +1775,15 @@
     return x;
   }
 
-  const SLOT_HEX = { 1: '#EF4444', 2: '#38BDF8', 3: '#10B981', 4: '#E6C675' };
+  const SLOT_HEX_DARK  = { 1: '#EF4444', 2: '#38BDF8', 3: '#10B981', 4: '#E6C675' };
+  const SLOT_HEX_LIGHT = { 1: '#B91C1C', 2: '#0369A1', 3: '#047857', 4: '#9A6B1E' };
+  function getSlotHex(s, isLight = state.lightMode) { return (isLight ? SLOT_HEX_LIGHT : SLOT_HEX_DARK)[s] || '#E6C675'; }
+  const SLOT_HEX = new Proxy({}, { get: (_, prop) => getSlotHex(Number(prop)) });
 
-  const D_X = [1,0,0], D_Y = [0,1,0], D_Z = [0,0,1];
-  const D_111 = [1,1,1], D_1m11 = [1,-1,1], D_m111 = [-1,1,1], D_11m1 = [1,1,-1];
-  const D_110 = [1,1,0], D_1m10 = [1,-1,0], D_101 = [1,0,1], D_10m1 = [1,0,-1], D_011 = [0,1,1], D_01m1 = [0,1,-1];
+  // Unified IUCr right-handed stereographic frame: +a=[100]=South (0,-1,0), +b=[010]=East (1,0,0), +c=[001]=Up (0,0,1)
+  const D_X = [0,-1,0], D_Y = [1,0,0], D_Z = [0,0,1];
+  const D_111 = [1,-1,1], D_1m11 = [-1,-1,1], D_m111 = [1,1,1], D_11m1 = [1,-1,-1];
+  const D_110 = [1,-1,0], D_1m10 = [-1,-1,0], D_101 = [0,-1,1], D_10m1 = [0,-1,-1], D_011 = [1,0,1], D_01m1 = [1,0,-1];
   const hexDir = (deg) => [Math.cos(deg*Math.PI/180), Math.sin(deg*Math.PI/180), 0];
 
   const LAUE_SET = new Set(['m3̄','m3̄m','4/m','4/mmm','mmm','6/m','6/mmm','3̄','3̄m','2/m','1̄']);
@@ -1841,16 +2024,16 @@
       // MONOCLINIC (3) — Standard textbook b-unique setting (α = γ = 90°, β ≠ 90°, b = East–West)
       {
         hm:'2', sys:'Monoclinic', slots:[{t:'2',s:1}], mp:'0 MP (b-unique)',
-        gens:[matRot(D_X,Math.PI)], planes:[], axes:[{d:D_X,o:2,ri:false,s:1,lbl:'[010] b-unique'}]
+        gens:[matRot(D_Y,Math.PI)], planes:[], axes:[{d:D_Y,o:2,ri:false,s:1,lbl:'[010] b-unique'}]
       },
       {
         hm:'m', sys:'Monoclinic', slots:[{t:'m',s:1}], mp:'1 MP (b-unique)',
-        gens:[matRefl(D_X)], planes:[{n:D_X,s:1,lbl:'(010) b-unique'}], axes:[]
+        gens:[matRefl(D_Y)], planes:[{n:D_Y,s:1,lbl:'(010) b-unique'}], axes:[]
       },
       {
         hm:'2/m', sys:'Monoclinic', slots:[{t:'2/m',s:1}], mp:'1 MP (b-unique)',
-        gens:[matRot(D_X,Math.PI), matRefl(D_X)],
-        planes:[{n:D_X,s:1,lbl:'(010) b-unique'}], axes:[{d:D_X,o:2,ri:false,s:1,lbl:'[010] b-unique'}]
+        gens:[matRot(D_Y,Math.PI), matRefl(D_Y)],
+        planes:[{n:D_Y,s:1,lbl:'(010) b-unique'}], axes:[{d:D_Y,o:2,ri:false,s:1,lbl:'[010] b-unique'}]
       },
 
       // TRICLINIC (2)
@@ -1954,7 +2137,7 @@
     }
     if (sys === 'Orthorhombic') {
       return [
-        [1,0,0,0.68],[-1,0,0,0.68],[0,1,0,0.92],[0,-1,0,0.92],[0,0,1,1.15],[0,0,-1,1.15]
+        [0,1,0,0.68],[0,-1,0,0.68],[1,0,0,0.92],[-1,0,0,0.92],[0,0,1,1.15],[0,0,-1,1.15]
       ];
     }
     if (sys === 'Hexagonal' || sys === 'Trigonal') {
@@ -2067,6 +2250,12 @@
     uniform int uIsoSlot;
 
     vec3 slotColor(int s) {
+      if (uLightMode == 1) {
+        if (s == 1) return vec3(0.725, 0.110, 0.110); // Print Crimson
+        if (s == 2) return vec3(0.012, 0.412, 0.631); // Print Cobalt
+        if (s == 3) return vec3(0.016, 0.471, 0.341); // Print Forest
+        return vec3(0.604, 0.420, 0.118);             // Print Ochre Gold
+      }
       if (s == 1) return vec3(0.937, 0.267, 0.267); // Crimson Red
       if (s == 2) return vec3(0.220, 0.741, 0.973); // Sky Blue
       if (s == 3) return vec3(0.063, 0.725, 0.506); // Emerald Green
@@ -2185,7 +2374,7 @@
           float baseRad = (uNumMirrors >= 6) ? 0.020 : 0.026;
           float rad = (emph > 1.2) ? 0.040 : ((emph < 0.5) ? 0.013 : baseRad);
           vec3 n;
-          float t = intersectAxis(ro, rd, ad, rad, 1.48, n);
+          float t = intersectAxis(ro, rd, ad, rad, 1.32, n);
           if (t > 0.0 && t < opaqueT) {
             float diff = 0.55 + 0.45 * max(dot(n, lightDir), 0.0);
             float spec = pow(max(dot(reflect(-lightDir, n), -rd), 0.0), 20.0);
@@ -2217,7 +2406,7 @@
       if (uShowPoles == 1) {
         for (int i = 0; i < 48; i++) {
           if (i >= uNumPoles) break;
-          vec3 pos = uPoles[i].xyz * 1.45;
+          vec3 pos = uPoles[i].xyz * 1.26;
           vec3 n;
           float t = intersectSphere(ro, rd, pos, 0.045, n);
           if (t > 0.0 && t < opaqueT) {
@@ -2230,7 +2419,7 @@
 
       if (uAnimActive == 1) {
         vec3 n;
-        float t = intersectSphere(ro, rd, uAnimPole * 1.45, 0.075, n);
+        float t = intersectSphere(ro, rd, uAnimPole * 1.26, 0.072, n);
         if (t > 0.0 && t < opaqueT) {
           opaqueT = t; opaqueCol = vec3(1.0, 0.92, 0.25); hasOpaque = true;
         }
@@ -2243,7 +2432,7 @@
       float tExit = hHit.y;
       bool hitCrystal = (tExit > max(tEntry, 0.0));
 
-      vec3 wireCol = (uLightMode == 1) ? vec3(0.15, 0.22, 0.35) : vec3(0.75, 0.85, 0.98);
+      vec3 wireCol = (uLightMode == 1) ? vec3(0.063, 0.169, 0.251) : vec3(0.75, 0.85, 0.98);
       vec3 glassCol = (uLightMode == 1) ? vec3(0.65, 0.76, 0.90) : vec3(0.35, 0.55, 0.85);
 
       float tPrev = 0.0;
@@ -2455,9 +2644,12 @@
       ctx.fill(); ctx.stroke();
       if (ri) {
         ctx.beginPath();
-        ctx.ellipse(0, 0, s * 0.72, s * 0.34, 0, 0, Math.PI * 2);
-        ctx.fillStyle = state.lightMode ? '#F4F1E8' : '#071A2B';
+        ctx.ellipse(0, 0, s * 0.78, s * 0.40, 0, 0, Math.PI * 2);
+        ctx.fillStyle = state.lightMode ? '#F5F3EC' : '#071A2B';
         ctx.fill();
+        ctx.strokeStyle = state.lightMode ? '#102B40' : '#FFFFFF';
+        ctx.lineWidth = 1.2 * scale;
+        ctx.stroke();
       }
     } else if (order === 6) {
       ctx.beginPath();
@@ -2471,11 +2663,14 @@
         ctx.beginPath();
         for (let i = 0; i < 3; i++) {
           const a = -Math.PI/2 + i * 2*Math.PI/3;
-          i === 0 ? ctx.moveTo(Math.cos(a)*r*0.52, Math.sin(a)*r*0.52) : ctx.lineTo(Math.cos(a)*r*0.52, Math.sin(a)*r*0.52);
+          i === 0 ? ctx.moveTo(Math.cos(a)*r*0.58, Math.sin(a)*r*0.58) : ctx.lineTo(Math.cos(a)*r*0.58, Math.sin(a)*r*0.58);
         }
         ctx.closePath();
-        ctx.fillStyle = state.lightMode ? '#F4F1E8' : '#071A2B';
+        ctx.fillStyle = state.lightMode ? '#F5F3EC' : '#071A2B';
         ctx.fill();
+        ctx.strokeStyle = state.lightMode ? '#102B40' : '#FFFFFF';
+        ctx.lineWidth = 1.2 * scale;
+        ctx.stroke();
       }
     }
     ctx.restore();
@@ -2577,7 +2772,7 @@
                         (state.hovered && state.hovered.type === 'axis' && state.hovered.idx === i) ||
                         (state.isolatedSlot > 0 && ax.slot === state.isolatedSlot && !state.selected && !state.hovered);
         ctx.globalAlpha = (!hasFocus || isMatch) ? 1.0 : 0.18;
-        [1.54, -1.54].forEach(sgn => {
+        [1.36, -1.36].forEach(sgn => {
           const tip = V3.scale(ax.d, sgn);
           const pt = project3Dto2D(tip, cam, w, h);
           if (pt) drawAxisSymbol(ctx, pt[0], pt[1], ax.order, ax.ri, SLOT_HEX[ax.slot], dpr * 0.88, isMatch, 0);
@@ -2592,13 +2787,18 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const refAxes = [
-        { v: [0, -1.78, 0], lbl: '+a' },
-        { v: [1.78, 0, 0],  lbl: '+b' },
-        { v: [0, 0, 1.78],  lbl: '+c' }
+        { v: [0, -1.56, 0], lbl: '+a' },
+        { v: [1.56, 0, 0],  lbl: '+b' },
+        { v: [0, 0, 1.56],  lbl: '+c' }
       ];
+      const pad3 = 18 * dpr;
       refAxes.forEach(ra => {
         const pt = project3Dto2D(ra.v, cam, w, h);
-        if (pt) ctx.fillText(ra.lbl, pt[0], pt[1]);
+        if (pt) {
+          const cx3 = Math.max(pad3, Math.min(w - pad3, pt[0]));
+          const cy3 = Math.max(pad3 + 38 * dpr, Math.min(h - pad3, pt[1]));
+          ctx.fillText(ra.lbl, cx3, cy3);
+        }
       });
       ctx.restore();
 
@@ -2630,8 +2830,8 @@
       ctx.fillRect(0, 0, w, h);
     }
 
-    const cx = w / 2, cy = h / 2;
-    const R = Math.min(w, h) * (mini ? 0.42 : 0.39);
+    const cx = w / 2, cy = mini ? (h / 2) : (h * 0.485);
+    const R = Math.min(w, h) * (mini ? 0.43 : 0.355);
     const recordHits = !mini && !opts.noHits;
     if (recordHits) stereoHitTargets = { axes: [], planes: [], cx, cy, R };
 
@@ -2639,7 +2839,7 @@
     if (!mini && state.showWulff) {
       ctx.save();
       ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
-      ctx.strokeStyle = isLight ? 'rgba(100,116,139,0.16)' : 'rgba(148,163,184,0.12)';
+      ctx.strokeStyle = isLight ? 'rgba(16,43,64,0.20)' : 'rgba(148,163,184,0.14)';
       ctx.lineWidth = 1 * scale;
       for (let deg = 15; deg < 90; deg += 15) {
         const rad = deg * Math.PI / 180;
@@ -2660,7 +2860,7 @@
     ctx.save();
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    ctx.strokeStyle = isLight ? '#94a3b8' : '#334155';
+    ctx.strokeStyle = isLight ? '#102B40' : '#475569';
     ctx.lineWidth = (mini ? 1.2 : 1.6) * scale;
     if (!hasHorizMirror) ctx.setLineDash([5 * scale, 4 * scale]);
     ctx.stroke();
@@ -2675,7 +2875,7 @@
         (state.hovered && state.hovered.type === 'plane' && state.hovered.idx === idx) ||
         (state.isolatedSlot > 0 && p.slot === state.isolatedSlot && !state.selected && !state.hovered)
       );
-      const col = SLOT_HEX[p.slot];
+      const col = getSlotHex(p.slot, isLight);
       ctx.save();
       ctx.strokeStyle = col;
       ctx.globalAlpha = (!hasFocus || isMatch) ? 1.0 : 0.16;
@@ -2773,7 +2973,7 @@
         pts.push([cx - sx * R, cy - sy * R, ang1 + Math.PI]);
       }
       pts.forEach(([px, py, ang]) => {
-        drawAxisSymbol(ctx, px, py, ax.order, ax.ri, SLOT_HEX[ax.slot], (mini ? 0.65 : 1.0) * scale, isMatch, ang);
+        drawAxisSymbol(ctx, px, py, ax.order, ax.ri, getSlotHex(ax.slot, isLight), (mini ? 0.65 : 1.0) * scale, isMatch, ang);
         if (recordHits) stereoHitTargets.axes.push({ idx, x: px, y: py });
       });
       ctx.restore();
@@ -2784,7 +2984,7 @@
     if (!mini) {
       ctx.save();
       ctx.font = `700 ${12 * scale}px var(--font-mono), monospace`;
-      ctx.fillStyle = isLight ? 'rgba(7, 26, 43, 0.65)' : 'rgba(230, 198, 117, 0.78)';
+      ctx.fillStyle = isLight ? '#102B40' : '#E6C675';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const pad = 16 * scale;
@@ -2974,19 +3174,20 @@
 
     const tags = document.getElementById('hmMetaTags');
     tags.innerHTML = '';
-    const addTag = (txt, cls = '') => {
+    const addTag = (txt, cls = '', tip = '') => {
       const el = document.createElement('span');
       el.className = 'meta-tag ' + cls;
       el.textContent = txt;
+      if (tip) el.title = tip;
       tags.appendChild(el);
     };
-    if (pg.laue) addTag('Laue / Centrosymmetric', 't-laue');
-    if (pg.holo) addTag('Holohedral (Normal)', 't-holo');
-    if (pg.mirrorOnly) addTag('Mirror-Only (No ⊥A2)', 't-green');
-    if (pg.piezoExempt) addTag('432 Piezo Exception', 't-green');
-    if (pg.chiral) addTag('Chiral', 't-amber');
-    if (pg.piezo) addTag('Piezoelectric');
-    if (pg.pyro) addTag('Pyroelectric / Polar');
+    if (pg.laue) addTag('Laue / Centrosymmetric', 't-laue', 'Contains an inversion center (i). One of the 11 X-ray diffraction Laue classes.');
+    if (pg.holo) addTag('Holohedral (Normal)', 't-holo', 'Highest-symmetry class in its crystal system (7 holohedral classes total).');
+    if (pg.mirrorOnly) addTag('Mirror-Only (No ⊥A2)', 't-green', 'Has vertical mirror planes without perpendicular 2-fold axes (polar class).');
+    if (pg.piezoExempt) addTag('432 Piezo Exception', 't-green', 'Non-centrosymmetric, yet high rotational symmetry cancels all piezoelectric tensor components.');
+    if (pg.chiral) addTag('Chiral', 't-amber', 'Contains only proper rotations (no mirrors or rotoinversion); exists in left/right enantiomorphs.');
+    if (pg.piezo) addTag('Piezoelectric', '', 'Non-centrosymmetric (except 432); generates electric charge under mechanical stress.');
+    if (pg.pyro) addTag('Pyroelectric / Polar', '', 'Possesses a unique polar axis; generates electric charge on temperature change.');
 
     // Bottom Symmetry Elements list
     const pills = document.getElementById('elemPills');
@@ -3033,7 +3234,7 @@
       const b = document.createElement('button');
       b.className = 'elem-cat-btn' + (state.elemCat === c.id ? ' active' : '');
       if (c.html) b.innerHTML = c.html; else b.textContent = c.label;
-      b.onclick = () => { state.elemCat = c.id; renderHeaderAndElements(); };
+      b.onclick = () => { state.elemCat = c.id; if (c.id === 'all') { state.selected = null; state.isolatedSlot = 0; updateTooltips(); renderStereogram(); } renderHeaderAndElements(); };
       tabsEl.appendChild(b);
     });
 
@@ -3113,42 +3314,62 @@
   function renderPosterView() {
     const container = document.getElementById('posterContainer');
     container.innerHTML = '';
-    SYSTEMS.forEach(sys => {
+
+    const buildCard = (pg) => {
+      const card = document.createElement('div');
+      card.className = 'poster-card';
+      const edu = PG_EDU[pg.hm] || { sch: '', cls: '', minerals: '' };
+      card.title = `${pg.hm} (${edu.cls}, ${pg.sys}) — Minerals: ${edu.minerals}`;
+      const hmHtml = pg.slots.map(s => `<span style="color:${getSlotHex(s.s)}">${formatHMHtml(s.t)}</span>`).join('');
+      card.innerHTML = `
+        <div class="poster-card-top">
+          <span class="poster-hm-badge">${hmHtml}</span>
+          <span style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono);">|G|=${pg.order}</span>
+        </div>
+        <div class="poster-card-sub">${edu.cls} · <span class="mono">${edu.sch}</span></div>
+        <canvas width="296" height="296"></canvas>
+        <div class="poster-card-foot">
+          <span>${pg.mp.split('(')[0].trim()}</span>
+          <span>${pg.laue ? 'Laue' : (pg.piezo ? 'Piezo' : '432')}</span>
+        </div>
+      `;
+      const cvs = card.querySelector('canvas');
+      renderStereogramOnCanvas(cvs, pg, { mini: true, transparent: true, scale: 1.85 });
+      card.onclick = () => {
+        selectPointGroup(pg);
+        switchMode('studio');
+      };
+      return card;
+    };
+
+    const mainSystems = ['Cubic','Tetragonal','Orthorhombic','Hexagonal','Trigonal'];
+    mainSystems.forEach(sys => {
       const list = POINT_GROUPS.filter(p => p.sys === sys);
       const sec = document.createElement('section');
       sec.className = 'poster-sys-section';
       sec.innerHTML = `<div class="poster-sys-title">${sys} System (${list.length})</div>`;
       const grid = document.createElement('div');
       grid.className = 'poster-grid';
-
-      list.forEach(pg => {
-        const card = document.createElement('div');
-        card.className = 'poster-card';
-        const hmHtml = pg.slots.map(s => `<span style="color:${SLOT_HEX[s.s]}">${formatHMHtml(s.t)}</span>`).join('');
-        const badgeCls = (pg.laue ? ' badge-laue' : '') + (pg.holo ? ' badge-holo' : '') +
-                         (pg.mirrorOnly ? ' badge-mirror-only' : '') + (pg.piezoExempt ? ' badge-piezo-exempt' : '');
-        card.innerHTML = `
-          <div class="poster-card-top">
-            <span class="pg-chip${badgeCls}" style="pointer-events:none;font-size:13px;">${hmHtml}</span>
-            <span style="font-size:10.5px;color:var(--text-dim);font-family:var(--font-mono);">|G|=${pg.order}</span>
-          </div>
-          <canvas width="256" height="256"></canvas>
-          <div class="poster-card-foot">
-            <span>${pg.mp.split('(')[0].trim()}</span>
-            <span>${pg.laue ? 'Laue' : (pg.piezo ? 'Piezo' : '432')}</span>
-          </div>
-        `;
-        const cvs = card.querySelector('canvas');
-        renderStereogramOnCanvas(cvs, pg, { mini: true, transparent: true, scale: 1.6 });
-        card.onclick = () => {
-          selectPointGroup(pg);
-          switchMode('studio');
-        };
-        grid.appendChild(card);
-      });
+      list.forEach(pg => grid.appendChild(buildCard(pg)));
       sec.appendChild(grid);
       container.appendChild(sec);
     });
+
+    // Pair Monoclinic (3) + Triclinic (2) side-by-side on wide desktops to eliminate empty right-side void
+    const pairWrap = document.createElement('div');
+    pairWrap.className = 'poster-pair-row';
+    ['Monoclinic', 'Triclinic'].forEach(sys => {
+      const list = POINT_GROUPS.filter(p => p.sys === sys);
+      const sec = document.createElement('section');
+      sec.className = 'poster-sys-section';
+      sec.innerHTML = `<div class="poster-sys-title">${sys} System (${list.length})</div>`;
+      const grid = document.createElement('div');
+      grid.className = 'poster-grid';
+      list.forEach(pg => grid.appendChild(buildCard(pg)));
+      sec.appendChild(grid);
+      pairWrap.appendChild(sec);
+    });
+    container.appendChild(pairWrap);
   }
 
   function switchMode(mode) {
@@ -3165,9 +3386,25 @@
   }
 
   /* =========================================================================
-     11B. STEREOGRAM QUIZ MODE ENGINE (UPSC GSI / GATE / JAM PRACTICE)
+     11B. STEREOGRAM QUIZ MODE ENGINE (NON-REPEATING 32-CLASS DECK)
      ========================================================================= */
-  const quizState = { target: null, answered: false, score: 0, total: 0, streak: 0 };
+  const quizState = { deck: [], idx: 0, scope: 'all', target: null, answered: false, score: 0, total: 0, streak: 0 };
+
+  function buildQuizDeck(scope = quizState.scope) {
+    quizState.scope = scope;
+    const pool = POINT_GROUPS.filter(p => {
+      if (scope === 'hi') return p.sys === 'Cubic' || p.sys === 'Tetragonal';
+      if (scope === 'hex') return p.sys === 'Hexagonal' || p.sys === 'Trigonal';
+      if (scope === 'low') return p.sys === 'Orthorhombic' || p.sys === 'Monoclinic' || p.sys === 'Triclinic';
+      return true;
+    });
+    quizState.deck = pool.slice().sort(() => Math.random() - 0.5);
+    quizState.idx = 0;
+    quizState.score = 0;
+    quizState.total = 0;
+    quizState.streak = 0;
+    nextQuizQuestion();
+  }
 
   function renderQuizCanvas() {
     if (!quizState.target) return;
@@ -3176,11 +3413,20 @@
   }
 
   function nextQuizQuestion() {
-    const target = POINT_GROUPS[Math.floor(Math.random() * POINT_GROUPS.length)];
+    if (quizState.deck.length === 0 || quizState.idx >= quizState.deck.length) {
+      buildQuizDeck(quizState.scope);
+      return;
+    }
+    const target = quizState.deck[quizState.idx++];
     quizState.target = target;
     quizState.answered = false;
 
-    // Pick 3 smart distractors (preferring same crystal system first)
+    const totalInDeck = quizState.deck.length;
+    const numStr = String(quizState.idx).padStart(2, '0');
+    document.getElementById('quizCounterText').textContent = `Question ${numStr} / ${totalInDeck}`;
+    document.getElementById('quizScoreText').textContent = `Score: ${quizState.score} / ${quizState.total} · Streak: ${quizState.streak}`;
+    document.getElementById('quizProgFill').style.width = `${Math.round((quizState.idx / totalInDeck) * 100)}%`;
+
     const sameSys = POINT_GROUPS.filter(p => p.hm !== target.hm && p.sys === target.sys);
     const others = POINT_GROUPS.filter(p => p.hm !== target.hm && p.sys !== target.sys);
     const shuffle = arr => arr.slice().sort(() => Math.random() - 0.5);
@@ -3194,7 +3440,7 @@
     options.forEach(opt => {
       const btn = document.createElement('button');
       btn.className = 'quiz-opt-btn';
-      btn.innerHTML = formatHMHtml(opt.hm);
+      btn.innerHTML = `<span>${formatHMHtml(opt.hm)}</span><span class="opt-mark"></span>`;
       btn.onclick = () => {
         if (quizState.answered) return;
         quizState.answered = true;
@@ -3203,21 +3449,21 @@
         if (isRight) { quizState.score++; quizState.streak++; } else { quizState.streak = 0; }
         optBox.querySelectorAll('.quiz-opt-btn').forEach((b, idx) => {
           b.disabled = true;
-          if (options[idx].hm === target.hm) b.classList.add('correct');
-          else if (options[idx].hm === opt.hm && !isRight) b.classList.add('wrong');
+          const mark = b.querySelector('.opt-mark');
+          if (options[idx].hm === target.hm) { b.classList.add('correct'); mark.textContent = '✓'; }
+          else if (options[idx].hm === opt.hm && !isRight) { b.classList.add('wrong'); mark.textContent = '✕'; }
         });
         const edu = PG_EDU[target.hm] || {};
-        document.getElementById('quizScoreText').textContent = `Score: ${quizState.score} / ${quizState.total}`;
-        document.getElementById('quizStreakText').textContent = `Streak: ${quizState.streak}`;
+        document.getElementById('quizScoreText').textContent = `Score: ${quizState.score} / ${quizState.total} · Streak: ${quizState.streak}`;
         document.getElementById('quizFeedback').innerHTML =
-          `${isRight ? '<strong style="color:#34D399">✓ Correct!</strong>' : '<strong style="color:#F87171">✕ Not quite.</strong>'} ` +
+          `${isRight ? '<strong style="color:#10B981">Correct.</strong>' : '<strong style="color:#EF4444">Incorrect.</strong>'} ` +
           `<strong>${formatHMHtml(target.hm)}</strong> — ${edu.cls || ''} (${target.sys}, ${edu.sch || ''}, ${target.mp}).`;
         document.getElementById('btnQuizInspect').disabled = false;
       };
       optBox.appendChild(btn);
     });
 
-    document.getElementById('quizFeedback').innerHTML = 'Click an option above, or use <strong>Hint</strong> to reveal the crystal system and mirror count.';
+    document.getElementById('quizFeedback').innerHTML = 'Select a Hermann–Mauguin symbol above, or click <strong>Hint</strong> for the crystal system and mirror count.';
     document.getElementById('btnQuizInspect').disabled = true;
   }
 
@@ -3496,7 +3742,8 @@
   document.getElementById('btnTheme').onclick = () => {
     state.lightMode = !state.lightMode;
     document.body.classList.toggle('light-mode', state.lightMode);
-    document.getElementById('btnTheme').textContent = state.lightMode ? '☾ Dark Navy' : '☀ Paper Mode';
+    document.getElementById('btnTheme').innerHTML = state.lightMode ? '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span>Dark Navy</span>' : '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span>Paper Mode</span>';
+    renderHeaderAndElements();
     document.getElementById('expLightText').checked = state.lightMode;
     renderStereogram();
     if (state.mode === 'poster') renderPosterView();
@@ -3561,6 +3808,82 @@
     btnMobSide.onclick = () => {
       document.getElementById('sidebarDrawer').classList.toggle('mobile-open');
     };
+  }
+
+
+  // Deep-link URL sync + Copy Link
+  function syncClassToUrl(hm) {
+    const clean = hm.replace(/̄/g, '-');
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'GEOTOPIA_CLASS_URL', hm: clean }, '*');
+    } else {
+      const u = new URL(window.location.href);
+      u.searchParams.set('class', clean);
+      window.history.replaceState({}, '', u.toString());
+    }
+  }
+  const origSelectPG = selectPointGroup;
+  selectPointGroup = function(pg) {
+    origSelectPG(pg);
+    syncClassToUrl(pg.hm);
+    const selEl = document.querySelector('.pg-chip.selected');
+    if (selEl) selEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+
+  const btnCopyLink = document.getElementById('btnCopyLink');
+  if (btnCopyLink) {
+    btnCopyLink.onclick = () => {
+      const clean = state.pg.hm.replace(/̄/g, '-');
+      const base = (window.parent && window.parent !== window) ? window.parent.location.origin + '/lab/crystallography' : window.location.origin + window.location.pathname;
+      const shareUrl = `${base}?class=${encodeURIComponent(clean)}`;
+      navigator.clipboard?.writeText(shareUrl).then(() => showToast(`Copied link for ${state.pg.hm}`));
+    };
+  }
+
+  // Per-pane Expand / Collapse
+  const vpGrid = document.querySelector('.viewports-grid');
+  document.getElementById('btnExpand3D').onclick = () => {
+    vpGrid.classList.remove('expand-2d');
+    vpGrid.classList.toggle('expand-3d');
+    setTimeout(renderStereogram, 40);
+  };
+  document.getElementById('btnExpand2D').onclick = () => {
+    vpGrid.classList.remove('expand-3d');
+    vpGrid.classList.toggle('expand-2d');
+    setTimeout(renderStereogram, 40);
+  };
+
+  // Quiz deck scope pills
+  document.querySelectorAll('#quizDeckPills .elem-cat-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#quizDeckPills .elem-cat-btn').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active');
+      buildQuizDeck(btn.dataset.deck);
+    };
+  });
+
+  // Keyboard shortcuts: [ / ] cycle classes, Space animate, R reset camera
+  window.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (state.mode !== 'studio') return;
+    if (e.key === ']' || e.key === '[') {
+      const idx = POINT_GROUPS.findIndex(p => p.hm === state.pg.hm);
+      const next = (idx + (e.key === ']' ? 1 : -1) + POINT_GROUPS.length) % POINT_GROUPS.length;
+      selectPointGroup(POINT_GROUPS[next]);
+    } else if (e.key === ' ' && state.selected) {
+      e.preventDefault();
+      startAnimation();
+    } else if (e.key === 'r' || e.key === 'R') {
+      state.camTheta = 0.62; state.camPhi = 0.44; state.camDist = 4.3;
+    }
+  });
+
+  // Load initial class from URL ?class= if present
+  const urlClass = new URLSearchParams(window.location.search).get('class');
+  if (urlClass) {
+    const norm = urlClass.replace(/-/g, '̄');
+    const found = POINT_GROUPS.find(p => p.hm === urlClass || p.hm === norm || p.hm.replace(/̄/g, '') === urlClass);
+    if (found) state.pg = found;
   }
 
   // Initialize
