@@ -1692,6 +1692,118 @@
     }
   }
 
+
+  /* ===== v5.9.5 UNIT CELL + BRAVAIS LATTICE MODE & MOBILE TOOLBAR/STRIP POLISH ===== */
+  .study-fact-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 8px;
+    cursor: pointer;
+    color: inherit;
+    font: inherit;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .study-fact-btn:hover {
+    border-color: var(--accent);
+  }
+  .study-fact-btn.active-uc {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  .bravais-bar {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(7, 26, 43, 0.88);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(6px);
+  }
+  body.light-mode .bravais-bar {
+    background: rgba(245, 243, 236, 0.94);
+  }
+  .bravais-pills {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+  .bravais-meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    flex: 1;
+    min-width: 120px;
+  }
+
+  .stereo-title-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 6px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .mobile-sel-strip {
+    display: none;
+  }
+
+  @media (max-width: 980px) {
+    /* Single-line 3D & Stereogram toolbars on mobile */
+    .pane-toolbar {
+      flex-wrap: nowrap !important;
+      overflow-x: auto;
+      scrollbar-width: none;
+      gap: 6px;
+      padding: 6px 8px;
+    }
+    .pane-toolbar::-webkit-scrollbar { display: none; }
+    .pane-toolbar-group {
+      flex-wrap: nowrap !important;
+      flex-shrink: 0;
+      gap: 4px;
+    }
+    .pane-toolbar .btn-sm {
+      padding: 4px 7px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .stereo-title-sub {
+      display: none;
+    }
+
+    /* Hide duplicate floating tooltips inside 3D & Stereogram on mobile; show single shared strip between them */
+    body:not(.focus-view) #tooltip3d,
+    body:not(.focus-view) #tooltip2d {
+      display: none !important;
+    }
+    .mobile-sel-strip.visible {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 7px 12px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      font-size: 11.5px;
+      line-height: 1.35;
+    }
+    body.focus-view .mobile-sel-strip {
+      display: none !important;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -1768,7 +1880,7 @@
       <!-- STRUCTURED CRYSTALLOGRAPHIC STUDY STRIP -->
       <div class="study-strip" id="studyStrip">
         <div class="study-fact"><span class="study-label">Schoenflies</span><span class="study-val mono" id="studySchoenflies">—</span></div>
-        <div class="study-fact"><span class="study-label">Unit Cell</span><span class="study-val mono" id="studyAxes">—</span></div>
+        <button type="button" class="study-fact study-fact-btn" id="btnUnitCellMode" title="Click to isolate Unit Cell axes (a, b, c), interaxial angles (α, β, γ), and Bravais Lattices (P, I, F, C, R)"><span class="study-label">Unit Cell</span><span class="study-val mono" id="studyAxes">—</span></button>
         <div class="study-fact"><span class="study-label">Optics</span><span class="study-val" id="studyOptics">—</span></div>
         <div class="study-fact"><span class="study-label">Minerals</span><span class="study-val" id="studyMinerals">—</span></div>
       </div>
@@ -1797,13 +1909,20 @@
             <canvas id="overlay2dCanvas"></canvas>
           </div>
           <div class="float-tooltip" id="tooltip3d"></div>
+          <div class="bravais-bar" id="bravaisBar" style="display:none;">
+            <div class="bravais-pills" id="bravaisPills"></div>
+            <div class="bravais-meta" id="bravaisMeta"></div>
+            <button class="btn btn-sm" id="btnExitUnitCell" title="Return to Symmetry View">✕ Symmetry</button>
+          </div>
         </section>
+        <!-- MOBILE SINGLE SHARED SELECTION STRIP (BETWEEN 3D & STEREOGRAM) -->
+        <div class="mobile-sel-strip" id="mobileSelStrip"></div>
 
         <!-- 2D STEREOGRAPHIC PROJECTION -->
         <section class="viewport-pane">
           <div class="pane-toolbar">
             <div class="pane-toolbar-group">
-              <span style="font-size:11px;font-weight:700;padding:3px 6px;color:var(--text-muted);">Stereogram (Click/Hover Elements or Drag Pole)</span>
+              <span class="stereo-title-lbl">Stereogram <span class="stereo-title-sub">(Click/Hover Elements or Drag Pole)</span></span>
             </div>
             <div class="pane-toolbar-group">
               <button class="btn btn-sm active-toggle" id="btnToggleWulff">Wulff Net</button>
@@ -2447,6 +2566,8 @@
     searchQuery: '',
     mode: 'studio', // 'studio' | 'poster'
     lightMode: false,
+    unitCellMode: false,
+    bravais: 'P',
     camTheta: 0.62,
     camPhi: 0.44,
     camDist: 4.3,
@@ -2975,6 +3096,19 @@
     }
 
     gl.viewport(0, 0, w, h);
+    if (state.unitCellMode) {
+      if (transparentBg) {
+        gl.clearColor(0, 0, 0, 0);
+      } else if (state.lightMode) {
+        gl.clearColor(0.961, 0.953, 0.925, 1.0); // #F5F3EC
+      } else {
+        gl.clearColor(0.027, 0.102, 0.169, 1.0); // #071A2B
+      }
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      const cam = getCamera(w, h);
+      renderUnitCellOverlay(cam, w, h, dpr);
+      return;
+    }
     gl.useProgram(prog);
 
     const cam = getCameraBasis();
@@ -3056,7 +3190,13 @@
       ctx.fillStyle = state.lightMode ? 'rgba(7, 26, 43, 0.75)' : 'rgba(230, 198, 117, 0.85)';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const refAxes = [
+      const isHexTrig = (state.pg.sys === 'Hexagonal' || state.pg.sys === 'Trigonal');
+      const refAxes = isHexTrig ? [
+        { v: [-0.78, -1.351, 0], lbl: '+a₁' },
+        { v: [1.56, 0, 0],       lbl: '+a₂' },
+        { v: [-0.78, 1.351, 0],  lbl: '+a₃' },
+        { v: [0, 0, 1.56],       lbl: '+c' }
+      ] : [
         { v: [0, -1.56, 0], lbl: '+a' },
         { v: [1.56, 0, 0],  lbl: '+b' },
         { v: [0, 0, 1.56],  lbl: '+c' }
@@ -3072,6 +3212,269 @@
       });
       ctx.restore();
 
+  }
+
+
+  /* =========================================================================
+     7B. INTERACTIVE UNIT CELL & 14 BRAVAIS LATTICE MODE (P, I, F, C, R)
+     ========================================================================= */
+  const BRAVAIS_MAP = {
+    Cubic:        ['P', 'I', 'F'],
+    Tetragonal:   ['P', 'I'],
+    Orthorhombic: ['P', 'I', 'F', 'C'],
+    Hexagonal:    ['P'],
+    Trigonal:     ['P', 'R'],
+    Monoclinic:   ['P', 'C'],
+    Triclinic:    ['P']
+  };
+  const BRAVAIS_INFO = {
+    P: { name: 'Primitive',      z: 'Z = 8(⅛) = 1' },
+    I: { name: 'Body-Centered',  z: 'Z = 8(⅛) + 1 = 2' },
+    F: { name: 'Face-Centered',  z: 'Z = 8(⅛) + 6(½) = 4' },
+    C: { name: 'Base-Centered',  z: 'Z = 8(⅛) + 2(½) = 2' },
+    R: { name: 'Rhombohedral',   z: 'Z = 3 (hex setting)' }
+  };
+
+  function getUnitCellBasis(sys) {
+    // Returns basis vectors aVec, bVec, cVec in our right-handed 3D frame (+a South, +b East, +c Up)
+    // and angle metadata
+    if (sys === 'Cubic') {
+      return { a:[0,-1.35,0], b:[1.35,0,0], c:[0,0,1.35], al:'90°', be:'90°', ga:'90°', hex:false };
+    }
+    if (sys === 'Tetragonal') {
+      return { a:[0,-1.18,0], b:[1.18,0,0], c:[0,0,1.65], al:'90°', be:'90°', ga:'90°', hex:false };
+    }
+    if (sys === 'Orthorhombic') {
+      return { a:[0,-1.05,0], b:[1.35,0,0], c:[0,0,1.62], al:'90°', be:'90°', ga:'90°', hex:false };
+    }
+    if (sys === 'Hexagonal' || sys === 'Trigonal') {
+      // a1 at 240° (-0.5, -0.866), a2 at 0° (1, 0), a3 at 120° (-0.5, +0.866), c along +z
+      const L = 1.25;
+      return {
+        a: [-0.5*L, -0.866*L, 0],
+        b: [L, 0, 0],
+        a3: [-0.5*L, 0.866*L, 0],
+        c: [0, 0, 1.62],
+        al:'90°', be:'90°', ga:'120°', hex:true
+      };
+    }
+    if (sys === 'Monoclinic') {
+      // b-unique (+b East), beta = 108° between +a and +c
+      const beta = 108 * Math.PI / 180;
+      const la = 1.25, lb = 1.32, lc = 1.52;
+      return {
+        a: [0, -la * Math.sin(beta), la * Math.cos(beta)],
+        b: [lb, 0, 0],
+        c: [0, 0, lc],
+        al:'90°', be:'≠90°', ga:'90°', hex:false
+      };
+    }
+    // Triclinic: alpha=82°, beta=106°, gamma=112°
+    const la = 1.22, lb = 1.32, lc = 1.48;
+    return {
+      a: [0.16, -1.14, -0.34],
+      b: [1.24, 0.36, 0.18],
+      c: [0, 0, lc],
+      al:'≠90°', be:'≠90°', ga:'≠90°', hex:false
+    };
+  }
+
+  function renderUnitCellOverlay(cam, w, h, dpr) {
+    const ctx = overlay2d.getContext('2d');
+    ctx.clearRect(0, 0, w, h);
+    const sys = state.pg.sys;
+    const uc = getUnitCellBasis(sys);
+    const isLight = state.lightMode;
+
+    // Color-coding (Opposite-Axis Rule): a/α = Red, b/β = Green, c/γ = Blue
+    const colA = isLight ? '#B91C1C' : '#EF4444';
+    const colB = isLight ? '#047857' : '#10B981';
+    const colC = isLight ? '#0369A1' : '#38BDF8';
+    const colEdge = isLight ? 'rgba(16, 43, 64, 0.36)' : 'rgba(191, 219, 254, 0.32)';
+    const colCorner = isLight ? '#102B40' : '#F4F1E8';
+    const colCenter = isLight ? '#B45309' : '#E6C675';
+
+    // Center the unit cell at origin (0,0,0) in world space
+    const half = [
+      (uc.a[0] + uc.b[0] + uc.c[0]) * 0.5,
+      (uc.a[1] + uc.b[1] + uc.c[1]) * 0.5,
+      (uc.a[2] + uc.b[2] + uc.c[2]) * 0.5
+    ];
+    const fracToWorld = (u, v, ww) => [
+      u * uc.a[0] + v * uc.b[0] + ww * uc.c[0] - half[0],
+      u * uc.a[1] + v * uc.b[1] + ww * uc.c[1] - half[1],
+      u * uc.a[2] + v * uc.b[2] + ww * uc.c[2] - half[2]
+    ];
+
+    const O = fracToWorld(0, 0, 0);
+    const P = (u, v, ww) => project3Dto2D(fracToWorld(u, v, ww), cam, w, h);
+
+    // 1. Draw unit cell parallelepiped edges
+    const edges = [
+      [[0,0,0],[1,0,0]], [[0,0,0],[0,1,0]], [[0,0,0],[0,0,1]],
+      [[1,0,0],[1,1,0]], [[1,0,0],[1,0,1]],
+      [[0,1,0],[1,1,0]], [[0,1,0],[0,1,1]],
+      [[0,0,1],[1,0,1]], [[0,0,1],[0,1,1]],
+      [[1,1,0],[1,1,1]], [[1,0,1],[1,1,1]], [[0,1,1],[1,1,1]]
+    ];
+    ctx.save();
+    ctx.strokeStyle = colEdge;
+    ctx.lineWidth = 1.5 * dpr;
+    edges.forEach(([p0, p1]) => {
+      const a2 = P(p0[0], p0[1], p0[2]);
+      const b2 = P(p1[0], p1[1], p1[2]);
+      if (a2 && b2) {
+        ctx.beginPath(); ctx.moveTo(a2[0], a2[1]); ctx.lineTo(b2[0], b2[1]); ctx.stroke();
+      }
+    });
+    ctx.restore();
+
+    // 2. Draw bold color-coded crystallographic axes from Origin O
+    const drawAxisVec = (targetWorld, color, label) => {
+      const p0 = project3Dto2D(O, cam, w, h);
+      const p1 = project3Dto2D(targetWorld, cam, w, h);
+      if (!p0 || !p1) return;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3.2 * dpr;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+      // Arrowhead
+      const ang = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]);
+      const hl = 9 * dpr;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(p1[0], p1[1]);
+      ctx.lineTo(p1[0] - hl * Math.cos(ang - 0.42), p1[1] - hl * Math.sin(ang - 0.42));
+      ctx.lineTo(p1[0] - hl * Math.cos(ang + 0.42), p1[1] - hl * Math.sin(ang + 0.42));
+      ctx.closePath(); ctx.fill();
+      // Label
+      ctx.font = `800 ${13 * dpr}px var(--font-mono, monospace)`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const lx = p1[0] + Math.cos(ang) * 14 * dpr;
+      const ly = p1[1] + Math.sin(ang) * 14 * dpr;
+      ctx.fillText(label, lx, ly);
+      ctx.restore();
+    };
+
+    const ext = 1.18;
+    const tipA = [O[0] + uc.a[0]*ext, O[1] + uc.a[1]*ext, O[2] + uc.a[2]*ext];
+    const tipB = [O[0] + uc.b[0]*ext, O[1] + uc.b[1]*ext, O[2] + uc.b[2]*ext];
+    const tipC = [O[0] + uc.c[0]*ext, O[1] + uc.c[1]*ext, O[2] + uc.c[2]*ext];
+    drawAxisVec(tipA, colA, uc.hex ? '+a₁' : '+a');
+    drawAxisVec(tipB, colB, uc.hex ? '+a₂' : '+b');
+    drawAxisVec(tipC, colC, '+c');
+    if (uc.hex && uc.a3) {
+      const tipA3 = [O[0] + uc.a3[0]*0.95, O[1] + uc.a3[1]*0.95, O[2] + uc.a3[2]*0.95];
+      drawAxisVec(tipA3, colA, '+a₃');
+    }
+
+    // 3. Draw curved interaxial angle arcs (α between b&c, β between a&c, γ between a&b)
+    const drawAngleArc = (v1, v2, radius, color, text) => {
+      const n1 = Math.hypot(v1[0], v1[1], v1[2]) || 1;
+      const n2 = Math.hypot(v2[0], v2[1], v2[2]) || 1;
+      const u1 = [v1[0]/n1, v1[1]/n1, v1[2]/n1];
+      const u2 = [v2[0]/n2, v2[1]/n2, v2[2]/n2];
+      const steps = 18;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.0 * dpr;
+      ctx.beginPath();
+      let midPt = null;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const vx = u1[0]*(1-t) + u2[0]*t;
+        const vy = u1[1]*(1-t) + u2[1]*t;
+        const vz = u1[2]*(1-t) + u2[2]*t;
+        const vn = Math.hypot(vx, vy, vz) || 1;
+        const wp = [O[0] + (vx/vn)*radius, O[1] + (vy/vn)*radius, O[2] + (vz/vn)*radius];
+        const sp = project3Dto2D(wp, cam, w, h);
+        if (!sp) continue;
+        if (i === 0) ctx.moveTo(sp[0], sp[1]); else ctx.lineTo(sp[0], sp[1]);
+        if (i === Math.floor(steps/2)) {
+          const lp = [O[0] + (vx/vn)*(radius + 0.16), O[1] + (vy/vn)*(radius + 0.16), O[2] + (vz/vn)*(radius + 0.16)];
+          midPt = project3Dto2D(lp, cam, w, h);
+        }
+      }
+      ctx.stroke();
+      if (midPt) {
+        ctx.font = `700 ${11.5 * dpr}px var(--font-mono, monospace)`;
+        ctx.fillStyle = color;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(text, midPt[0], midPt[1]);
+      }
+      ctx.restore();
+    };
+
+    drawAngleArc(uc.b, uc.c, 0.38, colA, `α ${uc.al}`);
+    drawAngleArc(uc.a, uc.c, 0.44, colB, `β ${uc.be}`);
+    drawAngleArc(uc.a, uc.b, 0.42, colC, `γ ${uc.ga}`);
+
+    // 4. Draw Bravais Lattice nodes (Corners + Centering points in Pyrite Gold)
+    const nodes = [];
+    for (let i = 0; i <= 1; i++)
+      for (let j = 0; j <= 1; j++)
+        for (let k = 0; k <= 1; k++)
+          nodes.push({ f:[i,j,k], center:false });
+
+    const br = state.bravais;
+    if (br === 'I') {
+      nodes.push({ f:[0.5, 0.5, 0.5], center:true });
+    } else if (br === 'F') {
+      [[0.5,0.5,0],[0.5,0.5,1],[0.5,0,0.5],[0.5,1,0.5],[0,0.5,0.5],[1,0.5,0.5]].forEach(f => nodes.push({ f, center:true }));
+    } else if (br === 'C') {
+      [[0.5,0.5,0],[0.5,0.5,1]].forEach(f => nodes.push({ f, center:true }));
+    } else if (br === 'R') {
+      [[2/3, 1/3, 1/3], [1/3, 2/3, 2/3]].forEach(f => nodes.push({ f, center:true }));
+    }
+
+    // Depth-sort nodes back-to-front relative to camera
+    const projected = nodes.map(n => {
+      const wp = fracToWorld(n.f[0], n.f[1], n.f[2]);
+      const sp = project3Dto2D(wp, cam, w, h);
+      const depth = (wp[0]-cam.pos[0])*cam.fwd[0] + (wp[1]-cam.pos[1])*cam.fwd[1] + (wp[2]-cam.pos[2])*cam.fwd[2];
+      return { sp, depth, center: n.center };
+    }).filter(x => x.sp).sort((a, b) => b.depth - a.depth);
+
+    projected.forEach(nd => {
+      const r = (nd.center ? 6.8 : 5.2) * dpr;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(nd.sp[0], nd.sp[1], r, 0, Math.PI * 2);
+      ctx.fillStyle = nd.center ? colCenter : colCorner;
+      ctx.fill();
+      ctx.strokeStyle = isLight ? '#FFFFFF' : '#071A2B';
+      ctx.lineWidth = 1.6 * dpr;
+      ctx.stroke();
+      ctx.restore();
+    });
+  }
+
+  function renderBravaisBar() {
+    const bar = document.getElementById('bravaisBar');
+    const pills = document.getElementById('bravaisPills');
+    const meta = document.getElementById('bravaisMeta');
+    const btnUC = document.getElementById('btnUnitCellMode');
+    if (btnUC) btnUC.classList.toggle('active-uc', state.unitCellMode);
+    if (!bar) return;
+    if (!state.unitCellMode) {
+      bar.style.display = 'none';
+      return;
+    }
+    const valid = BRAVAIS_MAP[state.pg.sys] || ['P'];
+    if (!valid.includes(state.bravais)) state.bravais = valid[0];
+    bar.style.display = 'flex';
+    pills.innerHTML = '';
+    valid.forEach(code => {
+      const b = document.createElement('button');
+      b.className = 'elem-cat-btn' + (state.bravais === code ? ' active' : '');
+      b.textContent = code;
+      b.title = BRAVAIS_INFO[code].name;
+      b.onclick = () => { state.bravais = code; renderBravaisBar(); };
+      pills.appendChild(b);
+    });
+    const info = BRAVAIS_INFO[state.bravais];
+    meta.textContent = `${info.name} · ${info.z}`;
   }
 
   /* =========================================================================
@@ -3260,13 +3663,13 @@
       const pad = 16 * scale;
       if (pg.sys === 'Hexagonal' || pg.sys === 'Trigonal') {
         ctx.fillText('+a₂', cx + R + pad, cy);
-        ctx.fillText('+a₁', cx - R * 0.5 - pad * 0.7, cy + R * 0.866 + pad * 0.6);
-        ctx.fillText('+a₃', cx - R * 0.5 - pad * 0.7, cy - R * 0.866 - pad * 0.6);
+        ctx.fillText('+a₁', cx - R * 0.5 - pad * 0.75, cy + R * 0.866 + pad * 0.65);
+        ctx.fillText('+a₃', cx - R * 0.5 - pad * 0.75, cy - R * 0.866 - pad * 0.65);
       } else {
         ctx.fillText('+b', cx + R + pad, cy);
         ctx.fillText('+a', cx, cy + R + pad);
       }
-      ctx.fillText('c', cx + 11 * scale, cy - 11 * scale);
+      ctx.fillText('+c', cx + 13 * scale, cy - 12 * scale);
       ctx.restore();
     }
 
@@ -3548,6 +3951,8 @@
     if (!target) {
       t2.classList.remove('visible');
       t3.classList.remove('visible');
+      const ms = document.getElementById('mobileSelStrip');
+      if (ms) ms.classList.remove('visible');
       return;
     }
     const pg = state.pg;
@@ -3563,6 +3968,9 @@
     }
     t2.innerHTML = html; t2.classList.add('visible');
     t3.innerHTML = html; t3.classList.add('visible');
+    const ms = document.getElementById('mobileSelStrip');
+    if (ms) { ms.innerHTML = html; ms.classList.add('visible'); }
+    if (state.selected && state.unitCellMode) { state.unitCellMode = false; renderBravaisBar(); }
   }
 
   function selectPointGroup(pg) {
@@ -4143,6 +4551,7 @@
   selectPointGroup = function(pg) {
     origSelectPG(pg);
     syncClassToUrl(pg.hm);
+    renderBravaisBar();
     const selEl = document.querySelector('.pg-chip.selected');
     if (selEl) selEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
@@ -4212,6 +4621,22 @@
     const norm = urlClass.replace(/-/g, '̄');
     const found = POINT_GROUPS.find(p => p.hm === urlClass || p.hm === norm || p.hm.replace(/̄/g, '') === urlClass);
     if (found) state.pg = found;
+  }
+
+
+  const btnUCMode = document.getElementById('btnUnitCellMode');
+  if (btnUCMode) {
+    btnUCMode.onclick = () => {
+      state.unitCellMode = !state.unitCellMode;
+      renderBravaisBar();
+    };
+  }
+  const btnExitUC = document.getElementById('btnExitUnitCell');
+  if (btnExitUC) {
+    btnExitUC.onclick = () => {
+      state.unitCellMode = false;
+      renderBravaisBar();
+    };
   }
 
   // Initialize
