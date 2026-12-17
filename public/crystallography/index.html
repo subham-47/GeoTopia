@@ -955,6 +955,228 @@
     }
   }
 
+
+  /* ===== v5.6 ACCURATE OVERBARS, GROUPED INSPECTOR, LEGEND & QUIZ MODE ===== */
+  .ov {
+    display: inline-block;
+    position: relative;
+    line-height: 1.05;
+  }
+  .ov::before {
+    content: "";
+    position: absolute;
+    left: 0.04em;
+    right: 0.04em;
+    top: -0.06em;
+    height: 0.095em;
+    min-height: 1.6px;
+    background: currentColor;
+    border-radius: 1px;
+    pointer-events: none;
+  }
+  .hm-symbol-interactive {
+    font-size: 28px;
+    padding: 5px 14px;
+    line-height: 1.15;
+  }
+  .hm-symbol-interactive .ov::before {
+    top: -0.05em;
+    height: 2.4px;
+  }
+
+  /* Selected sidebar chip: unmistakable solid Pyrite Gold while keeping exam rings */
+  .pg-chip.selected {
+    background: var(--accent) !important;
+    color: var(--accent-ink) !important;
+    outline: 2px solid #FFFFFF;
+    outline-offset: 2px;
+    font-weight: 800;
+  }
+  body.light-mode .pg-chip.selected {
+    outline-color: #071A2B;
+  }
+
+  /* Higher-contrast, slightly larger study strip & labels (12-12.5px, stays 1 line on desktop) */
+  .study-strip {
+    font-size: 12.2px;
+    padding: 8px 16px;
+  }
+  .study-label {
+    font-size: 10.5px;
+  }
+  .study-val {
+    color: var(--text-main);
+  }
+  .study-val.mono {
+    font-size: 12px;
+  }
+  .study-val sub {
+    font-size: 0.72em;
+    vertical-align: sub;
+  }
+
+  /* Stereogram compact corner legend */
+  .stereo-legend {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    z-index: 6;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: rgba(7, 26, 43, 0.84);
+    border: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-muted);
+    pointer-events: none;
+    backdrop-filter: blur(6px);
+  }
+  body.light-mode .stereo-legend {
+    background: rgba(255, 255, 255, 0.90);
+  }
+  .stereo-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+  }
+
+  /* Grouped bottom inspector: no clipped rows */
+  .bottom-inspector {
+    height: auto;
+    min-height: 116px;
+    max-height: 148px;
+    padding: 9px 14px;
+  }
+  .elem-group-tabs {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .elem-cat-btn {
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .elem-cat-btn:hover { color: var(--text-main); border-color: var(--border-strong); }
+  .elem-cat-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  /* Mode 3: Stereogram Quiz View */
+  .quiz-view {
+    display: none;
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    background: var(--bg-app);
+  }
+  .quiz-view.active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .quiz-card {
+    width: 100%;
+    max-width: 880px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+  .quiz-canvas-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .quiz-canvas-wrap canvas {
+    width: 320px;
+    height: 320px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-app);
+  }
+  .quiz-right {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .quiz-stats-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .quiz-opt-btn {
+    padding: 13px 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-family: var(--font-mono);
+    font-size: 19px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .quiz-opt-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--bg-hover);
+  }
+  .quiz-opt-btn.correct {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: #10B981;
+    color: #34D399;
+  }
+  .quiz-opt-btn.wrong {
+    background: rgba(239, 68, 68, 0.18);
+    border-color: #EF4444;
+    color: #F87171;
+  }
+  .quiz-hint-box {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    min-height: 40px;
+    line-height: 1.45;
+  }
+  .quiz-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 820px) {
+    .quiz-card { grid-template-columns: 1fr; }
+    .quiz-canvas-wrap canvas { width: 260px; height: 260px; }
+  }
+
 </style>
 </head>
 <body>
@@ -974,7 +1196,8 @@
 
     <div class="mode-tabs">
       <button class="mode-tab active" id="tabStudio">3D &amp; Stereogram</button>
-      <button class="mode-tab" id="tabPoster">All 32 Classes Poster</button>
+      <button class="mode-tab" id="tabPoster">32-Class Poster</button>
+      <button class="mode-tab" id="tabQuiz">Quiz Mode</button>
     </div>
 
     <div class="top-actions">
@@ -1069,6 +1292,15 @@
           <div class="canvas-stage">
             <canvas id="stereoCanvas"></canvas>
           </div>
+          <div class="stereo-legend" aria-hidden="true">
+            <span>● Upper</span>
+            <span>○ Lower</span>
+            <span>⬮ 2</span>
+            <span>▲ 3</span>
+            <span>△ <span class="ov">3</span></span>
+            <span>■ 4</span>
+            <span>⬢ 6</span>
+          </div>
           <div class="float-tooltip" id="tooltip2d"></div>
         </section>
       </div>
@@ -1077,8 +1309,8 @@
       <div class="bottom-inspector">
         <div class="elem-list-wrap">
           <div class="elem-list-header">
-            <span>Symmetry Elements (Click to Highlight in 3D &amp; 2D)</span>
-            <button class="btn btn-sm" id="btnClearSelection" style="padding:2px 7px;font-size:10.5px;">Clear Highlight</button>
+            <div class="elem-group-tabs" id="elemGroupTabs"></div>
+            <button class="btn btn-sm" id="btnClearSelection" style="padding:2px 8px;font-size:10.5px;">Clear Highlight</button>
           </div>
           <div class="elem-pills" id="elemPills"></div>
         </div>
@@ -1106,6 +1338,30 @@
     </div>
     <div id="posterContainer"></div>
   </div>
+  <!-- MODE 3: STEREOGRAM QUIZ MODE -->
+  <div class="quiz-view" id="quizView">
+    <div class="quiz-card">
+      <div class="quiz-canvas-wrap">
+        <canvas id="quizCanvas" width="640" height="640"></canvas>
+        <div style="font-size:11.5px;color:var(--text-muted);">Identify the Hermann-Mauguin point group from its stereogram</div>
+      </div>
+      <div class="quiz-right">
+        <div class="quiz-stats-row">
+          <span id="quizScoreText">Score: 0 / 0</span>
+          <span id="quizStreakText">Streak: 0</span>
+        </div>
+        <h3 style="font-family:var(--font-display);font-size:21px;line-height:1.25;">Which point group is this?</h3>
+        <div class="quiz-options" id="quizOptions"></div>
+        <div class="quiz-hint-box" id="quizFeedback">Click an option above, or use <strong>Hint</strong> to reveal the crystal system and mirror count.</div>
+        <div class="quiz-actions">
+          <button class="btn btn-sm" id="btnQuizHint">💡 Hint</button>
+          <button class="btn btn-sm" id="btnQuizInspect" disabled>🔍 Inspect in 3D</button>
+          <button class="btn btn-primary btn-sm" id="btnQuizNext">Next Stereogram →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </div>
 
 <!-- EXPORT MODAL -->
@@ -1220,6 +1476,33 @@
   /* =========================================================================
      2. ALL 32 CRYSTALLOGRAPHIC POINT GROUPS DATASET
      ========================================================================= */
+
+  // Render exact centered CSS overbars instead of shifting Unicode combining macrons
+  function formatHMHtml(str) {
+    return String(str).replace(/(.)̄/g, '<span class="ov">$1</span>');
+  }
+  function drawHMCanvas(ctx, slots, startX, y, fontSize) {
+    ctx.font = `800 ${fontSize}px monospace`;
+    let x = startX;
+    slots.forEach(sl => {
+      ctx.fillStyle = SLOT_HEX[sl.s];
+      const chars = Array.from(sl.t);
+      for (let i = 0; i < chars.length; i++) {
+        const ch = chars[i];
+        const hasBar = (chars[i + 1] === '̄');
+        const w = ctx.measureText(ch).width;
+        ctx.fillText(ch, x, y);
+        if (hasBar) {
+          ctx.fillRect(x + w * 0.08, y - fontSize * 0.86, w * 0.84, Math.max(2, fontSize * 0.085));
+          i++; // skip combining macron
+        }
+        x += w;
+      }
+      x += fontSize * 0.1;
+    });
+    return x;
+  }
+
   const SLOT_HEX = { 1: '#EF4444', 2: '#38BDF8', 3: '#10B981', 4: '#E6C675' };
 
   const D_X = [1,0,0], D_Y = [0,1,0], D_Z = [0,0,1];
@@ -1526,37 +1809,37 @@
 
   const PG_EDU = {
     '23':    { sch: 'T',       cls: 'Tetartoidal',               minerals: 'Ullmannite, Langbeinite' },
-    'm3̄':   { sch: 'Tₕ',      cls: 'Diploidal',                 minerals: 'Pyrite, Cobaltite, Sperrylite' },
+    'm3̄':   { sch: 'T<sub>h</sub>',      cls: 'Diploidal',                 minerals: 'Pyrite, Cobaltite, Sperrylite' },
     '432':   { sch: 'O',       cls: 'Gyroidal',                  minerals: 'Cuprite (rare), Petzite' },
-    '4̄3m':  { sch: 'T_d',     cls: 'Hextetrahedral',            minerals: 'Sphalerite, Tetrahedrite, Boracite' },
-    'm3̄m':  { sch: 'Oₕ',      cls: 'Hexoctahedral',             minerals: 'Galena, Halite, Fluorite, Garnet, Magnetite' },
-    '4':     { sch: 'C₄',      cls: 'Tetragonal-pyramidal',      minerals: 'Wulfenite, Pinnoite' },
-    '4̄':    { sch: 'S₄',      cls: 'Tetragonal-disphenoidal',   minerals: 'Cahnite, Tugtupite' },
-    '4/m':   { sch: 'C₄ₕ',     cls: 'Tetragonal-dipyramidal',    minerals: 'Scheelite, Scapolite, Fergusonite' },
-    '422':   { sch: 'D₄',      cls: 'Tetragonal-trapezohedral',  minerals: 'Low Cristobalite, Wardite' },
-    '4mm':   { sch: 'C₄ᵥ',     cls: 'Ditetragonal-pyramidal',    minerals: 'Diaboleite, Fresnoite' },
-    '4̄2m':  { sch: 'D₂_d',    cls: 'Tetragonal-scalenohedral',  minerals: 'Chalcopyrite, Stannite, Melilite' },
-    '4/mmm': { sch: 'D₄ₕ',     cls: 'Ditetragonal-dipyramidal',  minerals: 'Zircon, Rutile, Cassiterite, Vesuvianite' },
-    '222':   { sch: 'D₂',      cls: 'Rhombic-disphenoidal',      minerals: 'Epsomite, Austinite' },
-    'mm2':   { sch: 'C₂ᵥ',     cls: 'Rhombic-pyramidal',         minerals: 'Hemimorphite, Prehnite, Natrolite' },
-    'mmm':   { sch: 'D₂ₕ',     cls: 'Rhombic-dipyramidal',       minerals: 'Olivine, Barite, Topaz, Aragonite, Andalusite' },
-    '6':     { sch: 'C₆',      cls: 'Hexagonal-pyramidal',       minerals: 'Nepheline, Cancrinite' },
-    '6̄':    { sch: 'C₃ₕ',     cls: 'Trigonal-dipyramidal',      minerals: 'Laurelite, Liottite' },
-    '6/m':   { sch: 'C₆ₕ',     cls: 'Hexagonal-dipyramidal',     minerals: 'Apatite, Pyromorphite, Vanadinite' },
-    '622':   { sch: 'D₆',      cls: 'Hexagonal-trapezohedral',   minerals: 'High Quartz (β-Quartz), Kalsilite' },
-    '6mm':   { sch: 'C₆ᵥ',     cls: 'Dihexagonal-pyramidal',     minerals: 'Wurtzite, Greenockite, Zincite' },
-    '6̄m2':  { sch: 'D₃ₕ',     cls: 'Ditrigonal-dipyramidal',    minerals: 'Benitoite, Bastnäsite' },
-    '6/mmm': { sch: 'D₆ₕ',     cls: 'Dihexagonal-dipyramidal',   minerals: 'Beryl, Graphite, Molybdenite, Pyrrhotite' },
-    '3':     { sch: 'C₃',      cls: 'Trigonal-pyramidal',        minerals: 'Gratonite, Carlinite' },
-    '3̄':    { sch: 'S₆ (C₃ᵢ)',cls: 'Rhombohedral',              minerals: 'Dolomite, Ilmenite, Dioptase' },
-    '32':    { sch: 'D₃',      cls: 'Trigonal-trapezohedral',    minerals: 'Low Quartz (α-Quartz), Cinnabar' },
-    '3m':    { sch: 'C₃ᵥ',     cls: 'Ditrigonal-pyramidal',      minerals: 'Tourmaline, Pyrargyrite, Proustite' },
-    '3̄m':   { sch: 'D₃_d',    cls: 'Hexagonal-scalenohedral',   minerals: 'Calcite, Corundum, Hematite, Siderite' },
-    '2':     { sch: 'C₂',      cls: 'Sphenoidal',                minerals: 'Pickeringite, Halotrichite' },
-    'm':     { sch: 'Cₛ',      cls: 'Domatic',                   minerals: 'Clinohedrite, Scolecite' },
-    '2/m':   { sch: 'C₂ₕ',     cls: 'Prismatic',                 minerals: 'Orthoclase, Gypsum, Hornblende, Augite, Mica' },
-    '1':     { sch: 'C₁',      cls: 'Pedial',                    minerals: 'Kaolinite, Axinite (rare)' },
-    '1̄':    { sch: 'Cᵢ',      cls: 'Pinacoidal',                minerals: 'Plagioclase, Microcline, Kyanite, Wollastonite' }
+    '4̄3m':  { sch: 'T<sub>d</sub>',     cls: 'Hextetrahedral',            minerals: 'Sphalerite, Tetrahedrite, Boracite' },
+    'm3̄m':  { sch: 'O<sub>h</sub>',      cls: 'Hexoctahedral',             minerals: 'Galena, Halite, Fluorite, Garnet, Magnetite' },
+    '4':     { sch: 'C<sub>4</sub>',      cls: 'Tetragonal-pyramidal',      minerals: 'Wulfenite, Pinnoite' },
+    '4̄':    { sch: 'S<sub>4</sub>',      cls: 'Tetragonal-disphenoidal',   minerals: 'Cahnite, Tugtupite' },
+    '4/m':   { sch: 'C<sub>4h</sub>',     cls: 'Tetragonal-dipyramidal',    minerals: 'Scheelite, Scapolite, Fergusonite' },
+    '422':   { sch: 'D<sub>4</sub>',      cls: 'Tetragonal-trapezohedral',  minerals: 'Low Cristobalite, Wardite' },
+    '4mm':   { sch: 'C<sub>4v</sub>',     cls: 'Ditetragonal-pyramidal',    minerals: 'Diaboleite, Fresnoite' },
+    '4̄2m':  { sch: 'D<sub>2d</sub>',    cls: 'Tetragonal-scalenohedral',  minerals: 'Chalcopyrite, Stannite, Melilite' },
+    '4/mmm': { sch: 'D<sub>4h</sub>',     cls: 'Ditetragonal-dipyramidal',  minerals: 'Zircon, Rutile, Cassiterite, Vesuvianite' },
+    '222':   { sch: 'D<sub>2</sub>',      cls: 'Rhombic-disphenoidal',      minerals: 'Epsomite, Austinite' },
+    'mm2':   { sch: 'C<sub>2v</sub>',     cls: 'Rhombic-pyramidal',         minerals: 'Hemimorphite, Prehnite, Natrolite' },
+    'mmm':   { sch: 'D<sub>2h</sub>',     cls: 'Rhombic-dipyramidal',       minerals: 'Olivine, Barite, Topaz, Aragonite, Andalusite' },
+    '6':     { sch: 'C<sub>6</sub>',      cls: 'Hexagonal-pyramidal',       minerals: 'Nepheline, Cancrinite' },
+    '6̄':    { sch: 'C<sub>3h</sub>',     cls: 'Trigonal-dipyramidal',      minerals: 'Laurelite, Liottite' },
+    '6/m':   { sch: 'C<sub>6h</sub>',     cls: 'Hexagonal-dipyramidal',     minerals: 'Apatite, Pyromorphite, Vanadinite' },
+    '622':   { sch: 'D<sub>6</sub>',      cls: 'Hexagonal-trapezohedral',   minerals: 'High Quartz (β-Quartz), Kalsilite' },
+    '6mm':   { sch: 'C<sub>6v</sub>',     cls: 'Dihexagonal-pyramidal',     minerals: 'Wurtzite, Greenockite, Zincite' },
+    '6̄m2':  { sch: 'D<sub>3h</sub>',     cls: 'Ditrigonal-dipyramidal',    minerals: 'Benitoite, Bastnäsite' },
+    '6/mmm': { sch: 'D<sub>6h</sub>',     cls: 'Dihexagonal-dipyramidal',   minerals: 'Beryl, Graphite, Molybdenite, Pyrrhotite' },
+    '3':     { sch: 'C<sub>3</sub>',      cls: 'Trigonal-pyramidal',        minerals: 'Gratonite, Carlinite' },
+    '3̄':    { sch: 'S<sub>6</sub> (C<sub>3i</sub>)',cls: 'Rhombohedral',              minerals: 'Dolomite, Ilmenite, Dioptase' },
+    '32':    { sch: 'D<sub>3</sub>',      cls: 'Trigonal-trapezohedral',    minerals: 'Low Quartz (α-Quartz), Cinnabar' },
+    '3m':    { sch: 'C<sub>3v</sub>',     cls: 'Ditrigonal-pyramidal',      minerals: 'Tourmaline, Pyrargyrite, Proustite' },
+    '3̄m':   { sch: 'D<sub>3d</sub>',    cls: 'Hexagonal-scalenohedral',   minerals: 'Calcite, Corundum, Hematite, Siderite' },
+    '2':     { sch: 'C<sub>2</sub>',      cls: 'Sphenoidal',                minerals: 'Pickeringite, Halotrichite' },
+    'm':     { sch: 'C<sub>s</sub>',      cls: 'Domatic',                   minerals: 'Clinohedrite, Scolecite' },
+    '2/m':   { sch: 'C<sub>2h</sub>',     cls: 'Prismatic',                 minerals: 'Orthoclase, Gypsum, Hornblende, Augite, Mica' },
+    '1':     { sch: 'C<sub>1</sub>',      cls: 'Pedial',                    minerals: 'Kaolinite, Axinite (rare)' },
+    '1̄':    { sch: 'C<sub>i</sub>',      cls: 'Pinacoidal',                minerals: 'Plagioclase, Microcline, Kyanite, Wollastonite' }
   };
 
   const POINT_GROUPS = buildPointGroups();
@@ -1628,7 +1911,8 @@
     showPoles3D: true,
     showPoles2D: true,
     showWulff: true,
-    isolatedSlot: 0, // 0=all, 1, 2, 3
+    isolatedSlot: 0,
+    elemCat: 'all', // 0=all, 1, 2, 3
     selected: null,  // { type: 'plane'|'axis'|'inv', idx: number }
     hovered: null,   // { type: 'plane'|'axis'|'inv', idx: number }
     seedPole: V3.norm([0.42, 0.22, 0.88]),
@@ -1806,7 +2090,8 @@
           vec3 ad = uAxes[i].xyz;
           int slot = int(uAxes[i].w + 0.5);
           float emph = getEmphasis(2, i, slot);
-          float rad = (emph > 1.2) ? 0.042 : ((emph < 0.5) ? 0.015 : 0.026);
+          float baseRad = (uNumMirrors >= 6) ? 0.020 : 0.026;
+          float rad = (emph > 1.2) ? 0.040 : ((emph < 0.5) ? 0.013 : baseRad);
           vec3 n;
           float t = intersectAxis(ro, rd, ad, rad, 1.48, n);
           if (t > 0.0 && t < opaqueT) {
@@ -1941,7 +2226,8 @@
 
                   float pulse = (emph > 1.2) ? (0.88 + 0.12 * sin(uTime * 6.0)) : 1.0;
                   vec3 col = mix(baseCol * (0.85 + 0.45 * border), vec3(1.0), seam * 0.55) * pulse;
-                  float alpha = clamp((0.24 + 0.50 * border + 0.30 * seam) * emph, 0.03, 0.90);
+                  float crowdScale = (uNumMirrors >= 6 && emph > 0.8 && emph < 1.2) ? 0.58 : 1.0;
+                  float alpha = clamp((0.22 + 0.46 * border + 0.28 * seam) * emph * crowdScale, 0.03, 0.88);
                   tBest = t;
                   bestId = id;
                   bestCol = vec4(col, alpha);
@@ -2035,13 +2321,13 @@
   /* =========================================================================
      6. CRYSTALLOGRAPHIC POLYGON SYMBOLS (SHARED BY 3D OVERLAY & 2D STEREOGRAM)
      ========================================================================= */
-  function drawAxisSymbol(ctx, x, y, order, ri, color, scale = 1, isHighlighted = false) {
+  function drawAxisSymbol(ctx, x, y, order, ri, color, scale = 1, isHighlighted = false, angle = 0) {
     ctx.save();
     ctx.translate(x, y);
-    const r = (isHighlighted ? 9.5 : 7.0) * scale;
+    const r = (isHighlighted ? 9.6 : 7.2) * scale;
     ctx.fillStyle = color;
-    ctx.strokeStyle = state.lightMode ? '#0f172a' : '#ffffff';
-    ctx.lineWidth = (isHighlighted ? 2.2 : 1.3) * scale;
+    ctx.strokeStyle = state.lightMode ? '#071A2B' : '#FFFFFF';
+    ctx.lineWidth = (isHighlighted ? 2.2 : 1.35) * scale;
 
     if (isHighlighted) {
       ctx.shadowColor = color;
@@ -2049,8 +2335,9 @@
     }
 
     if (order === 2) {
+      ctx.rotate(angle);
       ctx.beginPath();
-      ctx.ellipse(0, 0, r * 1.15, r * 0.55, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, r * 1.15, r * 0.52, 0, 0, Math.PI * 2);
       ctx.fill(); ctx.stroke();
     } else if (order === 3) {
       ctx.beginPath();
@@ -2062,9 +2349,12 @@
       ctx.fill(); ctx.stroke();
       if (ri) {
         ctx.beginPath();
-        ctx.arc(0, 0, r * 0.34, 0, Math.PI * 2);
+        ctx.arc(0, 0, r * 0.44, 0, Math.PI * 2);
         ctx.fillStyle = state.lightMode ? '#F4F1E8' : '#071A2B';
         ctx.fill();
+        ctx.strokeStyle = state.lightMode ? '#071A2B' : '#FFFFFF';
+        ctx.lineWidth = 1.2 * scale;
+        ctx.stroke();
       }
     } else if (order === 4) {
       const s = r * 0.82;
@@ -2195,9 +2485,11 @@
                         (state.hovered && state.hovered.type === 'axis' && state.hovered.idx === i) ||
                         (state.isolatedSlot > 0 && ax.slot === state.isolatedSlot && !state.selected && !state.hovered);
         ctx.globalAlpha = (!hasFocus || isMatch) ? 1.0 : 0.18;
-        const tip = V3.scale(ax.d, 1.54);
-        const pt = project3Dto2D(tip, cam, w, h);
-        if (pt) drawAxisSymbol(ctx, pt[0], pt[1], ax.order, ax.ri, SLOT_HEX[ax.slot], dpr * 0.9, isMatch);
+        [1.54, -1.54].forEach(sgn => {
+          const tip = V3.scale(ax.d, sgn);
+          const pt = project3Dto2D(tip, cam, w, h);
+          if (pt) drawAxisSymbol(ctx, pt[0], pt[1], ax.order, ax.ri, SLOT_HEX[ax.slot], dpr * 0.88, isMatch, 0);
+        });
       });
       ctx.globalAlpha = 1.0;
     }
@@ -2361,15 +2653,18 @@
       );
       ctx.save();
       ctx.globalAlpha = (!hasFocus || isMatch) ? 1.0 : 0.18;
+      // Always project the upper-hemisphere end (z >= 0) so downward axes like [11-1], [10-1], [01-1] plot at their true antipodes
+      const upperDir = ax.d[2] < -0.001 ? [-ax.d[0], -ax.d[1], -ax.d[2]] : ax.d;
       const pts = [];
-      const [sx, sy, sz] = stereoProject(ax.d);
-      pts.push([cx + sx * R, cy + sy * R]);
+      const [sx, sy, sz] = stereoProject(upperDir);
+      const ang1 = (Math.hypot(sx, sy) > 0.01) ? Math.atan2(sy, sx) : 0;
+      pts.push([cx + sx * R, cy + sy * R, ang1]);
       if (Math.abs(sz) < 0.02) {
         // On primitive circle: draw antipodal end too
-        pts.push([cx - sx * R, cy - sy * R]);
+        pts.push([cx - sx * R, cy - sy * R, ang1 + Math.PI]);
       }
-      pts.forEach(([px, py]) => {
-        drawAxisSymbol(ctx, px, py, ax.order, ax.ri, SLOT_HEX[ax.slot], (mini ? 0.65 : 1.0) * scale, isMatch);
+      pts.forEach(([px, py, ang]) => {
+        drawAxisSymbol(ctx, px, py, ax.order, ax.ri, SLOT_HEX[ax.slot], (mini ? 0.65 : 1.0) * scale, isMatch, ang);
         if (recordHits) stereoHitTargets.axes.push({ idx, x: px, y: py });
       });
       ctx.restore();
@@ -2505,7 +2800,7 @@
           (pg.mirrorOnly ? ' badge-mirror-only' : '') +
           (pg.piezoExempt ? ' badge-piezo-exempt' : '') +
           (pg.hm === state.pg.hm ? ' selected' : '');
-        btn.textContent = pg.hm;
+        btn.innerHTML = formatHMHtml(pg.hm);
         btn.onclick = () => selectPointGroup(pg);
         chips.appendChild(btn);
       });
@@ -2521,7 +2816,7 @@
     pg.slots.forEach(sl => {
       const sp = document.createElement('span');
       sp.className = `hm-slot-btn slot-${sl.s}` + (state.isolatedSlot === sl.s ? ' isolated' : '');
-      sp.textContent = sl.t;
+      sp.innerHTML = formatHMHtml(sl.t);
       sp.title = `Click to isolate Slot ${sl.s} symmetry elements`;
       sp.onclick = () => {
         state.selected = null;
@@ -2532,12 +2827,12 @@
       hmBox.appendChild(sp);
     });
 
-    document.getElementById('sysSubtitle').textContent = `${pg.sys} System  •  Order |G| = ${pg.order}`;
-    document.getElementById('mpBreakdown').textContent = `Mirror Planes: ${pg.mp}`;
     const edu = PG_EDU[pg.hm] || { sch: '—', cls: '—', minerals: '—' };
     const sysInfo = SYSTEM_INFO[pg.sys] || { axes: '—', optics: '—' };
+    document.getElementById('sysSubtitle').textContent = `${edu.cls}  ·  ${pg.sys}  ·  |G| = ${pg.order}`;
+    document.getElementById('mpBreakdown').textContent = `Mirror Planes: ${pg.mp}`;
     document.getElementById('studyClassName').textContent = edu.cls;
-    document.getElementById('studySchoenflies').textContent = edu.sch.replace('_', '');
+    document.getElementById('studySchoenflies').innerHTML = edu.sch;
     document.getElementById('studyAxes').textContent = sysInfo.axes;
     document.getElementById('studyOptics').textContent = sysInfo.optics;
     document.getElementById('studyMinerals').textContent = edu.minerals;
@@ -2579,9 +2874,39 @@
       pills.appendChild(btn);
     };
 
-    pg.axes.forEach((a, i) => addPill('axis', i, a.slot, `${a.order}${a.ri ? '̄' : ''}-fold ${a.lbl}`));
-    pg.planes.forEach((p, i) => addPill('plane', i, p.slot, `m ${p.lbl}`));
-    if (pg.hasInv) addPill('inv', 0, 4, `Inversion (i)`);
+    // Build grouped category filter tabs so high-symmetry cubic classes never clip
+    const tabsEl = document.getElementById('elemGroupTabs');
+    const cats = [
+      { id: 'all', label: `All (${pg.axes.length + pg.planes.length + (pg.hasInv ? 1 : 0)})` },
+      ...(pg.axes.some(a => a.order >= 4) ? [{ id: 'hi', label: `4/6-fold (${pg.axes.filter(a => a.order >= 4).length})` }] : []),
+      ...(pg.axes.some(a => a.order === 3) ? [{ id: 'a3', label: `3-fold (${pg.axes.filter(a => a.order === 3).length})` }] : []),
+      ...(pg.axes.some(a => a.order === 2) ? [{ id: 'a2', label: `2-fold (${pg.axes.filter(a => a.order === 2).length})` }] : []),
+      ...(pg.planes.length ? [{ id: 'm', label: `Mirrors (${pg.planes.length})` }] : []),
+      ...(pg.hasInv ? [{ id: 'i', label: 'i' }] : [])
+    ];
+    if (!cats.some(c => c.id === state.elemCat)) state.elemCat = 'all';
+    tabsEl.innerHTML = '';
+    cats.forEach(c => {
+      const b = document.createElement('button');
+      b.className = 'elem-cat-btn' + (state.elemCat === c.id ? ' active' : '');
+      b.textContent = c.label;
+      b.onclick = () => { state.elemCat = c.id; renderHeaderAndElements(); };
+      tabsEl.appendChild(b);
+    });
+
+    pg.axes.forEach((a, i) => {
+      const cat = a.order >= 4 ? 'hi' : (a.order === 3 ? 'a3' : 'a2');
+      if (state.elemCat === 'all' || state.elemCat === cat) {
+        const sym = a.ri ? `<span class="ov">${a.order}</span>` : `${a.order}`;
+        addPill('axis', i, a.slot, `${sym}-fold ${a.lbl}`);
+      }
+    });
+    if (state.elemCat === 'all' || state.elemCat === 'm') {
+      pg.planes.forEach((p, i) => addPill('plane', i, p.slot, `m ${p.lbl}`));
+    }
+    if (pg.hasInv && (state.elemCat === 'all' || state.elemCat === 'i')) {
+      addPill('inv', 0, 4, `Inversion (i)`);
+    }
 
     const animBtn = document.getElementById('btnAnimateOp');
     const animInfo = document.getElementById('animInfo');
@@ -2589,7 +2914,7 @@
       animBtn.disabled = false;
       if (state.selected.type === 'axis') {
         const a = pg.axes[state.selected.idx];
-        animInfo.innerHTML = `Selected: <b style="color:${SLOT_HEX[a.slot]}">${a.order}${a.ri?'̄':''}-fold axis ${a.lbl}</b> (Slot ${a.slot}). Ready to rotate pole by ${360/a.order}°.`;
+        animInfo.innerHTML = `Selected: <b style="color:${SLOT_HEX[a.slot]}">${a.ri ? `<span class="ov">${a.order}</span>` : a.order}-fold axis ${a.lbl}</b> (Slot ${a.slot}). Ready to rotate pole by ${360/a.order}°.`;
       } else if (state.selected.type === 'plane') {
         const p = pg.planes[state.selected.idx];
         animInfo.innerHTML = `Selected: <b style="color:${SLOT_HEX[p.slot]}">Mirror plane ${p.lbl}</b> (Slot ${p.slot}). Ready to reflect pole.`;
@@ -2615,12 +2940,12 @@
     let html = '';
     if (target.type === 'axis') {
       const a = pg.axes[target.idx];
-      html = `<strong style="color:${SLOT_HEX[a.slot]}">${a.order}${a.ri?'̄':''}-Fold ${a.ri?'Rotoinversion':'Rotation'} Axis</strong><br>Direction: <code>${a.lbl}</code> • H-M Slot ${a.slot}`;
+      html = `<strong style="color:${SLOT_HEX[a.slot]}">${a.ri ? `<span class="ov">${a.order}</span>` : a.order}-Fold ${a.ri?'Rotoinversion':'Rotation'} Axis</strong><br>Direction: <code>${a.lbl}</code> • H-M Slot ${a.slot}`;
     } else if (target.type === 'plane') {
       const p = pg.planes[target.idx];
       html = `<strong style="color:${SLOT_HEX[p.slot]}">Mirror Plane (m)</strong><br>Miller Index: <code>${p.lbl}</code> • H-M Slot ${p.slot}`;
     } else {
-      html = `<strong style="color:${SLOT_HEX[4]}">Inversion Center (i / 1̄)</strong><br>Maps (x, y, z) → (-x, -y, -z)`;
+      html = `<strong style="color:${SLOT_HEX[4]}">Inversion Center (i / <span class="ov">1</span>)</strong><br>Maps (x, y, z) → (-x, -y, -z)`;
     }
     t2.innerHTML = html; t2.classList.add('visible');
     t3.innerHTML = html; t3.classList.add('visible');
@@ -2656,7 +2981,7 @@
       list.forEach(pg => {
         const card = document.createElement('div');
         card.className = 'poster-card';
-        const hmHtml = pg.slots.map(s => `<span style="color:${SLOT_HEX[s.s]}">${s.t}</span>`).join('');
+        const hmHtml = pg.slots.map(s => `<span style="color:${SLOT_HEX[s.s]}">${formatHMHtml(s.t)}</span>`).join('');
         const badgeCls = (pg.laue ? ' badge-laue' : '') + (pg.holo ? ' badge-holo' : '') +
                          (pg.mirrorOnly ? ' badge-mirror-only' : '') + (pg.piezoExempt ? ' badge-piezo-exempt' : '');
         card.innerHTML = `
@@ -2687,10 +3012,70 @@
     state.mode = mode;
     document.getElementById('tabStudio').classList.toggle('active', mode === 'studio');
     document.getElementById('tabPoster').classList.toggle('active', mode === 'poster');
+    document.getElementById('tabQuiz').classList.toggle('active', mode === 'quiz');
     document.getElementById('studioView').style.display = mode === 'studio' ? 'flex' : 'none';
     document.getElementById('posterView').classList.toggle('active', mode === 'poster');
+    document.getElementById('quizView').classList.toggle('active', mode === 'quiz');
     if (mode === 'poster') renderPosterView();
+    else if (mode === 'quiz') { if (!quizState.target) nextQuizQuestion(); else renderQuizCanvas(); }
     else renderStereogram();
+  }
+
+  /* =========================================================================
+     11B. STEREOGRAM QUIZ MODE ENGINE (UPSC GSI / GATE / JAM PRACTICE)
+     ========================================================================= */
+  const quizState = { target: null, answered: false, score: 0, total: 0, streak: 0 };
+
+  function renderQuizCanvas() {
+    if (!quizState.target) return;
+    const cvs = document.getElementById('quizCanvas');
+    renderStereogramOnCanvas(cvs, quizState.target, { scale: 2, noHits: true });
+  }
+
+  function nextQuizQuestion() {
+    const target = POINT_GROUPS[Math.floor(Math.random() * POINT_GROUPS.length)];
+    quizState.target = target;
+    quizState.answered = false;
+
+    // Pick 3 smart distractors (preferring same crystal system first)
+    const sameSys = POINT_GROUPS.filter(p => p.hm !== target.hm && p.sys === target.sys);
+    const others = POINT_GROUPS.filter(p => p.hm !== target.hm && p.sys !== target.sys);
+    const shuffle = arr => arr.slice().sort(() => Math.random() - 0.5);
+    const distractors = [...shuffle(sameSys), ...shuffle(others)].slice(0, 3);
+    const options = shuffle([target, ...distractors]);
+
+    renderQuizCanvas();
+
+    const optBox = document.getElementById('quizOptions');
+    optBox.innerHTML = '';
+    options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-opt-btn';
+      btn.innerHTML = formatHMHtml(opt.hm);
+      btn.onclick = () => {
+        if (quizState.answered) return;
+        quizState.answered = true;
+        quizState.total++;
+        const isRight = opt.hm === target.hm;
+        if (isRight) { quizState.score++; quizState.streak++; } else { quizState.streak = 0; }
+        optBox.querySelectorAll('.quiz-opt-btn').forEach((b, idx) => {
+          b.disabled = true;
+          if (options[idx].hm === target.hm) b.classList.add('correct');
+          else if (options[idx].hm === opt.hm && !isRight) b.classList.add('wrong');
+        });
+        const edu = PG_EDU[target.hm] || {};
+        document.getElementById('quizScoreText').textContent = `Score: ${quizState.score} / ${quizState.total}`;
+        document.getElementById('quizStreakText').textContent = `Streak: ${quizState.streak}`;
+        document.getElementById('quizFeedback').innerHTML =
+          `${isRight ? '<strong style="color:#34D399">✓ Correct!</strong>' : '<strong style="color:#F87171">✕ Not quite.</strong>'} ` +
+          `<strong>${formatHMHtml(target.hm)}</strong> — ${edu.cls || ''} (${target.sys}, ${edu.sch || ''}, ${target.mp}).`;
+        document.getElementById('btnQuizInspect').disabled = false;
+      };
+      optBox.appendChild(btn);
+    });
+
+    document.getElementById('quizFeedback').innerHTML = 'Click an option above, or use <strong>Hint</strong> to reveal the crystal system and mirror count.';
+    document.getElementById('btnQuizInspect').disabled = true;
   }
 
   /* =========================================================================
@@ -2761,14 +3146,8 @@
       ctx.fillRect(0, 0, W, H);
     }
 
-    // Header
-    ctx.font = `800 ${34*scale}px monospace`;
-    let xCur = 40 * scale;
-    state.pg.slots.forEach(sl => {
-      ctx.fillStyle = SLOT_HEX[sl.s];
-      ctx.fillText(sl.t, xCur, 62 * scale);
-      xCur += ctx.measureText(sl.t).width + 4 * scale;
-    });
+    // Header with exact vector overbars
+    let xCur = drawHMCanvas(ctx, state.pg.slots, 40 * scale, 62 * scale, 34 * scale);
 
     ctx.fillStyle = lightMode ? '#071A2B' : '#F4F1E8';
     ctx.font = `700 ${18*scale}px sans-serif`;
@@ -2835,14 +3214,8 @@
       ctx.lineWidth = 2;
       ctx.strokeRect(x + 8, y + 8, cellW - 16, cellH - 16);
 
-      // Colored HM symbol
-      ctx.font = '800 32px monospace';
-      let tx = x + 26;
-      pg.slots.forEach(sl => {
-        ctx.fillStyle = SLOT_HEX[sl.s];
-        ctx.fillText(sl.t, tx, y + 52);
-        tx += ctx.measureText(sl.t).width + 3;
-      });
+      // Colored HM symbol with exact vector overbars
+      drawHMCanvas(ctx, pg.slots, x + 26, y + 52, 32);
 
       ctx.fillStyle = lightMode ? '#475569' : '#94a3b8';
       ctx.font = '600 20px sans-serif';
@@ -2964,6 +3337,19 @@
   // Mode Tabs, Theme, Clear & Animate
   document.getElementById('tabStudio').onclick = () => switchMode('studio');
   document.getElementById('tabPoster').onclick = () => switchMode('poster');
+  document.getElementById('tabQuiz').onclick = () => switchMode('quiz');
+  document.getElementById('btnQuizNext').onclick = nextQuizQuestion;
+  document.getElementById('btnQuizHint').onclick = () => {
+    if (!quizState.target || quizState.answered) return;
+    const t = quizState.target;
+    document.getElementById('quizFeedback').innerHTML =
+      `<strong>Hint:</strong> ${t.sys} system · Order |G| = ${t.order} · ${t.mp} · ${t.laue ? 'Centrosymmetric (Laue)' : 'Non-centrosymmetric'}.`;
+  };
+  document.getElementById('btnQuizInspect').onclick = () => {
+    if (!quizState.target) return;
+    selectPointGroup(quizState.target);
+    switchMode('studio');
+  };
   document.getElementById('btnTheme').onclick = () => {
     state.lightMode = !state.lightMode;
     document.body.classList.toggle('light-mode', state.lightMode);
@@ -2971,6 +3357,7 @@
     document.getElementById('expLightText').checked = state.lightMode;
     renderStereogram();
     if (state.mode === 'poster') renderPosterView();
+    if (state.mode === 'quiz') renderQuizCanvas();
   };
   document.getElementById('btnClearSelection').onclick = () => {
     state.selected = null; state.isolatedSlot = 0;
