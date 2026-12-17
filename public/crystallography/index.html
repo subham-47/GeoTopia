@@ -1804,6 +1804,59 @@
     }
   }
 
+
+  /* ===== v5.9.6 MOBILE FULL-VIEW SYMMETRY FIT & 1-LINE TOOLBAR ===== */
+  @media (max-width: 980px) {
+    .desk-only {
+      display: none !important;
+    }
+    .pane-toolbar {
+      justify-content: flex-start !important;
+      gap: 4px !important;
+      padding: 6px 6px !important;
+    }
+    .pane-toolbar .btn-sm {
+      padding: 4px 5.5px !important;
+      font-size: 10.5px !important;
+    }
+
+    /* Full View: show COMPLETE symmetry elements panel below the crystal without scrolling/clipping */
+    body.focus-view .viewports-grid {
+      flex: 1 1 0 !important;
+      min-height: 260px !important;
+    }
+    body.focus-view .bottom-inspector {
+      flex: 0 0 auto !important;
+      height: auto !important;
+      max-height: 52vh !important;
+      overflow-y: auto !important;
+      padding: 6px 8px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+      gap: 6px !important;
+    }
+    body.focus-view .elem-cat-row {
+      margin-bottom: 4px !important;
+      gap: 4px !important;
+    }
+    body.focus-view .elem-cat-btn {
+      padding: 3px 7px !important;
+      font-size: 10.5px !important;
+    }
+    body.focus-view .elem-pills {
+      max-height: none !important;
+      overflow: visible !important;
+      gap: 4px !important;
+      padding: 2px 2px 2px 2px !important;
+    }
+    body.focus-view .elem-pill {
+      padding: 2px 6px !important;
+      font-size: 10.5px !important;
+    }
+    body.focus-view .anim-action-box {
+      padding-top: 4px !important;
+      gap: 4px !important;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -1892,7 +1945,7 @@
           <div class="pane-toolbar">
             <div class="pane-toolbar-group">
               <button class="btn btn-sm" data-cam="iso">Iso 3D</button>
-              <button class="btn btn-sm" data-cam="top">Basal [001]</button>
+              <button class="btn btn-sm" data-cam="top"><span class="desk-only">Basal </span>[001]</button>
               <button class="btn btn-sm" data-cam="front">[100]</button>
               <button class="btn btn-sm" data-cam="side">[010]</button>
             </div>
@@ -1900,7 +1953,7 @@
               <button class="btn btn-sm active-toggle" id="btnTogglePlanes">Mirrors</button>
               <button class="btn btn-sm active-toggle" id="btnToggleAxes">Axes</button>
               <button class="btn btn-sm active-toggle" id="btnTogglePoles3D">Poles</button>
-              <button class="btn btn-sm" id="btnAutoRotate">Auto-Spin</button>
+              <button class="btn btn-sm" id="btnAutoRotate"><span class="desk-only">Auto-</span>Spin</button>
               <button class="btn btn-sm" id="btnExpand3D" title="Expand / Restore 3D View"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
             </div>
           </div>
@@ -3105,7 +3158,7 @@
         gl.clearColor(0.027, 0.102, 0.169, 1.0); // #071A2B
       }
       gl.clear(gl.COLOR_BUFFER_BIT);
-      const cam = getCamera(w, h);
+      const cam = getCameraBasis();
       renderUnitCellOverlay(cam, w, h, dpr);
       return;
     }
