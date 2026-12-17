@@ -1249,6 +1249,24 @@
     font-size: 12.5px;
   }
 
+
+  /* ===== v5.8 FIX: RESTORE SOLID PYRITE GOLD ON SELECTED CHIP + ZERO-GAP PILL LABEL ===== */
+  .pg-chip.selected {
+    background: var(--accent) !important;
+    color: var(--accent-ink) !important;
+    border-color: var(--accent) !important;
+    outline: 2px solid #FFFFFF;
+    outline-offset: 2px;
+    font-weight: 800;
+  }
+  body.light-mode .pg-chip.selected {
+    outline-color: #071A2B;
+  }
+  .elem-lbl {
+    display: inline;
+    white-space: nowrap;
+  }
+
 </style>
 </head>
 <body>
@@ -1364,6 +1382,10 @@
             <canvas id="stereoCanvas"></canvas>
           </div>
           <div class="stereo-legend" aria-hidden="true">
+            <span><i style="color:var(--slot1);font-style:normal">■</i> Primary</span>
+            <span><i style="color:var(--slot2);font-style:normal">■</i> Set 1 (a)</span>
+            <span><i style="color:var(--slot3);font-style:normal">■</i> Set 2 (diag)</span>
+            <span style="opacity:0.35">|</span>
             <span>● Upper</span>
             <span>○ Lower</span>
             <span>⬮ 2</span>
@@ -1742,8 +1764,8 @@
         planes:[],
         axes:[
           {d:D_Z,o:6,ri:false,s:1,lbl:'[0001]'},
-          {d:hexDir(0),o:2,ri:false,s:2,lbl:'a1 [100]'},{d:hexDir(60),o:2,ri:false,s:2,lbl:'a3 [110]'},{d:hexDir(120),o:2,ri:false,s:2,lbl:'a2 [010]'},
-          {d:hexDir(30),o:2,ri:false,s:3,lbl:'[210]'},{d:hexDir(90),o:2,ri:false,s:3,lbl:'[120]'},{d:hexDir(150),o:2,ri:false,s:3,lbl:'[-110]'}
+          {d:hexDir(60),o:2,ri:false,s:2,lbl:'a₁ [100]'},{d:hexDir(0),o:2,ri:false,s:2,lbl:'a₂ [010]'},{d:hexDir(120),o:2,ri:false,s:2,lbl:'a₃ [110]'},
+          {d:hexDir(90),o:2,ri:false,s:3,lbl:'[210]'},{d:hexDir(150),o:2,ri:false,s:3,lbl:'[120]'},{d:hexDir(30),o:2,ri:false,s:3,lbl:'[1-10]'}
         ]
       },
       {
@@ -1764,7 +1786,7 @@
         ],
         axes:[
           {d:D_Z,o:6,ri:true,s:1,lbl:'[0001]'},
-          {d:hexDir(30),o:2,ri:false,s:3,lbl:'[210]'},{d:hexDir(90),o:2,ri:false,s:3,lbl:'[120]'},{d:hexDir(150),o:2,ri:false,s:3,lbl:'[-110]'}
+          {d:hexDir(90),o:2,ri:false,s:3,lbl:'[210]'},{d:hexDir(150),o:2,ri:false,s:3,lbl:'[120]'},{d:hexDir(30),o:2,ri:false,s:3,lbl:'[1-10]'}
         ]
       },
       {
@@ -1777,8 +1799,8 @@
         ],
         axes:[
           {d:D_Z,o:6,ri:false,s:1,lbl:'[0001]'},
-          {d:hexDir(0),o:2,ri:false,s:2,lbl:'a1 [100]'},{d:hexDir(60),o:2,ri:false,s:2,lbl:'a3 [110]'},{d:hexDir(120),o:2,ri:false,s:2,lbl:'a2 [010]'},
-          {d:hexDir(30),o:2,ri:false,s:3,lbl:'[210]'},{d:hexDir(90),o:2,ri:false,s:3,lbl:'[120]'},{d:hexDir(150),o:2,ri:false,s:3,lbl:'[-110]'}
+          {d:hexDir(60),o:2,ri:false,s:2,lbl:'a₁ [100]'},{d:hexDir(0),o:2,ri:false,s:2,lbl:'a₂ [010]'},{d:hexDir(120),o:2,ri:false,s:2,lbl:'a₃ [110]'},
+          {d:hexDir(90),o:2,ri:false,s:3,lbl:'[210]'},{d:hexDir(150),o:2,ri:false,s:3,lbl:'[120]'},{d:hexDir(30),o:2,ri:false,s:3,lbl:'[1-10]'}
         ]
       },
 
@@ -1797,7 +1819,7 @@
         planes:[],
         axes:[
           {d:D_Z,o:3,ri:false,s:1,lbl:'[0001]'},
-          {d:hexDir(0),o:2,ri:false,s:2,lbl:'a1'},{d:hexDir(60),o:2,ri:false,s:2,lbl:'a3'},{d:hexDir(120),o:2,ri:false,s:2,lbl:'a2'}
+          {d:hexDir(60),o:2,ri:false,s:2,lbl:'a₁ [100]'},{d:hexDir(0),o:2,ri:false,s:2,lbl:'a₂ [010]'},{d:hexDir(120),o:2,ri:false,s:2,lbl:'a₃ [110]'}
         ]
       },
       {
@@ -1812,7 +1834,7 @@
         planes:[{n:hexDir(0),s:2,lbl:'(2-1-10)'},{n:hexDir(60),s:2,lbl:'(11-20)'},{n:hexDir(120),s:2,lbl:'(-12-10)'}],
         axes:[
           {d:D_Z,o:3,ri:true,s:1,lbl:'[0001]'},
-          {d:hexDir(0),o:2,ri:false,s:2,lbl:'a1'},{d:hexDir(60),o:2,ri:false,s:2,lbl:'a3'},{d:hexDir(120),o:2,ri:false,s:2,lbl:'a2'}
+          {d:hexDir(60),o:2,ri:false,s:2,lbl:'a₁ [100]'},{d:hexDir(0),o:2,ri:false,s:2,lbl:'a₂ [010]'},{d:hexDir(120),o:2,ri:false,s:2,lbl:'a₃ [110]'}
         ]
       },
 
@@ -1900,7 +1922,7 @@
     '622':   { sch: 'D<sub>6</sub>',      cls: 'Hexagonal-trapezohedral',   minerals: 'High Quartz (β-Quartz), Kalsilite' },
     '6mm':   { sch: 'C<sub>6v</sub>',     cls: 'Dihexagonal-pyramidal',     minerals: 'Wurtzite, Greenockite, Zincite' },
     '6̄m2':  { sch: 'D<sub>3h</sub>',     cls: 'Ditrigonal-dipyramidal',    minerals: 'Benitoite, Bastnäsite' },
-    '6/mmm': { sch: 'D<sub>6h</sub>',     cls: 'Dihexagonal-dipyramidal',   minerals: 'Beryl, Graphite, Molybdenite, Pyrrhotite' },
+    '6/mmm': { sch: 'D<sub>6h</sub>',     cls: 'Dihexagonal-dipyramidal',   minerals: 'Beryl, Graphite, Molybdenite, Covellite' },
     '3':     { sch: 'C<sub>3</sub>',      cls: 'Trigonal-pyramidal',        minerals: 'Gratonite, Carlinite' },
     '3̄':    { sch: 'S<sub>6</sub> (C<sub>3i</sub>)',cls: 'Rhombohedral',              minerals: 'Dolomite, Ilmenite, Dioptase' },
     '32':    { sch: 'D<sub>3</sub>',      cls: 'Trigonal-trapezohedral',    minerals: 'Low Quartz (α-Quartz), Cinnabar' },
@@ -1985,7 +2007,7 @@
     elemCat: 'all', // 0=all, 1, 2, 3
     selected: null,  // { type: 'plane'|'axis'|'inv', idx: number }
     hovered: null,   // { type: 'plane'|'axis'|'inv', idx: number }
-    seedPole: V3.norm([0.42, 0.22, 0.88]),
+    seedPole: V3.norm([0.82, 0.18, 0.54]),
     anim: { active: false, startTime: 0, duration: 1800, trail: [] }
   };
 
@@ -2974,7 +2996,7 @@
       const isAct = state.selected && state.selected.type === type && state.selected.idx === idx;
       btn.className = 'elem-pill' + (isAct ? ' active' : '');
       btn.style.color = SLOT_HEX[slot];
-      btn.innerHTML = `<span class="elem-swatch" style="background:${SLOT_HEX[slot]}"></span>${text}`;
+      btn.innerHTML = `<span class="elem-swatch" style="background:${SLOT_HEX[slot]}"></span><span class="elem-lbl">${text}</span>`;
       btn.onmouseenter = () => { state.hovered = { type, idx }; updateTooltips(); renderStereogram(); };
       btn.onmouseleave = () => { state.hovered = null; updateTooltips(); renderStereogram(); };
       btn.onclick = () => {
@@ -2991,7 +3013,12 @@
     const tabsEl = document.getElementById('elemGroupTabs');
     const cats = [
       { id: 'all', label: `All (${pg.axes.length + pg.planes.length + (pg.hasInv ? 1 : 0)})` },
-      ...(pg.axes.some(a => a.order >= 4) ? [{ id: 'hi', label: `4/6-fold (${pg.axes.filter(a => a.order >= 4).length})` }] : []),
+      ...(pg.axes.some(a => a.order >= 4) ? (() => {
+        const hiAxes = pg.axes.filter(a => a.order >= 4);
+        const ord = hiAxes[0].order;
+        const allRi = hiAxes.every(a => a.ri);
+        return [{ id: 'hi', html: `${allRi ? `<span class="ov">${ord}</span>` : ord}-fold (${hiAxes.length})` }];
+      })() : []),
       ...(pg.axes.some(a => a.order === 3) ? [{
         id: 'a3',
         html: `${pg.axes.filter(a => a.order === 3).every(a => a.ri) ? '<span class="ov">3</span>' : '3'}-fold (${pg.axes.filter(a => a.order === 3).length})`
