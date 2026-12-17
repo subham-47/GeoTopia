@@ -1597,6 +1597,101 @@
     }
   }
 
+
+  /* ===== v5.9.4 DESKTOP & MOBILE POLISH ===== */
+  /* Fix active symmetry pill top/left clipping on both desktop & mobile */
+  .elem-pills {
+    padding: 3px 4px 6px 3px;
+  }
+  .elem-pill.active {
+    border-color: currentColor !important;
+    box-shadow: inset 0 0 0 1px currentColor !important;
+    background: rgba(255, 255, 255, 0.12);
+  }
+  body.light-mode .elem-pill.active {
+    background: rgba(16, 43, 64, 0.08);
+  }
+
+  /* Mobile Drawer Backdrop */
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 10, 18, 0.58);
+    backdrop-filter: blur(2px);
+    z-index: 90;
+  }
+  .sidebar-backdrop.open {
+    display: block;
+  }
+
+  @media (max-width: 980px) {
+    /* Right-aligned single "☰ 32 Classes" button in H-M header */
+    .hm-title-area {
+      width: 100%;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .mobile-pg-inline {
+      margin-left: auto;
+      flex-shrink: 0;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    /* Compact mobile sidebar: no dead gap below Triclinic, legend sits right underneath */
+    .sidebar {
+      overflow-y: auto;
+      padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    }
+    .pg-list {
+      flex: 0 0 auto;
+      overflow-y: visible;
+      padding: 6px 10px 8px;
+    }
+    .sys-group {
+      margin-bottom: 9px;
+    }
+    .sys-header {
+      margin-bottom: 4px;
+      font-size: 10.5px;
+    }
+    .pg-chips {
+      gap: 5px;
+    }
+    .pg-chip {
+      padding: 3px 8px;
+      font-size: 12px;
+    }
+    .sidebar-legend {
+      flex-shrink: 0;
+      margin-top: 2px;
+      padding: 8px 10px;
+    }
+
+    /* Full View bottom symmetry bar: show all pills cleanly without cutting off last row */
+    body.focus-view .bottom-inspector {
+      max-height: 44vh !important;
+      padding: 8px 10px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+      overflow-y: auto;
+    }
+    body.focus-view .elem-pills {
+      max-height: none !important;
+      overflow-y: visible;
+      gap: 4px;
+      padding: 3px 2px 4px 2px;
+    }
+    body.focus-view .elem-pill {
+      padding: 2px 7px;
+      font-size: 11px;
+    }
+    body.focus-view .anim-action-box {
+      padding-top: 6px;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -1606,7 +1701,6 @@
   <header class="topbar">
     <div class="topbar-left">
       <button class="back-lab-btn" id="btnBackLab" title="Return to GeoTopia Lab Hub">← Lab</button>
-      <button class="btn btn-sm mobile-pg-toggle" id="btnMobileSidebar">☰ 32 Classes</button>
       <a class="brand-geotopia" id="brandHomeLink" href="/" title="GeoTopia Home">
         <img src="/geotopia-g4-mark-pyrite.svg" alt="GeoTopia" />
         <span class="brand-wordmark">GeoTopia</span>
@@ -1628,6 +1722,8 @@
 
   <!-- MODE 1: STUDIO WORKSPACE -->
   <div class="studio-main" id="studioView">
+    <!-- MOBILE DRAWER BACKDROP -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
     <!-- LEFT SIDEBAR: 32 POINT GROUPS -->
     <aside class="sidebar" id="sidebarDrawer">
       <div class="sidebar-search-wrap" style="display:flex;gap:6px;align-items:center;">
@@ -1657,11 +1753,11 @@
       <div class="hm-header-bar">
         <div class="hm-title-area">
           <div class="hm-symbol-interactive" id="hmInteractive" title="Click any colored slot to isolate it in 3D &amp; 2D"></div>
-          <button class="btn btn-sm mobile-pg-inline" id="btnMobileSidebar2" title="Switch Point Group">☰ 32 Classes</button>
-          <div>
+          <div style="flex:1;min-width:0;">
             <div style="font-size:13px;font-weight:700;" id="sysSubtitle">Tetragonal System</div>
             <div style="font-size:11px;color:var(--text-muted);" id="mpBreakdown">Mirror Planes: 1 + 2 + 2 = 5 MP</div>
           </div>
+          <button class="btn btn-sm mobile-pg-inline" id="btnMobileSidebar2" title="Switch Point Group">☰ 32 Classes</button>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <div class="hm-meta-tags" id="hmMetaTags"></div>
@@ -3471,7 +3567,7 @@
 
   function selectPointGroup(pg) {
     state.pg = pg;
-    const drw = document.getElementById('sidebarDrawer'); if (drw) drw.classList.remove('mobile-open');
+    const drw = document.getElementById('sidebarDrawer'); if (drw) drw.classList.remove('mobile-open'); const bdr = document.getElementById('sidebarBackdrop'); if (bdr) bdr.classList.remove('open');
     state.selected = null;
     state.hovered = null;
     state.isolatedSlot = 0;
@@ -4017,13 +4113,19 @@
       renderSidebar();
     });
   }
-  const toggleDrawer = () => document.getElementById('sidebarDrawer').classList.toggle('mobile-open');
-  const btnMobSide = document.getElementById('btnMobileSidebar');
-  if (btnMobSide) btnMobSide.onclick = toggleDrawer;
+  const drawerEl = document.getElementById('sidebarDrawer');
+  const backdropEl = document.getElementById('sidebarBackdrop');
+  const setDrawerOpen = (open) => {
+    if (!drawerEl) return;
+    drawerEl.classList.toggle('mobile-open', open);
+    if (backdropEl) backdropEl.classList.toggle('open', open);
+  };
+  const toggleDrawer = () => setDrawerOpen(!drawerEl.classList.contains('mobile-open'));
   const btnMobSide2 = document.getElementById('btnMobileSidebar2');
   if (btnMobSide2) btnMobSide2.onclick = toggleDrawer;
   const btnCloseSide = document.getElementById('btnCloseSidebar');
-  if (btnCloseSide) btnCloseSide.onclick = () => document.getElementById('sidebarDrawer').classList.remove('mobile-open');
+  if (btnCloseSide) btnCloseSide.onclick = () => setDrawerOpen(false);
+  if (backdropEl) backdropEl.onclick = () => setDrawerOpen(false);
 
 
   // Deep-link URL sync + Copy Link
