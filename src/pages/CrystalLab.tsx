@@ -21,7 +21,7 @@ export default function CrystalLab() {
   const [isPlaying, setIsPlaying] = useState(false);
 
   return (
-    <div className="relative w-full h-screen bg-[#020617] text-slate-50 overflow-hidden font-body">
+    <div className="relative w-full h-screen bg-[#071A2B] text-[#F4F1E8] overflow-hidden font-body">
       
       {/* --- BACKGROUND 3D CANVAS --- */}
       <div className="absolute inset-0 z-0 bg-gradient-to-b from-[#020617] to-slate-900">
@@ -46,7 +46,7 @@ export default function CrystalLab() {
           </Link>
           <div>
             <h1 className="font-display font-bold text-xl tracking-wide">Interactive Crystal Lab</h1>
-            <p className="font-mono text-[10px] uppercase tracking-widest text-blue-400">Module 01: Crystallography</p>
+            <p className="font-mono text-[10px] uppercase tracking-widest text-[#E6C675]">Module 01: Crystallography</p>
           </div>
         </div>
         
@@ -57,7 +57,7 @@ export default function CrystalLab() {
 
       {/* --- LEFT PANEL: CURRICULUM --- */}
       <aside className="absolute top-24 left-6 bottom-28 w-72 z-20 flex flex-col pointer-events-none">
-        <div className="flex-1 bg-black/40 border border-white/10 rounded-2xl p-5 backdrop-blur-xl pointer-events-auto flex flex-col">
+        <div className="flex-1 bg-[#051320]/75 border border-[#E6C675]/15 rounded-2xl p-5 backdrop-blur-xl pointer-events-auto flex flex-col">
           <h2 className="font-mono text-xs uppercase tracking-widest text-slate-500 mb-6 border-b border-white/10 pb-3">Crystal Systems</h2>
           
           <div className="flex-1 overflow-y-auto space-y-2 pr-2 custom-scrollbar">
@@ -67,7 +67,7 @@ export default function CrystalLab() {
                 onClick={() => setActiveSystem(sys.id)}
                 className={`w-full text-left p-3 rounded-xl transition-all border ${
                   activeSystem === sys.id 
-                    ? 'bg-blue-600/20 border-blue-500/50 text-white' 
+                    ? 'bg-[#E6C675]/15 border-[#E6C675]/60 text-[#F4F1E8]' 
                     : 'bg-white/5 border-transparent text-slate-400 hover:bg-white/10 hover:text-slate-200'
                 }`}
               >
@@ -81,7 +81,7 @@ export default function CrystalLab() {
 
       {/* --- BOTTOM PANEL: TOOLS & SYMMETRY --- */}
       <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 pointer-events-none w-full max-w-2xl px-6">
-        <div className="bg-black/40 border border-white/10 rounded-2xl p-4 backdrop-blur-xl pointer-events-auto flex items-center justify-between shadow-2xl">
+        <div className="bg-[#051320]/75 border border-[#E6C675]/15 rounded-2xl p-4 backdrop-blur-xl pointer-events-auto flex items-center justify-between shadow-2xl">
           
           <div className="flex items-center gap-2">
             <button 
@@ -124,7 +124,7 @@ export default function CrystalLab() {
               showRotation 
                 ? isPlaying 
                   ? 'bg-red-500/20 text-red-400 border border-red-500/30 hover:bg-red-500/30' 
-                  : 'bg-blue-600 text-white hover:bg-blue-500 shadow-blue-500/20'
+                  : 'bg-[#E6C675] text-[#071A2B] hover:bg-[#f0d48b] shadow-[#E6C675]/20'
                 : 'bg-slate-800 text-slate-600 cursor-not-allowed'
             }`}
           >

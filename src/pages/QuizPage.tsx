@@ -85,12 +85,12 @@ function LiveScoreBar({ score, total }: { score: number; total: number }) {
       <span className="text-sm font-bold text-white">{score}<span className="text-slate-500 font-normal">/{total}</span></span>
       <div className="w-24 h-1.5 rounded-full bg-slate-800 overflow-hidden">
         <motion.div
-          className="h-full rounded-full bg-blue-500"
+          className="h-full rounded-full bg-[#E6C675]"
           animate={{ width: `${pct}%` }}
           transition={{ duration: 0.4 }}
         />
       </div>
-      <span className="text-xs font-mono text-blue-400">{pct}%</span>
+      <span className="text-xs font-mono text-[#E6C675]">{pct}%</span>
     </motion.div>
   );
 }
@@ -107,8 +107,8 @@ function ResultsScreen({ questions, answers, meta, onRetry, onOtherTopics }: any
   };
 
   return (
-    <div className="min-h-screen bg-[#020617] text-slate-50">
-      <nav className="fixed top-0 left-0 right-0 z-50 border-b border-white/5 bg-[#020617]/80 backdrop-blur-xl">
+    <div className="min-h-screen bg-[#071A2B] text-[#F4F1E8]">
+      <nav className="fixed top-0 left-0 right-0 z-50 border-b border-[#E6C675]/20 bg-[#071A2B]/85 backdrop-blur-xl">
         <div className="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between">
           <button onClick={onOtherTopics} className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7"/></svg>
@@ -282,12 +282,12 @@ export default function QuizPage() {
 
   if (questions.length === 0) {
     return (
-      <div className="min-h-screen bg-[#020617] text-slate-50 flex items-center justify-center">
+      <div className="min-h-screen bg-[#071A2B] text-[#F4F1E8] flex items-center justify-center">
         <div className="text-center">
           <p className="text-4xl mb-4">🚧</p>
           <h2 className="text-2xl font-bold mb-2">Coming Soon</h2>
           <p className="text-slate-400 mb-6">Questions for this topic are being prepared.</p>
-          <button onClick={() => navigate('/quiz')} className="px-6 py-3 bg-blue-600 rounded-xl text-sm font-semibold hover:bg-blue-500 transition-colors">Back to Topics</button>
+          <button onClick={() => navigate('/quiz')} className="px-6 py-3 bg-[#E6C675] text-[#071A2B] rounded-xl text-sm font-bold hover:bg-[#f0d48b] transition-colors">Back to Topics</button>
         </div>
       </div>
     );
@@ -334,8 +334,8 @@ export default function QuizPage() {
   // QUIZ SCREEN
   // ─────────────────────────────
   return (
-    <div className="min-h-screen bg-[#020617] text-slate-50">
-      <nav className="fixed top-0 left-0 right-0 z-50 border-b border-white/5 bg-[#020617]/80 backdrop-blur-xl">
+    <div className="min-h-screen bg-[#071A2B] text-[#F4F1E8]">
+      <nav className="fixed top-0 left-0 right-0 z-50 border-b border-[#E6C675]/20 bg-[#071A2B]/85 backdrop-blur-xl">
         <div className="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between">
           <button onClick={() => navigate('/quiz')} className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7"/></svg>
@@ -350,7 +350,7 @@ export default function QuizPage() {
 
       {/* progress bar */}
       <div className="fixed top-[57px] left-0 right-0 z-40 h-[2px] bg-slate-800">
-        <motion.div className="h-full bg-blue-500" animate={{ width: `${(answeredCount / questions.length) * 100}%` }} transition={{ duration: 0.3 }}/>
+        <motion.div className="h-full bg-[#E6C675]" animate={{ width: `${(answeredCount / questions.length) * 100}%` }} transition={{ duration: 0.3 }}/>
       </div>
 
       <div className="max-w-3xl mx-auto px-6 pt-28 pb-32">

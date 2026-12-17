@@ -127,10 +127,10 @@ export default function MineralDatabase() {
   }, [filters, searchQuery]);
 
   return (
-    <div className="flex h-screen bg-[#020617] text-slate-200 font-body overflow-hidden">
+    <div className="flex h-screen bg-[#071A2B] text-[#F4F1E8] font-body overflow-hidden">
       
       {/* LEFT PANEL: The Constraint Facets */}
-      <aside className="w-80 border-r border-white/10 p-6 overflow-y-auto space-y-8 bg-slate-950 flex flex-col shadow-2xl z-10">
+      <aside className="w-80 border-r border-white/10 p-6 overflow-y-auto space-y-8 bg-[#051320] flex flex-col shadow-2xl z-10">
         <nav className="mb-4">
           <Link to="/" className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-slate-400 hover:text-white transition-colors">
             <ChevronLeft className="w-4 h-4" /> Back to Hub
@@ -138,14 +138,14 @@ export default function MineralDatabase() {
         </nav>
 
         <div>
-          <h2 className="text-[10px] font-mono uppercase tracking-[0.2em] text-blue-500 mb-1">System Constraints</h2>
+          <h2 className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#E6C675] mb-1">System Constraints</h2>
           <h3 className="text-xl font-display font-bold">Query Engine</h3>
         </div>
 
         {/* Facet: Chemistry */}
         <div>
           <label className="text-sm font-bold flex items-center gap-2 mb-3 text-slate-300">
-            <FlaskConical className="w-4 h-4 text-blue-400" /> Elemental Intersection
+            <FlaskConical className="w-4 h-4 text-[#E6C675]" /> Elemental Intersection
           </label>
           <div className="flex flex-wrap gap-2">
             {['Si', 'O', 'Mg', 'Fe', 'Ca', 'Al', 'C'].map(el => (
@@ -159,7 +159,7 @@ export default function MineralDatabase() {
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all border ${
                   filters.elements.includes(el) 
-                    ? 'bg-blue-600/20 border-blue-500 text-blue-400' 
+                    ? 'bg-[#E6C675]/15 border-[#E6C675] text-[#E6C675]' 
                     : 'bg-white/5 border-white/10 text-slate-400 hover:border-slate-500'
                 }`}
               >
@@ -208,10 +208,10 @@ export default function MineralDatabase() {
       </aside>
 
       {/* RIGHT PANEL: The Exploration Grid */}
-      <main className="flex-1 overflow-y-auto bg-[radial-gradient(ellipse_at_top_right,#0f172a,#020617)] p-8 md:p-12 relative z-0">
+      <main className="flex-1 overflow-y-auto bg-[radial-gradient(ellipse_at_top_right,#0D2842,#071A2B)] p-8 md:p-12 relative z-0">
         <header className="mb-12 flex flex-col xl:flex-row xl:items-end justify-between gap-6">
           <div>
-            <h1 className="text-4xl md:text-5xl font-display font-black mb-3">Ontology <span className="text-blue-500">Explorer</span></h1>
+            <h1 className="text-4xl md:text-5xl font-display font-black mb-3">Ontology <span className="text-[#E6C675]">Explorer</span></h1>
             <p className="text-slate-400 text-sm flex items-center gap-3">
               Intersecting <strong className="text-white bg-white/10 px-2 py-0.5 rounded">{filteredResults.length}</strong> geological nodes based on active constraints.
             </p>
@@ -225,7 +225,7 @@ export default function MineralDatabase() {
                 placeholder="Search mineral, class, or element..." 
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-slate-900/80 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-blue-500 transition-colors shadow-inner"
+                className="w-full bg-[#0D2842]/70 border border-[#E6C675]/20 rounded-xl py-2.5 pl-10 pr-4 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#E6C675] transition-colors shadow-inner"
               />
             </div>
 
@@ -346,7 +346,7 @@ export default function MineralDatabase() {
 
       {/* --- THE THIN SECTION OPTICAL MODAL --- */}
       {selectedMineral && !isCompareMode && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#020617]/80 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#071A2B]/80 backdrop-blur-md">
           <div className="relative w-full max-w-4xl bg-slate-900 border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col md:flex-row animate-in fade-in zoom-in-95 duration-200">
             
             <button 
@@ -362,7 +362,7 @@ export default function MineralDatabase() {
                 <Microscope className="w-3 h-3" /> Petrographic Stage
               </div>
               
-              <div className="w-48 h-48 rounded-full border-4 border-slate-800 bg-slate-950 shadow-[0_0_50px_rgba(0,0,0,1)] flex items-center justify-center relative overflow-hidden mb-6">
+              <div className="w-48 h-48 rounded-full border-4 border-slate-800 bg-[#051320] shadow-[0_0_50px_rgba(0,0,0,1)] flex items-center justify-center relative overflow-hidden mb-6">
                 <div className="absolute inset-0 border border-white/10 rounded-full pointer-events-none z-20"></div>
                 <div className="w-full h-[1px] bg-white/20 absolute z-10"></div>
                 <div className="h-full w-[1px] bg-white/20 absolute z-10"></div>
@@ -480,7 +480,7 @@ export default function MineralDatabase() {
 
       {/* --- THE DYNAMIC MULTI-COMPARE MODAL --- */}
       {isCompareModalOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6 bg-[#020617]/90 backdrop-blur-xl overflow-y-auto">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6 bg-[#071A2B]/90 backdrop-blur-xl overflow-y-auto">
           <div className="relative w-full max-w-6xl bg-slate-900 border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200 my-auto">
             
             <div className="p-6 border-b border-white/10 flex justify-between items-center bg-black/50">

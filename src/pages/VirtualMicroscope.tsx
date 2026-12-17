@@ -87,18 +87,18 @@ export default function VirtualMicroscope() {
   const currentVideo = isXPL ? activeMineral.videoXPL : activeMineral.videoPPL;
 
   return (
-    <div className="min-h-screen bg-[#020617] text-slate-50 font-body flex flex-col md:flex-row">
+    <div className="min-h-screen bg-[#071A2B] text-[#F4F1E8] font-body flex flex-col md:flex-row">
       
       {/* ... (Your Left Panel Navigation Stays Exactly the Same) ... */}
-      <div className="w-full md:w-1/3 border-r border-white/10 bg-slate-950/50 flex flex-col">
+      <div className="w-full md:w-1/3 border-r border-white/10 bg-[#051320]/70 flex flex-col">
         {/* ... */}
       </div>
 
       {/* RIGHT PANEL: The Microscope Viewer */}
-      <div className="w-full md:w-2/3 relative flex flex-col items-center justify-center p-8 bg-[radial-gradient(circle_at_center,#0f172a,#020617)]">
+      <div className="w-full md:w-2/3 relative flex flex-col items-center justify-center p-8 bg-[radial-gradient(circle_at_center,#0D2842,#071A2B)]">
         
         {/* Main Stage Ring */}
-        <div className="relative w-[300px] h-[300px] md:w-[450px] md:h-[450px] rounded-full border-[16px] border-slate-900 shadow-[0_0_50px_rgba(0,0,0,0.8)] flex items-center justify-center bg-black overflow-hidden group">
+        <div className="relative w-[300px] h-[300px] md:w-[450px] md:h-[450px] rounded-full border-[16px] border-[#051320] shadow-[0_0_50px_rgba(0,0,0,0.8)] flex items-center justify-center bg-black overflow-hidden group">
           
           <div className="absolute inset-0 rounded-full border border-white/10 pointer-events-none z-30" />
           
