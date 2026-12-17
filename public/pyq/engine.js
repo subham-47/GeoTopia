@@ -400,6 +400,8 @@
     const q = getCurrentQuestion();
     if (!q) {
       els.questionCard.classList.remove("has-media-split");
+      const appShell = document.querySelector(".app-shell");
+      if (appShell) appShell.classList.remove("wide-split");
       els.questionCard.innerHTML = `
         <div class="empty-state">
           <h3>No questions in this view</h3>
@@ -565,10 +567,10 @@
       </div>
     ` : "";
 
-    els.questionCard.classList.toggle(
-      "has-media-split",
-      Boolean(q.media && (statementsHTML || optionsHTML || natHTML || matchHTML))
-    );
+    const useMediaSplit = Boolean(q.media && (statementsHTML || optionsHTML || natHTML || matchHTML));
+    els.questionCard.classList.toggle("has-media-split", useMediaSplit);
+    const appShell = document.querySelector(".app-shell");
+    if (appShell) appShell.classList.toggle("wide-split", useMediaSplit);
     els.questionCard.innerHTML = `
       <div class="q-meta-row">
         <div class="q-id-group">

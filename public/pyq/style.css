@@ -1232,20 +1232,21 @@ kbd {
   min-width: 0;
 }
 
-@media (min-width: 900px) {
-  /* Expand workspace on widescreen for diagram questions without shrinking text or figures */
+@media (min-width: 960px) {
+  /* Desktop-only widescreen expansion for diagram PYQs (mobile stays untouched) */
+  .app-shell.wide-split,
   .app-shell:has(.has-media-split) {
-    max-width: 1360px;
+    max-width: min(1380px, 96vw);
   }
 
   .media-split-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
     gap: 24px;
     align-items: start;
   }
 
-  /* Pin diagram on the left while comparing statements, options, or revealed explanations */
+  /* Pin diagram on the left while comparing statements, options, or explanations */
   .media-split-left {
     position: sticky;
     top: 84px;
@@ -1256,10 +1257,11 @@ kbd {
   }
 
   .media-split-left .media-img {
-    max-height: min(58vh, 480px);
+    max-height: min(60vh, 500px);
+    width: auto;
   }
 
-  /* Keep statements + options compact vertically while preserving full font size */
+  /* Keep statements + options compact vertically while preserving full text size */
   .media-split-right .stmt-list {
     gap: 7px;
   }
