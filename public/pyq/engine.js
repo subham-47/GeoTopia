@@ -341,6 +341,7 @@
       <div class="media-box" id="mediaBox">
         <div class="media-img-wrap" id="mediaImgWrap">
           <img src="${escapeHtml(m.src)}" alt="Question diagram" class="media-img" id="qMediaImg" />
+          <span class="media-zoom-badge" aria-hidden="true">⤢ Zoom</span>
         </div>
       </div>
     `;
@@ -353,6 +354,8 @@
     if (!img || !wrap) return;
 
     const showPlaceholder = () => {
+      const tr = document.querySelector(".match-transcript");
+      if (tr) tr.open = true;
       wrap.innerHTML = `
         <div class="media-placeholder">
           <div class="media-placeholder-icon">🖼</div>
@@ -438,13 +441,14 @@
     }
 
     let matchHTML = "";
+    let pairNotesHTML = "";
     if (q.list1 && q.list2) {
       const interactive = !q.options;
       const userMap = (prog.answer && typeof prog.answer === "object") ? prog.answer : {};
       const l1Keys = Object.keys(q.list1);
       const l2Keys = Object.keys(q.list2);
 
-      matchHTML = `
+      const gridMarkup = `
         <div class="match-grid">
           <div class="match-col">
             <div class="match-col-title">${escapeHtml(q.list1Title || "List-I")}</div>
@@ -468,8 +472,22 @@
         </div>
       `;
 
+      if (q.media && q.options && q.diagramIncludesLists !== false) {
+        matchHTML = `
+          <details class="match-transcript">
+            <summary class="match-transcript-toggle">
+              <span>Show text transcript of Lists</span>
+              <span class="match-transcript-caret" aria-hidden="true">▾</span>
+            </summary>
+            <div class="match-transcript-body">${gridMarkup}</div>
+          </details>
+        `;
+      } else {
+        matchHTML = gridMarkup;
+      }
+
       if (revealed && q.pairNotes) {
-        matchHTML += `<div class="pair-notes">` +
+        pairNotesHTML = `<div class="pair-notes">` +
           Object.entries(q.pairNotes).map(([k, txt]) =>
             `<div class="pair-note"><strong>${k} → ${q.ans[k]}:</strong> ${escapeHtml(txt)}</div>`
           ).join("") +
@@ -564,11 +582,25 @@
       <div class="q-stem">${escapeHtml(q.q)}</div>
       ${q.promptTail ? `<div class="q-prompt-tail">${escapeHtml(q.promptTail)}</div>` : ""}
 
-      ${renderMediaHTML(q)}
-      ${statementsHTML}
-      ${matchHTML}
-      ${optionsHTML}
-      ${natHTML}
+      ${(q.media && !statementsHTML && (optionsHTML || natHTML)) ? `
+        <div class="media-split-grid">
+          <div class="media-split-left">
+            ${renderMediaHTML(q)}
+            ${matchHTML}
+          </div>
+          <div class="media-split-right">
+            ${optionsHTML}
+            ${natHTML}
+          </div>
+        </div>
+      ` : `
+        ${renderMediaHTML(q)}
+        ${statementsHTML}
+        ${matchHTML}
+        ${optionsHTML}
+        ${natHTML}
+      `}
+      ${pairNotesHTML}
       ${summaryHTML}
       ${tagsHTML}
     `;

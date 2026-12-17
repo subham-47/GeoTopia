@@ -1156,3 +1156,141 @@ kbd {
   border-color: #F0D48B;
   color: var(--navy);
 }
+/* ==========================================================================
+   GEOTOPIA v5.1 IMAGE-BEARING PYQ UX POLISH
+   Single diagram frame · Scanned-paper cleanup · Zoom badge · Desktop split
+   Collapsible List-I / List-II transcript for image-based Match questions
+   ========================================================================== */
+.media-box {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.media-img-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  overflow: hidden;
+}
+
+.media-img {
+  max-width: 100%;
+  max-height: 290px;
+  width: auto;
+  object-fit: contain;
+  border-radius: 6px;
+  cursor: zoom-in;
+  filter: contrast(1.14) brightness(1.05);
+  mix-blend-mode: multiply;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.media-img:hover {
+  transform: scale(1.01);
+}
+
+.media-img.inverted {
+  mix-blend-mode: normal;
+  filter: invert(0.92) hue-rotate(180deg);
+}
+
+.media-zoom-badge {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--steel);
+  background: rgba(244, 241, 232, 0.92);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 9px;
+  pointer-events: none;
+  box-shadow: 0 1px 4px rgba(7, 26, 43, 0.08);
+}
+
+/* Desktop side-by-side split layout for image-bearing questions */
+.media-split-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.media-split-left,
+.media-split-right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .media-split-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .media-split-left .media-img {
+    max-height: 310px;
+  }
+}
+
+/* Collapsible text transcript for image-based Match-the-List questions */
+.match-transcript {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  overflow: hidden;
+}
+
+.match-transcript-toggle {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 13px;
+  font-family: 'Inter', sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--steel);
+  user-select: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.match-transcript-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.match-transcript-toggle:hover {
+  background: rgba(7, 26, 43, 0.04);
+  color: var(--navy);
+}
+
+.match-transcript-caret {
+  font-size: 13px;
+  transition: transform 0.2s ease;
+}
+
+.match-transcript[open] .match-transcript-caret {
+  transform: rotate(180deg);
+}
+
+.match-transcript-body {
+  padding: 0 10px 10px;
+}
+
+.match-transcript-body .match-grid {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
