@@ -162,7 +162,7 @@ function App() {
                 <span>🏛️</span>
                 <div>
                   <div className="text-sm font-bold text-[#E6C675]">PYQ Studio</div>
-                  <div className="text-xs text-slate-400">UPSC GSI Prelims</div>
+                  <div className="text-xs text-slate-400">GSI · GATE · NET · JAM</div>
                 </div>
                 <span className="ml-auto text-[9px] uppercase font-bold bg-[#E6C675]/20 text-[#E6C675] px-1.5 py-0.5 rounded">GSI</span>
               </a>
