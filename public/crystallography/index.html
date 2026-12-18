@@ -2249,6 +2249,49 @@
     }
   }
 
+
+  /* ===== v5.9.13 TOOLBAR PINNING (X2), QUIZ TOP SPACE (X3), LIGHTER BLUR & REDUCED MOTION ===== */
+  .pane-toolbar-group {
+    background: rgba(7, 26, 43, 0.92) !important;
+    backdrop-filter: blur(6px) !important;
+    -webkit-backdrop-filter: blur(6px) !important;
+  }
+  body.light-mode .pane-toolbar-group {
+    background: rgba(255, 255, 255, 0.94) !important;
+  }
+  .bravais-bar {
+    background: #0B2238 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  body.light-mode .bravais-bar {
+    background: #F5F3EC !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sidebar, .elem-pill, .btn {
+      transition: none !important;
+    }
+  }
+
+  @media (max-width: 980px) {
+    /* X2: Pin left group to extreme left & right group (with Expand) to extreme right so top-center (+c / top pole) stays clear */
+    .pane-toolbar {
+      justify-content: space-between !important;
+      gap: 4px !important;
+      padding: 6px 6px !important;
+    }
+
+    /* X3: Pull Quiz Mode card cleanly to the top on mobile (eliminate wasted top space) */
+    .quiz-view {
+      padding: 10px 10px 24px !important;
+    }
+    .quiz-view.active {
+      align-items: flex-start !important;
+      justify-content: center !important;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -3529,18 +3572,41 @@
     return poles;
   }
 
+  // Pre-allocated uniform buffers (zero per-frame GC churn)
+  const _hullFlat = new Float32Array(32);
+  const _mirFlat = new Float32Array(40);
+  const _axFlat = new Float32Array(56);
+  const _poleFlat = new Float32Array(48 * 4);
+
+  function getAdaptiveDpr(transparentBg) {
+    const rawDpr = window.devicePixelRatio || 1;
+    const isMobile = window.innerWidth <= 980 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    const highTier = (navigator.deviceMemory >= 8) || (navigator.hardwareConcurrency >= 8);
+    const glDpr = transparentBg
+      ? Math.min(rawDpr, 2)
+      : (isMobile ? Math.min(rawDpr, highTier ? 2 : 1.5) : Math.min(rawDpr, 2));
+    const ovDpr = Math.min(rawDpr, 2.5);
+    return { glDpr, ovDpr };
+  }
+
   function render3D(timeSec, transparentBg = false) {
-    if (!gl) return;
-    const dpr = window.devicePixelRatio || 1;
+    if (!gl || gl.isContextLost()) return;
     const rect = glCanvas.getBoundingClientRect();
-    const w = Math.max(1, Math.floor(rect.width * dpr));
-    const h = Math.max(1, Math.floor(rect.height * dpr));
-    if (glCanvas.width !== w || glCanvas.height !== h) {
-      glCanvas.width = w; glCanvas.height = h;
+    if (rect.width < 2 || rect.height < 2) return;
+    const { glDpr, ovDpr } = getAdaptiveDpr(transparentBg);
+    const wGl = Math.max(1, Math.floor(rect.width * glDpr));
+    const hGl = Math.max(1, Math.floor(rect.height * glDpr));
+    const w = Math.max(1, Math.floor(rect.width * ovDpr));
+    const h = Math.max(1, Math.floor(rect.height * ovDpr));
+    const dpr = ovDpr;
+    if (glCanvas.width !== wGl || glCanvas.height !== hGl) {
+      glCanvas.width = wGl; glCanvas.height = hGl;
+    }
+    if (overlay2d.width !== w || overlay2d.height !== h) {
       overlay2d.width = w; overlay2d.height = h;
     }
 
-    gl.viewport(0, 0, w, h);
+    gl.viewport(0, 0, wGl, hGl);
     if (state.unitCellMode) {
       if (transparentBg) {
         gl.clearColor(0, 0, 0, 0);
@@ -3559,17 +3625,17 @@
     const cam = getCameraBasis();
     const pg = state.pg;
     const hull = getHullPlanes(pg.sys);
-    const hullFlat = new Float32Array(32);
+    const hullFlat = _hullFlat; hullFlat.fill(0);
     hull.forEach((p, i) => { hullFlat[i*4]=p[0]; hullFlat[i*4+1]=p[1]; hullFlat[i*4+2]=p[2]; hullFlat[i*4+3]=p[3]; });
 
-    const mirFlat = new Float32Array(40);
+    const mirFlat = _mirFlat; mirFlat.fill(0);
     pg.planes.forEach((p, i) => { mirFlat[i*4]=p.n[0]; mirFlat[i*4+1]=p.n[1]; mirFlat[i*4+2]=p.n[2]; mirFlat[i*4+3]=p.slot; });
 
-    const axFlat = new Float32Array(56);
+    const axFlat = _axFlat; axFlat.fill(0);
     pg.axes.forEach((a, i) => { axFlat[i*4]=a.d[0]; axFlat[i*4+1]=a.d[1]; axFlat[i*4+2]=a.d[2]; axFlat[i*4+3]=a.slot; });
 
     const poles = getUniquePoles(pg, state.seedPole);
-    const poleFlat = new Float32Array(48 * 4);
+    const poleFlat = _poleFlat; poleFlat.fill(0);
     poles.forEach((p, i) => { if (i < 48) { poleFlat[i*4]=p[0]; poleFlat[i*4+1]=p[1]; poleFlat[i*4+2]=p[2]; poleFlat[i*4+3]=1; } });
 
     const typeId = (obj) => !obj ? 0 : (obj.type === 'plane' ? 1 : (obj.type === 'axis' ? 2 : 3));
@@ -4246,6 +4312,7 @@
   function startAnimation() {
     if (!state.selected) return;
     state.anim = { active: true, startTime: performance.now(), duration: 1700, trail: [state.seedPole.slice()], curPole: state.seedPole.slice() };
+    requestRender3D();
   }
 
   function updateAnimation(now) {
@@ -4388,14 +4455,22 @@
       btn.className = 'elem-pill' + (isAct ? ' active' : '');
       btn.style.color = SLOT_HEX[slot];
       btn.innerHTML = `<span class="elem-swatch" style="background:${SLOT_HEX[slot]}"></span><span class="elem-lbl">${text}</span>`;
-      btn.onmouseenter = () => { state.hovered = { type, idx }; updateTooltips(); renderStereogram(); };
-      btn.onmouseleave = () => { state.hovered = null; updateTooltips(); renderStereogram(); };
+      btn.addEventListener('pointerenter', e => {
+        if (e.pointerType !== 'mouse') return;
+        state.hovered = { type, idx }; updateTooltips(); renderStereogram(); requestRender3D();
+      });
+      btn.addEventListener('pointerleave', e => {
+        if (e.pointerType !== 'mouse') return;
+        state.hovered = null; updateTooltips(); renderStereogram(); requestRender3D();
+      });
       btn.onclick = () => {
+        state.hovered = null;
         state.isolatedSlot = 0;
         state.selected = isAct ? null : { type, idx };
         renderHeaderAndElements();
         updateTooltips();
         renderStereogram();
+        requestRender3D();
       };
       pills.appendChild(btn);
     };
@@ -4860,6 +4935,7 @@
         state.camDist = Math.max(2.6, Math.min(7.5, state.camDist - (dist - lastPinchDist) * 0.012));
       }
       lastPinchDist = dist;
+      requestRender3D();
       return;
     }
     if (!dragging3D) return;
@@ -4867,6 +4943,7 @@
     state.camTheta -= (e.clientX - lastX) * sens;
     state.camPhi = Math.max(-1.45, Math.min(1.45, state.camPhi + (e.clientY - lastY) * sens));
     lastX = e.clientX; lastY = e.clientY;
+    requestRender3D();
   });
   const end3DPtr = e => {
     activePtrs.delete(e.pointerId);
@@ -4883,6 +4960,7 @@
   glCanvas.addEventListener('wheel', e => {
     e.preventDefault();
     state.camDist = Math.max(2.6, Math.min(7.5, state.camDist + e.deltaY * 0.003));
+    requestRender3D();
   }, { passive: false });
 
   // 2D Stereogram Bi-Directional Hover, Click & Pole Drag
@@ -4918,7 +4996,8 @@
     }
   });
   stereoCanvas.addEventListener('pointermove', e => {
-    if (draggingPole) { updatePoleFromMouse(e); return; }
+    if (draggingPole) { updatePoleFromMouse(e); requestRender3D(); return; }
+    if (e.pointerType !== 'mouse') return;
     const rect = stereoCanvas.getBoundingClientRect();
     const hit = hitTestStereogram(e.clientX - rect.left, e.clientY - rect.top);
     const prev = state.hovered;
@@ -4997,8 +5076,8 @@
     if (state.mode === 'quiz') renderQuizCanvas();
   };
   document.getElementById('btnClearSelection').onclick = () => {
-    state.selected = null; state.isolatedSlot = 0;
-    renderHeaderAndElements(); updateTooltips(); renderStereogram();
+    state.selected = null; state.hovered = null; state.isolatedSlot = 0;
+    renderHeaderAndElements(); updateTooltips(); renderStereogram(); requestRender3D();
   };
   document.getElementById('btnAnimateOp').onclick = startAnimation;
 
@@ -5013,20 +5092,64 @@
   document.getElementById('expPoster').onclick = exportFullPosterPNG;
   document.getElementById('btnPosterDirectExport').onclick = exportFullPosterPNG;
 
-  window.addEventListener('resize', () => { renderStereogram(); });
+
 
   /* =========================================================================
      14. MAIN ANIMATION LOOP
      ========================================================================= */
+  let _rafId = 0;
+  let _needsRender3D = true;
+
+  function requestRender3D() {
+    _needsRender3D = true;
+    if (!_rafId) {
+      _rafId = requestAnimationFrame(loop);
+    }
+  }
+
   function loop(now) {
-    if (state.autoRotate && !dragging3D) state.camTheta += 0.006;
+    _rafId = 0;
+    const isContinuous = (state.autoRotate && !dragging3D) || state.anim.active;
+    if (state.autoRotate && !dragging3D) {
+      state.camTheta += 0.006;
+      _needsRender3D = true;
+    }
     if (state.anim.active) {
       updateAnimation(now);
       renderStereogram();
+      _needsRender3D = true;
     }
-    if (state.mode === 'studio') render3D(now * 0.001, false);
-    requestAnimationFrame(loop);
+    if (state.mode === 'studio' && _needsRender3D) {
+      _needsRender3D = false;
+      render3D(now * 0.001, false);
+    }
+    if ((isContinuous || _needsRender3D) && state.mode === 'studio') {
+      _rafId = requestAnimationFrame(loop);
+    }
   }
+
+  // Trigger on-demand redraws on interaction, resize, orientationchange, visibility, and WebGL recovery
+  let _resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(_resizeTimer);
+    _resizeTimer = setTimeout(() => { renderStereogram(); requestRender3D(); }, 60);
+  }, { passive: true });
+  window.addEventListener('orientationchange', () => {
+    setTimeout(() => { renderStereogram(); requestRender3D(); }, 120);
+  }, { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) requestRender3D();
+  });
+  glCanvas.addEventListener('webglcontextlost', e => {
+    e.preventDefault();
+  }, false);
+  glCanvas.addEventListener('webglcontextrestored', () => {
+    requestRender3D();
+  }, false);
+  // Zero-miss catch-all for any toolbar/sidebar/tab/unit-cell button click
+  document.addEventListener('click', () => {
+    if (state.mode === 'studio') requestRender3D();
+  }, { passive: true });
 
 
   // GeoTopia Navigation (works cleanly both inside iframe & standalone)
@@ -5099,11 +5222,54 @@
   const vpGrid = document.querySelector('.viewports-grid');
   const btnExp3D = document.getElementById('btnExpand3D');
   const btnExp2D = document.getElementById('btnExpand2D');
+  let _wasFocus = false;
+  const exitFocusView = (fromHistory = false) => {
+    vpGrid.classList.remove('expand-3d', 'expand-2d');
+    btnExp3D.classList.remove('active-toggle');
+    btnExp2D.classList.remove('active-toggle');
+    document.body.classList.remove('focus-view');
+    _wasFocus = false;
+    if (!fromHistory) {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'GEOTOPIA_FOCUS_STATE', active: false }, '*');
+      } else if (window.history.state && window.history.state.focusView) {
+        window.history.back();
+      }
+    }
+    setTimeout(() => { renderStereogram(); requestRender3D(); }, 40);
+  };
+
   const syncFocusView = () => {
     const isFocus = vpGrid.classList.contains('expand-3d') || vpGrid.classList.contains('expand-2d');
     document.body.classList.toggle('focus-view', isFocus);
-    setTimeout(() => { renderStereogram(); }, 40);
+    if (isFocus && !_wasFocus) {
+      _wasFocus = true;
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'GEOTOPIA_FOCUS_STATE', active: true }, '*');
+      } else {
+        window.history.pushState({ focusView: true }, '', window.location.href);
+      }
+    } else if (!isFocus && _wasFocus) {
+      _wasFocus = false;
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'GEOTOPIA_FOCUS_STATE', active: false }, '*');
+      } else if (window.history.state && window.history.state.focusView) {
+        window.history.back();
+      }
+    }
+    setTimeout(() => { renderStereogram(); requestRender3D(); }, 40);
   };
+
+  window.addEventListener('message', e => {
+    if (e.data && e.data.type === 'GEOTOPIA_EXIT_FOCUS' && _wasFocus) {
+      exitFocusView(true);
+    }
+  });
+  window.addEventListener('popstate', () => {
+    if (_wasFocus && (window.parent === window)) {
+      exitFocusView(true);
+    }
+  });
   btnExp3D.onclick = () => {
     vpGrid.classList.remove('expand-2d');
     btnExp2D.classList.remove('active-toggle');
