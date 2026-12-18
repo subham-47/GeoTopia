@@ -2181,6 +2181,74 @@
     }
   }
 
+
+  /* ===== v5.9.12 OVERBAR SPACING FIX & MIDDLE-STRIP ANIMATE BUTTON ===== */
+  .ov {
+    display: inline-block !important;
+    position: relative !important;
+    line-height: 1 !important;
+    padding-top: 0.22em !important;
+    vertical-align: baseline !important;
+  }
+  .ov::before {
+    content: "" !important;
+    position: absolute !important;
+    left: 0.03em !important;
+    right: 0.03em !important;
+    top: 0.02em !important;
+    height: 1.5px !important;
+    min-height: 1.4px !important;
+    background: currentColor !important;
+    border-radius: 1px !important;
+    pointer-events: none !important;
+  }
+  .hm-symbol-interactive .ov::before {
+    top: 0.03em !important;
+    height: 2.3px !important;
+  }
+
+  @media (max-width: 980px) {
+    .mobile-sel-strip.visible {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 8px !important;
+      padding: 5px 10px !important;
+    }
+    .mobile-sel-text {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      overflow-x: auto !important;
+      white-space: nowrap !important;
+      scrollbar-width: none !important;
+    }
+    .mobile-sel-text::-webkit-scrollbar { display: none; }
+    .mobile-sel-text br { display: none !important; }
+    .mobile-sel-text strong { margin-right: 5px !important; }
+
+    .mobile-anim-btn {
+      flex: 0 0 auto !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 4px !important;
+      padding: 4px 9px !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      white-space: nowrap !important;
+    }
+    .mobile-anim-btn .ui-ico {
+      width: 11px !important;
+      height: 11px !important;
+    }
+
+    /* Hide redundant bottom Animate box on mobile since Animate is now right in the middle strip */
+    .anim-action-box {
+      display: none !important;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -4418,7 +4486,17 @@
     t2.innerHTML = html; t2.classList.add('visible');
     t3.innerHTML = html; t3.classList.add('visible');
     const ms = document.getElementById('mobileSelStrip');
-    if (ms) { ms.innerHTML = html; ms.classList.add('visible'); }
+    if (ms) {
+      ms.innerHTML = `<div class="mobile-sel-text">${html}</div><button type="button" class="btn btn-primary btn-sm mobile-anim-btn" id="btnMobileAnimate" title="Animate Operation"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Animate</span></button>`;
+      ms.classList.add('visible');
+      const mBtn = document.getElementById('btnMobileAnimate');
+      if (mBtn) {
+        mBtn.onclick = () => {
+          const origBtn = document.getElementById('btnAnimateOp');
+          if (origBtn && !origBtn.disabled) origBtn.click();
+        };
+      }
+    }
     if (state.selected && state.unitCellMode) { state.unitCellMode = false; renderBravaisBar(); }
   }
 
