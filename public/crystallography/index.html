@@ -1317,8 +1317,10 @@
   /* Per-pane Expand modes (single 1fr track so the remaining visible pane fills 100%) */
   .viewports-grid.expand-3d,
   .viewports-grid.expand-2d { grid-template-columns: 1fr; }
-  .viewports-grid.expand-3d > section:nth-child(2) { display: none; }
-  .viewports-grid.expand-2d > section:nth-child(1) { display: none; }
+  .viewports-grid.expand-3d > .pane-2d,
+  .viewports-grid.expand-3d > .mobile-sel-strip { display: none !important; }
+  .viewports-grid.expand-2d > .pane-3d,
+  .viewports-grid.expand-2d > .mobile-sel-strip { display: none !important; }
 
   /* Quiz Mode: 1080px widescreen desktop layout + 420px stereogram */
   .quiz-card {
@@ -1936,6 +1938,93 @@
     }
   }
 
+
+  /* ===== v5.9.9 DEFINITIVE MOBILE FIXES (X1 SCROLL, X2 COMPACT STRIP, X3 EXPAND, X4 ALL SYMMETRY VISIBLE) ===== */
+  @media (max-width: 980px) {
+    /* X1: Allow smooth vertical page scrolling everywhere on mobile in normal view */
+    #glCanvas {
+      touch-action: pan-y !important;
+    }
+    #stereoCanvas {
+      touch-action: pan-y !important;
+    }
+    body.focus-view #glCanvas,
+    body.focus-view #stereoCanvas {
+      touch-action: none !important;
+    }
+
+    /* X2: Single-line ultra-compact middle selection strip */
+    .mobile-sel-strip.visible {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      gap: 6px !important;
+      padding: 4px 10px !important;
+      min-height: 0 !important;
+      height: auto !important;
+      overflow-x: auto !important;
+      white-space: nowrap !important;
+      font-size: 11px !important;
+      line-height: 1.2 !important;
+      scrollbar-width: none !important;
+    }
+    .mobile-sel-strip.visible::-webkit-scrollbar { display: none; }
+    .mobile-sel-strip.visible br { display: none !important; }
+    .mobile-sel-strip.visible strong {
+      margin-right: 4px !important;
+      white-space: nowrap !important;
+    }
+
+    /* X3 + X4: Bulletproof Full View (position: fixed, 100dvh, ALL symmetry elements visible even for m3̄m) */
+    body.focus-view .viewports-grid.expand-3d > .pane-2d,
+    body.focus-view .viewports-grid.expand-2d > .pane-3d {
+      display: none !important;
+    }
+    body.focus-view .viewports-grid.expand-3d > .pane-3d,
+    body.focus-view .viewports-grid.expand-2d > .pane-2d {
+      display: flex !important;
+      flex: 1 1 0% !important;
+      min-height: 180px !important;
+      height: 100% !important;
+    }
+    body.focus-view .bottom-inspector {
+      display: flex !important;
+      flex-direction: column !important;
+      flex: 0 0 auto !important;
+      height: auto !important;
+      max-height: none !important;
+      overflow: visible !important;
+      padding: 5px 7px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+      gap: 3px !important;
+    }
+    body.focus-view .elem-cat-row {
+      margin-bottom: 2px !important;
+      gap: 3px !important;
+      flex-wrap: nowrap !important;
+      overflow-x: auto !important;
+      scrollbar-width: none !important;
+    }
+    body.focus-view .elem-cat-btn {
+      padding: 2px 5px !important;
+      font-size: 9.5px !important;
+      white-space: nowrap !important;
+    }
+    body.focus-view .elem-pills {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      max-height: none !important;
+      overflow: visible !important;
+      gap: 2.5px !important;
+      padding: 1px 0 !important;
+    }
+    body.focus-view .elem-pill {
+      padding: 1.5px 4.5px !important;
+      font-size: 9.5px !important;
+      line-height: 1.2 !important;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -2020,7 +2109,7 @@
       <!-- DUAL SYNCHRONIZED VIEWPORTS -->
       <div class="viewports-grid">
         <!-- 3D ANALYTICAL RAYCASTER -->
-        <section class="viewport-pane">
+        <section class="viewport-pane pane-3d">
           <div class="pane-toolbar">
             <div class="pane-toolbar-group">
               <button class="btn btn-sm" data-cam="iso">Iso 3D</button>
@@ -2051,7 +2140,7 @@
         <div class="mobile-sel-strip" id="mobileSelStrip"></div>
 
         <!-- 2D STEREOGRAPHIC PROJECTION -->
-        <section class="viewport-pane">
+        <section class="viewport-pane pane-2d">
           <div class="pane-toolbar">
             <div class="pane-toolbar-group">
               <span class="stereo-title-lbl">Stereogram <span class="stereo-title-sub">(Click/Hover Elements or Drag Pole)</span></span>
