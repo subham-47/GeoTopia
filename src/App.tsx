@@ -297,7 +297,7 @@ function App() {
                 <span className="text-lg">🕰️</span> Time Scale
               </Link>
               <a href="/pyq/" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 py-3 border-b border-[#E6C675]/20 text-[#E6C675] font-semibold hover:text-[#f0d48b] transition-colors">
-                <span className="text-lg">🏛️</span> PYQ Studio (UPSC GSI)
+                <span className="text-lg">🏛️</span> PYQ Studio
               </a>
               <Link to="/quiz" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 py-3 border-b border-white/5 text-slate-300 hover:text-blue-400 transition-colors">
                 <span className="text-lg">🧠</span> Practice Quiz

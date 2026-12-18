@@ -215,7 +215,7 @@ export default function ContentOverlay() {
               <ul className="space-y-2.5 text-sm text-slate-400">
                 <li><Link to="/database" className="hover:text-[#E6C675] transition-colors">Mineral Database</Link></li>
                 <li><Link to="/lab" className="hover:text-[#E6C675] transition-colors">GeoTopia Lab</Link></li>
-                <li><a href="/pyq/" className="hover:text-[#E6C675] transition-colors text-[#E6C675]/90 font-medium">PYQ Studio (UPSC GSI)</a></li>
+                <li><a href="/pyq/" className="hover:text-[#E6C675] transition-colors text-[#E6C675]/90 font-medium">PYQ Studio</a></li>
                 <li><Link to="/quiz" className="hover:text-[#E6C675] transition-colors">Topic Quizzes</Link></li>
               </ul>
             </div>
