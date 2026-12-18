@@ -19,10 +19,10 @@ const phases = [
     id: 'ice',
     tag: 'I · Glacial',
     title: 'The Deep Ice',
-    desc: 'Witness the crystalline architecture of ancient glaciers. Shaped over millennia, these frozen giants hold the secrets of Earth\'s climatic history.',
+    desc: "Ice remembers. Layer by layer, glaciers record the climate of the past.",
     stats: [
       { label: 'Max Depth', value: '-2,400m' },
-      { label: 'Hidden Mass', value: '~90%' },
+      { label: 'Fresh Water', value: '68.7%' },
     ],
     color: 'text-blue-400',
     glow: 'shadow-blue-500/20',
@@ -421,7 +421,7 @@ function App() {
 
       {/* --- FIXED UI: SCROLL INDICATOR --- */}
       <div className="fixed bottom-12 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-4 pointer-events-none opacity-50">
-        <span className="font-mono text-[8px] uppercase tracking-[0.5em] text-slate-500">Scroll to evolve</span>
+        <span className="font-mono text-[10px] uppercase tracking-[0.35em] text-slate-300">Scroll to explore</span>
         <div className="w-[1px] h-12 bg-gradient-to-b from-blue-500 to-transparent animate-pulse" />
       </div>
 
