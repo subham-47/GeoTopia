@@ -1427,10 +1427,18 @@
 
 
   /* ===== v5.9.2 MOBILE TOUCH & RESPONSIVE LAYOUT FIX ===== */
-  #glCanvas, #stereoCanvas {
+  #glCanvas {
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
+  }
+  #stereoCanvas {
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  body.focus-view #stereoCanvas {
+    touch-action: none;
   }
 
   @media (max-width: 980px) {
@@ -1854,6 +1862,76 @@
     body.focus-view .anim-action-box {
       padding-top: 4px !important;
       gap: 4px !important;
+    }
+  }
+
+
+  /* ===== v5.9.7 MOBILE FULL-VIEW (X1) & SMOOTH SCROLL (X4) ===== */
+  @media (max-width: 980px) {
+    html, body {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
+
+    body.focus-view {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100dvh !important;
+      overflow: hidden !important;
+    }
+    body.focus-view .app-shell,
+    body.focus-view .studio-main,
+    body.focus-view .workspace-center {
+      height: 100% !important;
+      min-height: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+    body.focus-view .viewports-grid {
+      flex: 1 1 0 !important;
+      min-height: 200px !important;
+      height: auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+    body.focus-view .viewport-pane {
+      flex: 1 1 0 !important;
+      min-height: 0 !important;
+      height: 100% !important;
+    }
+    body.focus-view .bottom-inspector {
+      flex: 0 0 auto !important;
+      height: auto !important;
+      max-height: none !important;
+      overflow: visible !important;
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+      gap: 4px !important;
+    }
+    body.focus-view .elem-cat-row {
+      margin-bottom: 3px !important;
+      gap: 3px !important;
+    }
+    body.focus-view .elem-cat-btn {
+      padding: 2.5px 6px !important;
+      font-size: 10px !important;
+    }
+    body.focus-view .elem-pills {
+      max-height: none !important;
+      overflow: visible !important;
+      gap: 3.5px !important;
+      padding: 1px !important;
+    }
+    body.focus-view .elem-pill {
+      padding: 2px 5.5px !important;
+      font-size: 10px !important;
+      line-height: 1.25 !important;
+    }
+    /* Keep Full View bottom bar ultra-clean by hiding the verbose hint paragraph */
+    body.focus-view .anim-action-box {
+      display: none !important;
     }
   }
 
@@ -3340,14 +3418,14 @@
     const isLight = state.lightMode;
 
     // Color-coding (Opposite-Axis Rule): a/α = Red, b/β = Green, c/γ = Blue
-    const colA = isLight ? '#B91C1C' : '#EF4444';
-    const colB = isLight ? '#047857' : '#10B981';
+    const colA = isLight ? '#B91C1C' : '#F87171';
+    const colB = isLight ? '#047857' : '#34D399';
     const colC = isLight ? '#0369A1' : '#38BDF8';
-    const colEdge = isLight ? 'rgba(16, 43, 64, 0.36)' : 'rgba(191, 219, 254, 0.32)';
-    const colCorner = isLight ? '#102B40' : '#F4F1E8';
-    const colCenter = isLight ? '#B45309' : '#E6C675';
+    const colEdgeFront = isLight ? 'rgba(16, 43, 64, 0.72)' : 'rgba(186, 230, 253, 0.72)';
+    const colEdgeBack  = isLight ? 'rgba(16, 43, 64, 0.25)' : 'rgba(148, 163, 184, 0.28)';
+    const pillBg       = isLight ? 'rgba(245, 243, 236, 0.88)' : 'rgba(7, 26, 43, 0.84)';
 
-    // Center the unit cell at origin (0,0,0) in world space
+    // Center the unit cell at world origin
     const half = [
       (uc.a[0] + uc.b[0] + uc.c[0]) * 0.5,
       (uc.a[1] + uc.b[1] + uc.c[1]) * 0.5,
@@ -3360,78 +3438,108 @@
     ];
 
     const O = fracToWorld(0, 0, 0);
-    const P = (u, v, ww) => project3Dto2D(fracToWorld(u, v, ww), cam, w, h);
-
-    // 1. Draw unit cell parallelepiped edges
-    const edges = [
-      [[0,0,0],[1,0,0]], [[0,0,0],[0,1,0]], [[0,0,0],[0,0,1]],
-      [[1,0,0],[1,1,0]], [[1,0,0],[1,0,1]],
-      [[0,1,0],[1,1,0]], [[0,1,0],[0,1,1]],
-      [[0,0,1],[1,0,1]], [[0,0,1],[0,1,1]],
-      [[1,1,0],[1,1,1]], [[1,0,1],[1,1,1]], [[0,1,1],[1,1,1]]
+    const V = [
+      fracToWorld(0,0,0), fracToWorld(1,0,0), fracToWorld(1,1,0), fracToWorld(0,1,0),
+      fracToWorld(0,0,1), fracToWorld(1,0,1), fracToWorld(1,1,1), fracToWorld(0,1,1)
     ];
-    ctx.save();
-    ctx.strokeStyle = colEdge;
-    ctx.lineWidth = 1.5 * dpr;
-    edges.forEach(([p0, p1]) => {
-      const a2 = P(p0[0], p0[1], p0[2]);
-      const b2 = P(p1[0], p1[1], p1[2]);
-      if (a2 && b2) {
-        ctx.beginPath(); ctx.moveTo(a2[0], a2[1]); ctx.lineTo(b2[0], b2[1]); ctx.stroke();
-      }
-    });
-    ctx.restore();
+    const P2 = V.map(v => project3Dto2D(v, cam, w, h));
 
-    // 2. Draw bold color-coded crystallographic axes from Origin O
-    const drawAxisVec = (targetWorld, color, label) => {
-      const p0 = project3Dto2D(O, cam, w, h);
-      const p1 = project3Dto2D(targetWorld, cam, w, h);
-      if (!p0 || !p1) return;
+    // Helper: draw crisp pill-backed label (NO CSS var() in ctx.font!)
+    const drawBadge = (x, y, text, color, fontSizePx) => {
+      const fs = Math.round(fontSizePx * dpr);
       ctx.save();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 3.2 * dpr;
-      ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
-      // Arrowhead
-      const ang = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]);
-      const hl = 9 * dpr;
-      ctx.fillStyle = color;
+      ctx.font = `700 ${fs}px "IBM Plex Mono", Consolas, monospace`;
+      const tw = ctx.measureText(text).width;
+      const padX = 5 * dpr, padY = 2.5 * dpr;
+      const bw = tw + padX * 2, bh = fs + padY * 2;
+      const bx = x - bw / 2, by = y - bh / 2;
+      ctx.fillStyle = pillBg;
       ctx.beginPath();
-      ctx.moveTo(p1[0], p1[1]);
-      ctx.lineTo(p1[0] - hl * Math.cos(ang - 0.42), p1[1] - hl * Math.sin(ang - 0.42));
-      ctx.lineTo(p1[0] - hl * Math.cos(ang + 0.42), p1[1] - hl * Math.sin(ang + 0.42));
-      ctx.closePath(); ctx.fill();
-      // Label
-      ctx.font = `800 ${13 * dpr}px var(--font-mono, monospace)`;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      const lx = p1[0] + Math.cos(ang) * 14 * dpr;
-      const ly = p1[1] + Math.sin(ang) * 14 * dpr;
-      ctx.fillText(label, lx, ly);
+      if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 4 * dpr);
+      else ctx.rect(bx, by, bw, bh);
+      ctx.fill();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.1 * dpr;
+      ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y + 0.5 * dpr);
       ctx.restore();
     };
 
-    const ext = 1.18;
-    const tipA = [O[0] + uc.a[0]*ext, O[1] + uc.a[1]*ext, O[2] + uc.a[2]*ext];
-    const tipB = [O[0] + uc.b[0]*ext, O[1] + uc.b[1]*ext, O[2] + uc.b[2]*ext];
-    const tipC = [O[0] + uc.c[0]*ext, O[1] + uc.c[1]*ext, O[2] + uc.c[2]*ext];
-    drawAxisVec(tipA, colA, uc.hex ? '+a₁' : '+a');
-    drawAxisVec(tipB, colB, uc.hex ? '+a₂' : '+b');
-    drawAxisVec(tipC, colC, '+c');
-    if (uc.hex && uc.a3) {
-      const tipA3 = [O[0] + uc.a3[0]*0.95, O[1] + uc.a3[1]*0.95, O[2] + uc.a3[2]*0.95];
-      drawAxisVec(tipA3, colA, '+a₃');
-    }
+    // 1. 6 Faces of the unit cell with outward normals & Lambertian depth shading
+    const facesDef = [
+      { idx: [0, 3, 2, 1], edges: [[0,3],[3,2],[2,1],[1,0]] }, // bottom (w=0)
+      { idx: [4, 5, 6, 7], edges: [[4,5],[5,6],[6,7],[7,4]] }, // top (w=1)
+      { idx: [0, 1, 5, 4], edges: [[0,1],[1,5],[5,4],[4,0]] }, // v=0
+      { idx: [2, 3, 7, 6], edges: [[2,3],[3,7],[7,6],[6,2]] }, // v=1
+      { idx: [0, 4, 7, 3], edges: [[0,4],[4,7],[7,3],[3,0]] }, // u=0
+      { idx: [1, 2, 6, 5], edges: [[1,2],[2,6],[6,5],[5,1]] }  // u=1
+    ];
+    const lightDir = V3.norm([0.45, -0.55, 0.72]);
+    const frontEdgeSet = new Set();
+    const edgeKey = (a, b) => a < b ? `${a}-${b}` : `${b}-${a}`;
 
-    // 3. Draw curved interaxial angle arcs (α between b&c, β between a&c, γ between a&b)
+    const faces = facesDef.map(f => {
+      const p0 = V[f.idx[0]], p1 = V[f.idx[1]], p2 = V[f.idx[2]], p3 = V[f.idx[3]];
+      const center = [(p0[0]+p1[0]+p2[0]+p3[0])*0.25, (p0[1]+p1[1]+p2[1]+p3[1])*0.25, (p0[2]+p1[2]+p2[2]+p3[2])*0.25];
+      const e1 = V3.sub(p1, p0), e2 = V3.sub(p2, p0);
+      let n = V3.norm(V3.cross(e1, e2));
+      // Ensure normal points outward from cell center (0,0,0)
+      if (V3.dot(n, center) < 0) n = [-n[0], -n[1], -n[2]];
+      const toCam = V3.norm(V3.sub(cam.pos, center));
+      const facing = V3.dot(n, toCam);
+      const isFront = facing > 0;
+      if (isFront) f.edges.forEach(([a, b]) => frontEdgeSet.add(edgeKey(a, b)));
+      const depth = V3.dot(V3.sub(center, cam.pos), cam.fwd);
+      const ndl = Math.max(0, V3.dot(n, lightDir));
+      return { idx: f.idx, isFront, depth, ndl };
+    }).sort((a, b) => b.depth - a.depth);
+
+    // Draw translucent 3D faces back-to-front
+    faces.forEach(f => {
+      const pts = f.idx.map(i => P2[i]);
+      if (pts.some(p => !p)) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.closePath();
+      const shade = 0.05 + f.ndl * 0.11 + (f.isFront ? 0.04 : 0);
+      ctx.fillStyle = isLight
+        ? `rgba(22, 78, 99, ${shade.toFixed(3)})`
+        : `rgba(56, 189, 248, ${shade.toFixed(3)})`;
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // 2. Depth-cued 3D edges: hidden back edges dashed & subtle, front edges solid & crisp
+    const allEdges = [
+      [0,1],[0,3],[0,4], [1,2],[1,5], [3,2],[3,7], [4,5],[4,7], [2,6],[5,6],[7,6]
+    ];
+    allEdges.forEach(([i, j]) => {
+      const a2 = P2[i], b2 = P2[j];
+      if (!a2 || !b2) return;
+      const isFront = frontEdgeSet.has(edgeKey(i, j));
+      ctx.save();
+      ctx.strokeStyle = isFront ? colEdgeFront : colEdgeBack;
+      ctx.lineWidth = (isFront ? 2.0 : 1.2) * dpr;
+      if (!isFront) ctx.setLineDash([5 * dpr, 4 * dpr]);
+      ctx.beginPath(); ctx.moveTo(a2[0], a2[1]); ctx.lineTo(b2[0], b2[1]); ctx.stroke();
+      ctx.restore();
+    });
+
+    // 3. Curved interaxial angle arcs (α between b&c, β between a&c, γ between a&b)
     const drawAngleArc = (v1, v2, radius, color, text) => {
       const n1 = Math.hypot(v1[0], v1[1], v1[2]) || 1;
       const n2 = Math.hypot(v2[0], v2[1], v2[2]) || 1;
       const u1 = [v1[0]/n1, v1[1]/n1, v1[2]/n1];
       const u2 = [v2[0]/n2, v2[1]/n2, v2[2]/n2];
-      const steps = 18;
+      const steps = 20;
       ctx.save();
       ctx.strokeStyle = color;
-      ctx.lineWidth = 2.0 * dpr;
+      ctx.lineWidth = 2.4 * dpr;
       ctx.beginPath();
       let midPt = null;
       for (let i = 0; i <= steps; i++) {
@@ -3445,25 +3553,52 @@
         if (!sp) continue;
         if (i === 0) ctx.moveTo(sp[0], sp[1]); else ctx.lineTo(sp[0], sp[1]);
         if (i === Math.floor(steps/2)) {
-          const lp = [O[0] + (vx/vn)*(radius + 0.16), O[1] + (vy/vn)*(radius + 0.16), O[2] + (vz/vn)*(radius + 0.16)];
+          const lp = [O[0] + (vx/vn)*(radius + 0.22), O[1] + (vy/vn)*(radius + 0.22), O[2] + (vz/vn)*(radius + 0.22)];
           midPt = project3Dto2D(lp, cam, w, h);
         }
       }
       ctx.stroke();
-      if (midPt) {
-        ctx.font = `700 ${11.5 * dpr}px var(--font-mono, monospace)`;
-        ctx.fillStyle = color;
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(text, midPt[0], midPt[1]);
-      }
       ctx.restore();
+      if (midPt) drawBadge(midPt[0], midPt[1], text, color, 11.5);
     };
 
-    drawAngleArc(uc.b, uc.c, 0.38, colA, `α ${uc.al}`);
-    drawAngleArc(uc.a, uc.c, 0.44, colB, `β ${uc.be}`);
-    drawAngleArc(uc.a, uc.b, 0.42, colC, `γ ${uc.ga}`);
+    drawAngleArc(uc.b, uc.c, 0.42, colA, `α ${uc.al}`);
+    drawAngleArc(uc.a, uc.c, 0.50, colB, `β ${uc.be}`);
+    drawAngleArc(uc.a, uc.b, 0.46, colC, `γ ${uc.ga}`);
 
-    // 4. Draw Bravais Lattice nodes (Corners + Centering points in Pyrite Gold)
+    // 4. Bold color-coded crystallographic axes from Origin O
+    const drawAxisVec = (targetWorld, color, label) => {
+      const p0 = project3Dto2D(O, cam, w, h);
+      const p1 = project3Dto2D(targetWorld, cam, w, h);
+      if (!p0 || !p1) return;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3.6 * dpr;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+      const ang = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]);
+      const hl = 10 * dpr;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(p1[0], p1[1]);
+      ctx.lineTo(p1[0] - hl * Math.cos(ang - 0.42), p1[1] - hl * Math.sin(ang - 0.42));
+      ctx.lineTo(p1[0] - hl * Math.cos(ang + 0.42), p1[1] - hl * Math.sin(ang + 0.42));
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+      const lx = p1[0] + Math.cos(ang) * 18 * dpr;
+      const ly = p1[1] + Math.sin(ang) * 18 * dpr;
+      drawBadge(lx, ly, label, color, 13);
+    };
+
+    const ext = 1.22;
+    drawAxisVec([O[0] + uc.a[0]*ext, O[1] + uc.a[1]*ext, O[2] + uc.a[2]*ext], colA, uc.hex ? '+a₁' : '+a');
+    drawAxisVec([O[0] + uc.b[0]*ext, O[1] + uc.b[1]*ext, O[2] + uc.b[2]*ext], colB, uc.hex ? '+a₂' : '+b');
+    drawAxisVec([O[0] + uc.c[0]*ext, O[1] + uc.c[1]*ext, O[2] + uc.c[2]*ext], colC, '+c');
+    if (uc.hex && uc.a3) {
+      drawAxisVec([O[0] + uc.a3[0]*1.0, O[1] + uc.a3[1]*1.0, O[2] + uc.a3[2]*1.0], colA, '+a₃');
+    }
+
+    // 5. 3D Shaded Bravais Lattice Spheres (depth-sorted + perspective-scaled)
     const nodes = [];
     for (let i = 0; i <= 1; i++)
       for (let j = 0; j <= 1; j++)
@@ -3481,23 +3616,38 @@
       [[2/3, 1/3, 1/3], [1/3, 2/3, 2/3]].forEach(f => nodes.push({ f, center:true }));
     }
 
-    // Depth-sort nodes back-to-front relative to camera
     const projected = nodes.map(n => {
       const wp = fracToWorld(n.f[0], n.f[1], n.f[2]);
       const sp = project3Dto2D(wp, cam, w, h);
-      const depth = (wp[0]-cam.pos[0])*cam.fwd[0] + (wp[1]-cam.pos[1])*cam.fwd[1] + (wp[2]-cam.pos[2])*cam.fwd[2];
+      const depth = V3.dot(V3.sub(wp, cam.pos), cam.fwd);
       return { sp, depth, center: n.center };
     }).filter(x => x.sp).sort((a, b) => b.depth - a.depth);
 
     projected.forEach(nd => {
-      const r = (nd.center ? 6.8 : 5.2) * dpr;
+      const pScale = Math.max(0.72, Math.min(1.35, 4.6 / Math.max(1.5, nd.depth)));
+      const r = (nd.center ? 7.8 : 5.8) * dpr * pScale;
+      const x = nd.sp[0], y = nd.sp[1];
       ctx.save();
+      const grad = ctx.createRadialGradient(x - r*0.32, y - r*0.32, r*0.12, x, y, r);
+      if (nd.center) {
+        grad.addColorStop(0, '#FEF08A');
+        grad.addColorStop(0.55, '#E6C675');
+        grad.addColorStop(1, '#92400E');
+      } else if (isLight) {
+        grad.addColorStop(0, '#64748B');
+        grad.addColorStop(0.55, '#1E293B');
+        grad.addColorStop(1, '#020617');
+      } else {
+        grad.addColorStop(0, '#FFFFFF');
+        grad.addColorStop(0.6, '#CBD5E1');
+        grad.addColorStop(1, '#475569');
+      }
       ctx.beginPath();
-      ctx.arc(nd.sp[0], nd.sp[1], r, 0, Math.PI * 2);
-      ctx.fillStyle = nd.center ? colCenter : colCorner;
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
       ctx.fill();
-      ctx.strokeStyle = isLight ? '#FFFFFF' : '#071A2B';
-      ctx.lineWidth = 1.6 * dpr;
+      ctx.strokeStyle = isLight ? 'rgba(255,255,255,0.85)' : 'rgba(7,26,43,0.85)';
+      ctx.lineWidth = 1.2 * dpr;
       ctx.stroke();
       ctx.restore();
     });

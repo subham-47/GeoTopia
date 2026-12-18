@@ -22,8 +22,8 @@ export default function CrystalLab() {
   const params = new URLSearchParams(location.search);
   const initialClass = params.get('class');
   const iframeSrc = initialClass
-    ? `/crystallography/index.html?v=5.9.6&class=${encodeURIComponent(initialClass)}`
-    : '/crystallography/index.html?v=5.9.6';
+    ? `/crystallography/index.html?v=5.9.7&class=${encodeURIComponent(initialClass)}`
+    : '/crystallography/index.html?v=5.9.7';
 
   return (
     <div className="w-full h-screen bg-[#071A2B] overflow-hidden">
