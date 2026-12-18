@@ -1873,7 +1873,7 @@
   @media (max-width: 980px) {
     html, body {
       -webkit-overflow-scrolling: touch;
-      overscroll-behavior-y: contain;
+      overscroll-behavior-y: auto;
     }
 
     body.focus-view {
@@ -2022,6 +2022,94 @@
       padding: 1.5px 4.5px !important;
       font-size: 9.5px !important;
       line-height: 1.2 !important;
+    }
+  }
+
+
+  /* ===== v5.9.10 SCROLL, PULL-TO-REFRESH & FULL-VIEW SYMMETRY PANEL FIX ===== */
+  @media (max-width: 980px) {
+    html, body {
+      height: auto !important;
+      min-height: 100% !important;
+      overflow-y: auto !important;
+      overflow-x: clip !important;
+      overscroll-behavior-y: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
+    #glCanvas, #stereoCanvas {
+      touch-action: pan-y !important;
+    }
+    body.focus-view #glCanvas,
+    body.focus-view #stereoCanvas {
+      touch-action: none !important;
+    }
+
+    /* Override the desktop 124px !important lock on .bottom-inspector */
+    .bottom-inspector {
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      overflow: visible !important;
+    }
+
+    /* Slightly taller normal-view 3D canvas so the crystal sits larger */
+    body:not(.focus-view) .pane-3d {
+      min-height: 300px !important;
+    }
+
+    /* Full View / Expanded: guarantee ALL symmetry pills (even m3̄m) are visible at once */
+    body.focus-view {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100dvh !important;
+      overflow: hidden !important;
+      overscroll-behavior-y: contain !important;
+    }
+    body.focus-view .app-shell,
+    body.focus-view .studio-main,
+    body.focus-view .workspace-center {
+      display: flex !important;
+      flex-direction: column !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+    }
+    body.focus-view .viewports-grid {
+      flex: 1 1 0% !important;
+      min-height: 180px !important;
+      height: auto !important;
+      overflow: hidden !important;
+    }
+    body.focus-view .bottom-inspector {
+      display: flex !important;
+      flex-direction: column !important;
+      flex: 0 0 auto !important;
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      overflow: visible !important;
+      position: relative !important;
+      z-index: 15 !important;
+      padding: 6px 8px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+      gap: 4px !important;
+      background: var(--bg-panel) !important;
+      border-top: 1px solid var(--border) !important;
+    }
+    body.focus-view .elem-pills {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      gap: 3px !important;
+      max-height: none !important;
+      overflow: visible !important;
+    }
+    body.focus-view .elem-pill {
+      padding: 2px 5px !important;
+      font-size: 9.5px !important;
+      line-height: 1.2 !important;
+    }
+    body.focus-view .anim-action-box {
+      display: none !important;
     }
   }
 
@@ -4601,7 +4689,9 @@
   let lastPinchDist = 0;
 
   glCanvas.addEventListener('pointerdown', e => {
-    e.preventDefault();
+    if (document.body.classList.contains('focus-view') || e.pointerType === 'mouse') {
+      e.preventDefault();
+    }
     activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     glCanvas.setPointerCapture(e.pointerId);
     if (activePtrs.size === 1) {
