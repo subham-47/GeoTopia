@@ -241,7 +241,7 @@
 
   function renderBars() {
     const exam = getExam();
-    els.examFullTitle.textContent = exam.fullName;
+    //els.examFullTitle.textContent = exam.fullName;
 
     // 1. EXAM BAR (Clean active exams; 'Soon' badge only for unpopulated exams)
     els.examBar.innerHTML = window.PYQ_REGISTRY.exams
