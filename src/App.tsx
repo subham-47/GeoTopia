@@ -86,7 +86,7 @@ function App() {
         {/* Logo/Brand */}
         <Link to="/" className="flex items-center gap-3 group">
           <img
-            src="/geotopia-g4-mark-pyrite.svg"
+            src="/geotopia-g6-mark-pyrite.svg"
             alt="GeoTopia"
             className="w-8 h-8 object-contain transition-transform duration-200 group-hover:scale-105"
           />

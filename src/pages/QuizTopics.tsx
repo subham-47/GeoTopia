@@ -99,7 +99,7 @@ export default function QuizTopics() {
           </button>
           <div className="w-[1px] h-4 bg-white/10" />
           <div className="flex items-center gap-2.5">
-            <img src="/geotopia-g4-mark-pyrite.svg" alt="GeoTopia" className="w-7 h-7 object-contain" />
+            <img src="/geotopia-g6-mark-pyrite.svg" alt="GeoTopia" className="w-7 h-7 object-contain" />
             <span className="font-display font-bold text-lg text-[#F4F1E8] tracking-wide">GeoTopia</span>
           </div>
           <a

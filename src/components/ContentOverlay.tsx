@@ -181,7 +181,7 @@ export default function ContentOverlay() {
             {/* Column 1: Brand & Mission */}
             <div className="lg:col-span-4 space-y-4">
               <div className="flex items-center gap-3">
-                <img src="/geotopia-g4-mark-pyrite.svg" alt="GeoTopia" className="w-8 h-8 object-contain" />
+                <img src="/geotopia-g6-mark-pyrite.svg" alt="GeoTopia" className="w-8 h-8 object-contain" />
                 <span className="font-display text-xl font-bold text-[#F4F1E8] tracking-wide">GeoTopia</span>
               </div>
               <p className="text-xs text-slate-400 leading-relaxed max-w-xs">
