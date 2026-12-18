@@ -22,11 +22,11 @@ export default function CrystalLab() {
   const params = new URLSearchParams(location.search);
   const initialClass = params.get('class');
   const iframeSrc = initialClass
-    ? `/crystallography/index.html?v=5.9.10&class=${encodeURIComponent(initialClass)}`
-    : '/crystallography/index.html?v=5.9.10';
+    ? `/crystallography/index.html?v=5.9.11&class=${encodeURIComponent(initialClass)}`
+    : '/crystallography/index.html?v=5.9.11';
 
   return (
-    <div className="w-full h-screen bg-[#071A2B] overflow-hidden">
+    <div className="w-full h-[100dvh] bg-[#071A2B] overflow-hidden">
       <iframe
         src={iframeSrc}
         title="GeoTopia 3D Crystallography & Stereographic Projection Studio"

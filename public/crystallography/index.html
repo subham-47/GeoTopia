@@ -2113,6 +2113,74 @@
     }
   }
 
+
+  /* ===== v5.9.11 DEFINITIVE FIX: FULL-VIEW BOTTOM BAR (X1) & INSTANT SMOOTH SCROLL (X2) ===== */
+  @media (max-width: 980px) {
+    /* X1: Remove height: 100% from flex children in focus-view so .bottom-inspector is NEVER pushed off-screen */
+    body.focus-view .viewports-grid {
+      flex: 1 1 0% !important;
+      min-height: 0 !important;
+      height: auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+    body.focus-view .viewports-grid.expand-3d > .pane-3d,
+    body.focus-view .viewports-grid.expand-2d > .pane-2d,
+    body.focus-view .viewport-pane {
+      flex: 1 1 0% !important;
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      overflow: hidden !important;
+    }
+    body.focus-view #glCanvas,
+    body.focus-view #stereoCanvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+    body.focus-view .bottom-inspector {
+      display: flex !important;
+      flex-direction: column !important;
+      flex: 0 0 auto !important;
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: 45dvh !important;
+      overflow-y: auto !important;
+      padding: 6px 8px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+      gap: 4px !important;
+      background: var(--bg-panel) !important;
+      border-top: 1px solid var(--border) !important;
+      z-index: 20 !important;
+    }
+    body.focus-view .elem-pills {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      gap: 3px !important;
+      max-height: none !important;
+      overflow: visible !important;
+    }
+
+    /* X2: Eliminate laggy mobile scrolling by giving the browser direct momentum scroll */
+    html, body {
+      height: auto !important;
+      min-height: 100% !important;
+      overflow-y: auto !important;
+      overflow-x: clip !important;
+      scroll-behavior: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+      overscroll-behavior-y: auto !important;
+    }
+    .app-shell, .studio-main, .workspace-center, .viewports-grid {
+      height: auto !important;
+      overflow: visible !important;
+    }
+    body:not(.focus-view) #glCanvas,
+    body:not(.focus-view) #stereoCanvas {
+      touch-action: pan-y !important;
+    }
+  }
+
 </style>
 </head>
 <body>
