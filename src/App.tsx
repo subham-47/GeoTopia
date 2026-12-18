@@ -31,10 +31,10 @@ const phases = [
     id: 'mountain',
     tag: 'II · Terrestrial',
     title: 'Living Peaks',
-    desc: 'Tectonic forces transform frozen landscapes into verdant mountain ranges. A testament to the resilience of life and the power of geological uplift.',
+    desc: 'Mountains rise where tectonic plates collide, and they keep changing under uplift and erosion.',
     stats: [
-      { label: 'Highest Peak', value: '8,849m' },
-      { label: 'Surface Area', value: '24%' },
+      { label: 'Land Area', value: '24%' },
+      { label: 'Mount Everest', value: '8,849 m' },
     ],
     color: 'text-green-400',
     glow: 'shadow-green-500/20',
@@ -43,10 +43,10 @@ const phases = [
     id: 'volcano',
     tag: 'III · Volcanic',
     title: 'Primal Fury',
-    desc: 'From the depths of the mantle, molten energy reshapes the world. Volcanic eruptions are the ultimate engine of planetary renewal and destruction.',
+    desc: 'Volcanoes build new crust, shape landscapes and release gases from deep inside the Earth.',
     stats: [
-      { label: 'Lava Temp', value: '1,200°C' },
-      { label: 'Active Sites', value: '1,500+' },
+      { label: 'Lava Temp', value: 'Up to ~1,200°C' },
+      { label: 'Potentially Active', value: '~1,350' },
     ],
     color: 'text-orange-500',
     glow: 'shadow-orange-500/20',
@@ -218,7 +218,7 @@ function App() {
               <Link to="/lab/crystallography" className="hover:bg-white/5 p-3 rounded-lg cursor-pointer transition-colors flex items-center gap-3">
                 <span className="text-xl">💎</span>
                 <div>
-                  <div className="text-sm font-bold text-slate-200">Crystallography 3D</div>
+                  <div className="text-sm font-bold text-slate-200 whitespace-nowrap">Crystallography</div>
                   <div className="text-xs text-slate-500">Interactive crystal viewer</div>
                 </div>
                 <span className="ml-auto text-[9px] uppercase font-bold bg-blue-500/20 text-blue-400 px-1.5 py-0.5 rounded">New</span>
@@ -373,7 +373,7 @@ function App() {
                 whileInView={{ opacity: 1, y: 0 }}
                 className="font-display text-4xl md:text-6xl font-bold mb-6"
               >
-                Advanced <span className="text-blue-400">Geological</span> Analysis
+                Study geology <span className="text-blue-400">the visual way.</span>
               </motion.h2>
               <motion.p 
                 initial={{ opacity: 0, y: 20 }}
@@ -381,15 +381,15 @@ function App() {
                 transition={{ delay: 0.1 }}
                 className="text-slate-400 max-w-2xl mx-auto"
               >
-                Our platform integrates multi-spectral satellite data with real-time sensor networks to provide unprecedented insights into planetary evolution.
+                Interactive 3D crystals, UPSC GSI PYQs explained option by option, and geological timelines.
               </motion.p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {[
-                { icon: Wind, title: 'Atmospheric Dynamics', desc: 'Tracking gas emissions and particulate matter across volcanic plumes with global precision.' },
-                { icon: Layers, title: 'Stratigraphic Mapping', desc: 'High-resolution subsurface imaging revealing millions of years of geological deposition.' },
-                { icon: Zap, title: 'Seismic Monitoring', desc: 'Real-time detection of tectonic shifts using advanced machine learning algorithms.' },
+                { icon: Wind, title: 'Crystallography 3D', desc: 'Rotate all 32 crystal classes and see the stereogram.' },
+                { icon: Layers, title: 'PYQ Studio', desc: 'UPSC GSI questions explained option by option, with more exams coming.' },
+                { icon: Zap, title: 'Time Scale', desc: 'An interactive geological timeline from the Hadean to the Holocene.' },
                 { icon: Mountain, title: 'Topographic Evolution', desc: 'Monitoring erosion and uplift patterns to predict future landscape transformations.' },
                 { icon: Globe, title: 'Global Data Sync', desc: 'Seamless integration with international geological databases for collaborative research.' },
                 { icon: Flame, title: 'Thermal Analysis', desc: 'Infrared monitoring of geothermal hotspots and magma chamber dynamics.' },
