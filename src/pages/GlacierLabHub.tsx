@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, Gem, Microscope, Compass, Lock } from 'lucide-react';
+import { ChevronLeft, Gem, Microscope, Compass, Lock, Layers } from 'lucide-react';
 
 
 const LAB_MODULES = [
@@ -16,15 +16,26 @@ const LAB_MODULES = [
     border: 'border-blue-500/30'
   },
   {
-    id: 'petrology',
+    id: 'microscope',
     title: 'Virtual Microscope',
     desc: 'Examine thin sections under cross-polarized light to identify index minerals.',
     icon: Microscope,
-    status: 'active', // <--- Changed from locked
-    path: '/lab/petrology', // <--- Added the path
-    color: 'text-indigo-400', // <--- Colored it Indigo
+    status: 'active',
+    path: '/lab/microscope',
+    color: 'text-indigo-400',
     bg: 'bg-indigo-500/10',
     border: 'border-indigo-500/30'
+  },
+  {
+    id: 'petrology',
+    title: 'Petrology Lab',
+    desc: 'Interactive IUGS igneous classification studios (QAPF, TAS, Ultramafic).',
+    icon: Layers,
+    status: 'active',
+    path: '/lab/petrology',
+    color: 'text-[#E6C675]',
+    bg: 'bg-[#E6C675]/10',
+    border: 'border-[#E6C675]/30'
   },
   {
     id: 'topography',

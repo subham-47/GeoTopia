@@ -483,7 +483,9 @@ export default function Root() {
       <Route path="/lab" element={<GlacierLabHub />} />
       <Route path="/lab/crystallography" element={<CrystalLab />} />
       <Route path="/database" element={<MineralDatabase />} />
-      <Route path="/lab/petrology" element={<VirtualMicroscope />} />
+      <Route path="/lab/microscope" element={<VirtualMicroscope />} />
+      <Route path="/lab/petrology" element={<PetrologyLab />} />
+      <Route path="/lab/petrology/:toolId" element={<PetrologyLab />} />
       <Route path="/timescale" element={<TimeScale />} /> 
     </Routes>
   );

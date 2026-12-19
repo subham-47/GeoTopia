@@ -4,6 +4,8 @@
     { "source": "/pyq/", "destination": "/pyq/index.html" },
     { "source": "/crystallography", "destination": "/crystallography/index.html" },
     { "source": "/crystallography/", "destination": "/crystallography/index.html" },
-    { "source": "/((?!pyq/|crystallography/).*)", "destination": "/index.html" }
+    { "source": "/petrology/:tool", "destination": "/petrology/:tool/index.html" },
+    { "source": "/petrology/:tool/", "destination": "/petrology/:tool/index.html" },
+    { "source": "/((?!pyq/|crystallography/|petrology/).*)", "destination": "/index.html" }
   ]
 }
