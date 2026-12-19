@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoTopia — Interactive QAPF Petrology Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-page: #f6f7f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eef1f5;
+      --border-color: #d6dde6;
+      --text-primary: #0b1f3a;
+      --text-secondary: #4a5b73;
+      --text-muted: #6c7d94;
+      --accent: #1d4ed8;
+      --accent-soft: #e0ecff;
+      --svg-bg: #ffffff;
+      --svg-ink: #0b1f3a;
+      --svg-tick: #5b6b82;
+      --svg-stroke: #ffffff;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+      --danger-text: #991b1b;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --warn-text: #92400e;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --ok-text: #065f46;
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #0b1120;
+      --bg-surface: #111827;
+      --bg-subtle: #1e293b;
+      --border-color: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-soft: #1e3a5f;
+      --svg-bg: #0f172a;
+      --svg-ink: #f1f5f9;
+      --svg-tick: #94a3b8;
+      --svg-stroke: #0f172a;
+      --danger-bg: #450a0a;
+      --danger-border: #991b1b;
+      --danger-text: #fecaca;
+      --warn-bg: #451a03;
+      --warn-border: #b45309;
+      --warn-text: #fde68a;
+      --ok-bg: #064e3b;
+      --ok-border: #059669;
+      --ok-text: #a7f3d0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      margin: 0;
+      padding: 0;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .surface {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+    }
+
+    .subtle-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+
+    /* SVG Interactive Styling */
+    #qapf-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+      touch-action: none;
+      background-color: var(--svg-bg);
+      border-radius: 0.75rem;
+    }
+
+    .qapf-poly {
+      cursor: pointer;
+      transition: filter 0.14s ease, opacity 0.14s ease;
+      stroke: var(--svg-stroke);
+      stroke-width: 3;
+      stroke-linejoin: round;
+    }
+
+    .qapf-poly:hover {
+      filter: brightness(1.07) saturate(1.1);
+    }
+
+    .qapf-poly.selected {
+      stroke: var(--svg-ink);
+      stroke-width: 6.5;
+      filter: brightness(1.05);
+    }
+
+    .qapf-poly.quiz-target {
+      stroke: #ef4444;
+      stroke-width: 8;
+      animation: pulseTarget 1.4s infinite ease-in-out;
+    }
+
+    @keyframes pulseTarget {
+      0%, 100% { filter: brightness(1.0); }
+      50% { filter: brightness(1.22); }
+    }
+
+    .svg-ink-text {
+      fill: var(--svg-ink);
+    }
+
+    .svg-ink-stroke {
+      stroke: var(--svg-ink);
+    }
+
+    .svg-tick-text {
+      fill: var(--svg-tick);
+    }
+
+    .svg-tick-stroke {
+      stroke: var(--svg-tick);
+    }
+
+    .blind-mode .qapf-label-group {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border-color);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      border: 2px solid var(--bg-surface);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    .tab-btn {
+      color: var(--text-secondary);
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Custom Scrollbar for drawer */
+    .drawer-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .drawer-scroll::-webkit-scrollbar-thumb {
+      background: var(--border-color);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="surface sticky top-0 z-30 px-4 py-3 sm:px-6 border-x-0 border-t-0">
+    <div class="max-w-[1680px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg flex items-center justify-center font-bold text-white shadow-sm" style="background: linear-gradient(135deg, #0b1f3a, #1d4ed8);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polygon points="12 2 22 12 12 22 2 12 12 2"></polygon>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold leading-tight tracking-tight">GeoTopia <span class="font-normal opacity-60">|</span> QAPF Petrology Studio</h1>
+          <p class="text-xs" style="color: var(--text-muted);">IUGS Igneous Rock Classification (Streckeisen 1976; Le Maitre 2002)</p>
+        </div>
+      </div>
+
+      <!-- Controls: Plutonic/Volcanic + Theme -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Plutonic <-> Volcanic Switch -->
+        <div class="subtle-box rounded-lg p-1 flex items-center text-xs sm:text-sm font-medium" role="group" aria-label="Rock mode">
+          <button id="btn-mode-plutonic" class="px-3 py-1.5 rounded-md transition-all bg-blue-600 text-white shadow-sm" onclick="setRockMode('plutonic')">Plutonic</button>
+          <button id="btn-mode-volcanic" class="px-3 py-1.5 rounded-md transition-all" style="color: var(--text-secondary);" onclick="setRockMode('volcanic')">Volcanic</button>
+        </div>
+
+        <!-- Paper / Dark Theme Toggle -->
+        <button id="btn-theme" onclick="toggleTheme()" class="chip-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-1.5" title="Toggle Paper / Dark Theme">
+          <span id="theme-icon">🌙</span>
+          <span id="theme-label" class="hidden sm:inline">Dark</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN SPLIT-VIEW WORKSPACE -->
+  <main class="flex-1 max-w-[1680px] w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- LEFT COLUMN (~68% -> 8 of 12 cols): INTERACTIVE SVG DIAGRAM -->
+    <section class="lg:col-span-8 flex flex-col gap-3">
+      <!-- Toolbar above SVG -->
+      <div class="surface rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider mr-1" style="color: var(--text-muted);">Overlays:</span>
+          <button id="chip-trends" onclick="toggleOverlay('trends')" class="chip-btn px-3 py-1.5 rounded-full text-xs flex items-center gap-1.5">
+            <span>〰️</span> Granitoid Trends
+          </button>
+          <button id="chip-bands" onclick="toggleOverlay('bands')" class="chip-btn px-3 py-1.5 rounded-full text-xs flex items-center gap-1.5">
+            <span>▤</span> Saturation Bands
+          </button>
+        </div>
+
+        <!-- Live Hover/Active Pill -->
+        <div id="live-status-pill" class="subtle-box px-3 py-1 rounded-full text-xs font-medium tabular-nums flex items-center gap-2">
+          <span id="status-swatch" class="w-2.5 h-2.5 rounded-full inline-block" style="background:#F2607D;"></span>
+          <span id="status-text">3b · Monzogranite</span>
+        </div>
+      </div>
+
+      <!-- Volcanic TAS Reminder Banner (hidden in Plutonic mode) -->
+      <div id="volcanic-tas-banner" class="hidden rounded-xl px-4 py-2.5 text-xs sm:text-sm flex items-start gap-2.5" style="background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text);">
+        <span class="text-base leading-none mt-0.5">⚠️</span>
+        <div>
+          <strong>Volcanic Mode Active:</strong> Use QAPF only when modal mineralogy can be reliably determined. For glassy, aphanitic, or fine-grained volcanic rocks, use the chemical <strong>TAS (Na₂O + K₂O vs. SiO₂)</strong> diagram instead. Fields <strong>1a</strong> and <strong>1b</strong> have no natural volcanic equivalents.
+        </div>
+      </div>
+
+      <!-- SVG Container -->
+      <div class="surface rounded-2xl p-2 sm:p-3 shadow-sm relative overflow-hidden">
+        <svg id="qapf-svg" xmlns="http://www.w3.org/2000/svg" viewBox="30 25 1860 1030" font-family="'IBM Plex Sans', Arial, sans-serif">
+          <title>GeoTopia — Interactive QAPF Petrology Studio</title>
+          <rect id="svg-bg-rect" x="30" y="25" width="1860" height="1030" fill="var(--svg-bg)" />
+
+          <!-- 1. SATURATION BANDS OVERLAY (Behind polygons or translucent over them) -->
+          <g id="overlay-bands" style="display: none;" pointer-events="none">
+            <!-- Oversaturated Q > 5% -->
+            <rect x="460" y="100" width="1000" height="427.5" fill="#f59e0b" fill-opacity="0.06" />
+            <line x1="460" y1="527.5" x2="1460" y2="527.5" stroke="#d97706" stroke-width="2" stroke-dasharray="8 6" opacity="0.7" />
+            <text x="1455" y="130" font-size="16" font-weight="700" fill="#d97706" text-anchor="end">OVERSATURATED (Q &gt; 5%)</text>
+
+            <!-- Saturated 5% Q to 10% F -->
+            <rect x="460" y="527.5" width="1000" height="67.5" fill="#10b981" fill-opacity="0.08" />
+            <line x1="460" y1="595" x2="1460" y2="595" stroke="#0891b2" stroke-width="2" stroke-dasharray="8 6" opacity="0.7" />
+            <text x="1455" y="544" font-size="13" font-weight="700" fill="#059669" text-anchor="end">SATURATED</text>
+
+            <!-- Undersaturated F > 10% -->
+            <rect x="460" y="595" width="1000" height="405" fill="#6366f1" fill-opacity="0.06" />
+            <text x="1455" y="985" font-size="16" font-weight="700" fill="#4f46e5" text-anchor="end">UNDERSATURATED (F &gt; 10%)</text>
+          </g>
+
+          <!-- 2. ALL 27 IUGS POLYGONS -->
+          <g id="qapf-polygons">
+            <polygon data-id="1a" class="qapf-poly" points="915.0,145.0 1005.0,145.0 960.0,100.0" fill="#FFF1A8" />
+            <polygon data-id="1b" class="qapf-poly" points="780.0,280.0 1140.0,280.0 1005.0,145.0 915.0,145.0" fill="#FFD43B" />
+            <polygon data-id="2" class="qapf-poly" points="600.0,460.0 672.0,460.0 816.0,280.0 780.0,280.0" fill="#FFC2CC" />
+            <polygon data-id="3a" class="qapf-poly" points="672.0,460.0 852.0,460.0 906.0,280.0 816.0,280.0" fill="#FF93A5" />
+            <polygon data-id="3b" class="qapf-poly" points="852.0,460.0 1068.0,460.0 1014.0,280.0 906.0,280.0" fill="#F2607D" />
+            <polygon data-id="4" class="qapf-poly" points="1068.0,460.0 1248.0,460.0 1104.0,280.0 1014.0,280.0" fill="#D63B5B" />
+            <polygon data-id="5" class="qapf-poly" points="1248.0,460.0 1320.0,460.0 1140.0,280.0 1104.0,280.0" fill="#A61E42" />
+            <polygon data-id="6*" class="qapf-poly" points="532.5,527.5 618.0,527.5 672.0,460.0 600.0,460.0" fill="#FFE0B2" />
+            <polygon data-id="7*" class="qapf-poly" points="618.0,527.5 831.8,527.5 852.0,460.0 672.0,460.0" fill="#FFC078" />
+            <polygon data-id="8*" class="qapf-poly" points="831.8,527.5 1088.2,527.5 1068.0,460.0 852.0,460.0" fill="#FFA040" />
+            <polygon data-id="9*" class="qapf-poly" points="1088.2,527.5 1302.0,527.5 1248.0,460.0 1068.0,460.0" fill="#F2700A" />
+            <polygon data-id="10*" class="qapf-poly" points="1302.0,527.5 1387.5,527.5 1320.0,460.0 1248.0,460.0" fill="#BF4A00" />
+            <polygon data-id="6" class="qapf-poly" points="510.0,550.0 600.0,550.0 618.0,527.5 532.5,527.5" fill="#DCF5D0" />
+            <polygon data-id="7" class="qapf-poly" points="600.0,550.0 825.0,550.0 831.8,527.5 618.0,527.5" fill="#B7E8A0" />
+            <polygon data-id="8" class="qapf-poly" points="825.0,550.0 1095.0,550.0 1088.2,527.5 831.8,527.5" fill="#8AD679" />
+            <polygon data-id="9" class="qapf-poly" points="1095.0,550.0 1320.0,550.0 1302.0,527.5 1088.2,527.5" fill="#4FB55B" />
+            <polygon data-id="10" class="qapf-poly" points="1320.0,550.0 1410.0,550.0 1387.5,527.5 1302.0,527.5" fill="#2B8A3E" />
+            <polygon data-id="6'" class="qapf-poly" points="510.0,550.0 600.0,550.0 636.0,595.0 555.0,595.0" fill="#CFF5F6" />
+            <polygon data-id="7'" class="qapf-poly" points="600.0,550.0 825.0,550.0 838.5,595.0 636.0,595.0" fill="#9BE3EA" />
+            <polygon data-id="8'" class="qapf-poly" points="825.0,550.0 1095.0,550.0 1081.5,595.0 838.5,595.0" fill="#62CFDC" />
+            <polygon data-id="9'" class="qapf-poly" points="1095.0,550.0 1320.0,550.0 1284.0,595.0 1081.5,595.0" fill="#1FAAC0" />
+            <polygon data-id="10'" class="qapf-poly" points="1320.0,550.0 1410.0,550.0 1365.0,595.0 1284.0,595.0" fill="#0B7285" />
+            <polygon data-id="11" class="qapf-poly" points="555.0,595.0 636.0,595.0 816.0,820.0 780.0,820.0" fill="#D9D2FF" />
+            <polygon data-id="12" class="qapf-poly" points="636.0,595.0 960.0,595.0 960.0,820.0 816.0,820.0" fill="#B6A8FF" />
+            <polygon data-id="13" class="qapf-poly" points="960.0,595.0 1284.0,595.0 1104.0,820.0 960.0,820.0" fill="#7C6CF0" />
+            <polygon data-id="14" class="qapf-poly" points="1284.0,595.0 1365.0,595.0 1140.0,820.0 1104.0,820.0" fill="#4B3BB5" />
+            <polygon data-id="15" class="qapf-poly" points="780.0,820.0 1140.0,820.0 960.0,1000.0" fill="#2A2166" />
+          </g>
+
+          <!-- 3. INTERIOR FIELD LABELS (Dynamically updated for Plutonic / Volcanic) -->
+          <g id="interior-labels" class="qapf-label-group" pointer-events="none"></g>
+
+          <!-- 4. OUTER DIAMOND BORDER, BASELINE, TICKS & APEX BADGES -->
+          <g pointer-events="none">
+            <polygon points="960.0,100.0 1410.0,550.0 960.0,1000.0 510.0,550.0" fill="none" class="svg-ink-stroke" stroke-width="5" stroke-linejoin="round" />
+            <line x1="510.0" y1="550" x2="1410.0" y2="550" class="svg-ink-stroke" stroke-width="4" />
+
+            <!-- A-P Baseline 10/35/65/90 Pills -->
+            <rect x="586.0" y="542.0" width="28" height="16" rx="8" fill="#0B1F3A" stroke="#FFFFFF" stroke-width="2" />
+            <text x="600.0" y="554.0" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">10</text>
+            <rect x="811.0" y="542.0" width="28" height="16" rx="8" fill="#0B1F3A" stroke="#FFFFFF" stroke-width="2" />
+            <text x="825.0" y="554.0" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">35</text>
+            <rect x="1081.0" y="542.0" width="28" height="16" rx="8" fill="#0B1F3A" stroke="#FFFFFF" stroke-width="2" />
+            <text x="1095.0" y="554.0" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">65</text>
+            <rect x="1306.0" y="542.0" width="28" height="16" rx="8" fill="#0B1F3A" stroke="#FFFFFF" stroke-width="2" />
+            <text x="1320.0" y="554.0" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">90</text>
+
+            <!-- Q & F Percentage Ticks -->
+            <line x1="881.0" y1="145.0" x2="915.0" y2="145.0" class="svg-tick-stroke" stroke-width="1.8" />
+            <text x="875.0" y="149.0" font-size="13" font-weight="700" class="svg-tick-text" text-anchor="end">90%</text>
+            <line x1="746.0" y1="280.0" x2="780.0" y2="280.0" class="svg-tick-stroke" stroke-width="1.8" />
+            <text x="740.0" y="284.0" font-size="13" font-weight="700" class="svg-tick-text" text-anchor="end">60%</text>
+            <line x1="566.0" y1="460.0" x2="600.0" y2="460.0" class="svg-tick-stroke" stroke-width="1.8" />
+            <text x="560.0" y="464.0" font-size="13" font-weight="700" class="svg-tick-text" text-anchor="end">20%</text>
+            <line x1="498.5" y1="527.5" x2="532.5" y2="527.5" class="svg-tick-stroke" stroke-width="1.8" />
+            <text x="492.5" y="531.5" font-size="13" font-weight="700" class="svg-tick-text" text-anchor="end">5%</text>
+            <line x1="521.0" y1="595.0" x2="555.0" y2="595.0" class="svg-tick-stroke" stroke-width="1.8" />
+            <text x="515.0" y="599.0" font-size="13" font-weight="700" class="svg-tick-text" text-anchor="end">10%</text>
+            <line x1="746.0" y1="820.0" x2="780.0" y2="820.0" class="svg-tick-stroke" stroke-width="1.8" />
+            <text x="740.0" y="824.0" font-size="13" font-weight="700" class="svg-tick-text" text-anchor="end">60%</text>
+
+            <!-- Apex Extensions & Badges -->
+            <line x1="510.0" y1="550" x2="460.0" y2="550" class="svg-ink-stroke" stroke-width="2" stroke-dasharray="2 4" />
+            <line x1="1410.0" y1="550" x2="1460.0" y2="550" class="svg-ink-stroke" stroke-width="2" stroke-dasharray="2 4" />
+
+            <circle cx="960" cy="62" r="22" fill="#0B1F3A" stroke="#FFFFFF" stroke-width="3" />
+            <text x="960.0" y="70.0" font-size="24" font-weight="700" fill="#FFFFFF" text-anchor="middle">Q</text>
+            <text x="994.0" y="69.0" font-size="19" font-weight="700" class="svg-ink-text" text-anchor="start">Quartz</text>
+
+            <circle cx="960" cy="1032" r="22" fill="#0B1F3A" stroke="#FFFFFF" stroke-width="3" />
+            <text x="960.0" y="1040.0" font-size="24" font-weight="700" fill="#FFFFFF" text-anchor="middle">F</text>
+            <text x="994.0" y="1039.0" font-size="19" font-weight="700" class="svg-ink-text" text-anchor="start">Feldspathoids</text>
+
+            <circle cx="438.0" cy="550" r="22" fill="#0B1F3A" stroke="#FFFFFF" stroke-width="3" />
+            <text x="438.0" y="558.0" font-size="24" font-weight="700" fill="#FFFFFF" text-anchor="middle">A</text>
+            <text x="406.0" y="557.0" font-size="17" font-weight="700" class="svg-ink-text" text-anchor="end">Alkali feldspar</text>
+
+            <circle cx="1482.0" cy="550" r="22" fill="#0B1F3A" stroke="#FFFFFF" stroke-width="3" />
+            <text x="1482.0" y="558.0" font-size="24" font-weight="700" fill="#FFFFFF" text-anchor="middle">P</text>
+            <text x="1514.0" y="557.0" font-size="17" font-weight="700" class="svg-ink-text" text-anchor="start">Plagioclase</text>
+          </g>
+
+          <!-- 5. LEADER-LINE CALLOUTS FOR NARROW EDGE FIELDS (Dynamically updated) -->
+          <g id="callout-labels" class="qapf-label-group" pointer-events="none"></g>
+
+          <!-- 6. GRANITOID SERIES TRENDS OVERLAY (Lameyre & Bowden 1982) -->
+          <g id="overlay-trends" style="display: none;" pointer-events="none">
+            <defs>
+              <marker id="arrow-dark" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b" />
+              </marker>
+            </defs>
+            <!-- Tholeiitic (TH) -->
+            <path d="M 1345 535 Q 1275 470 1190 360" fill="none" stroke="#1e293b" stroke-width="4" stroke-dasharray="8 4" marker-end="url(#arrow-dark)" />
+            <rect x="1195" y="425" width="96" height="22" rx="6" fill="#ffffff" fill-opacity="0.92" stroke="#1e293b" stroke-width="1.5" />
+            <text x="1243" y="440" font-size="12" font-weight="700" fill="#1e293b" text-anchor="middle">Tholeiitic</text>
+
+            <!-- Calc-alkaline Trondhjemitic (CAT) -->
+            <path d="M 1300 530 Q 1210 440 1110 340" fill="none" stroke="#0284c7" stroke-width="4" marker-end="url(#arrow-dark)" />
+            <rect x="1112" y="310" width="128" height="22" rx="6" fill="#ffffff" fill-opacity="0.92" stroke="#0284c7" stroke-width="1.5" />
+            <text x="1176" y="325" font-size="12" font-weight="700" fill="#0369a1" text-anchor="middle">CA-Trondhjemitic</text>
+
+            <!-- Calc-alkaline Granodioritic (CAG) -->
+            <path d="M 1220 530 Q 1120 445 995 360" fill="none" stroke="#dc2626" stroke-width="4" marker-end="url(#arrow-dark)" />
+            <rect x="1008" y="405" width="130" height="22" rx="6" fill="#ffffff" fill-opacity="0.92" stroke="#dc2626" stroke-width="1.5" />
+            <text x="1073" y="420" font-size="12" font-weight="700" fill="#b91c1c" text-anchor="middle">CA-Granodioritic</text>
+
+            <!-- Monzonitic (CAK / High-K) -->
+            <path d="M 1030 535 Q 940 460 855 375" fill="none" stroke="#d97706" stroke-width="4" marker-end="url(#arrow-dark)" />
+            <rect x="850" y="438" width="98" height="22" rx="6" fill="#ffffff" fill-opacity="0.92" stroke="#d97706" stroke-width="1.5" />
+            <text x="899" y="453" font-size="12" font-weight="700" fill="#b45309" text-anchor="middle">Monzonitic</text>
+
+            <!-- Alkaline (ALK) -->
+            <path d="M 655 538 Q 675 460 725 365" fill="none" stroke="#7c3aed" stroke-width="4" marker-end="url(#arrow-dark)" />
+            <rect x="640" y="400" width="76" height="22" rx="6" fill="#ffffff" fill-opacity="0.92" stroke="#7c3aed" stroke-width="1.5" />
+            <text x="678" y="415" font-size="12" font-weight="700" fill="#6d28d9" text-anchor="middle">Alkaline</text>
+
+            <!-- Crustal Anatectic (S-type) -->
+            <ellipse cx="890" cy="340" rx="78" ry="34" fill="#10b981" fill-opacity="0.22" stroke="#059669" stroke-width="3" stroke-dasharray="6 4" />
+            <rect x="822" y="294" width="136" height="22" rx="6" fill="#ffffff" fill-opacity="0.92" stroke="#059669" stroke-width="1.5" />
+            <text x="890" y="309" font-size="12" font-weight="700" fill="#047857" text-anchor="middle">Crustal Anatectic (S)</text>
+          </g>
+
+          <!-- 7. BATCH SAMPLE PINS LAYER -->
+          <g id="batch-pins-layer" pointer-events="none"></g>
+
+          <!-- 8. LIVE CROSSHAIR PIN LAYER -->
+          <g id="live-pin" pointer-events="none" transform="translate(960, 392.5)">
+            <circle r="14" fill="none" stroke="#0B1F3A" stroke-width="2.5" stroke-dasharray="4 3" />
+            <line x1="-22" y1="0" x2="-7" y2="0" stroke="#0B1F3A" stroke-width="2.5" />
+            <line x1="7" y1="0" x2="22" y2="0" stroke="#0B1F3A" stroke-width="2.5" />
+            <line x1="0" y1="-22" x2="0" y2="-7" stroke="#0B1F3A" stroke-width="2.5" />
+            <line x1="0" y1="7" x2="0" y2="22" stroke="#0B1F3A" stroke-width="2.5" />
+            <circle r="5.5" fill="#ef4444" stroke="#ffffff" stroke-width="2" />
+          </g>
+        </svg>
+        <p class="text-[11px] text-center mt-2" style="color: var(--text-muted);">
+          Tip: Click or drag anywhere inside the QAPF diamond to plot modal compositions live, or click any field to inspect its IUGS petrology.
+        </p>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN (~32% -> 4 of 12 cols): TABBED CONTROL / INSPECTOR DRAWER -->
+    <aside class="lg:col-span-4 surface rounded-2xl shadow-sm flex flex-col overflow-hidden lg:sticky lg:top-[76px] lg:max-h-[calc(100vh-96px)]">
+      <!-- Tabs Header -->
+      <nav class="grid grid-cols-4 border-b text-xs sm:text-sm" style="border-color: var(--border-color);">
+        <button id="tab-btn-plotter" class="tab-btn active py-3 text-center" onclick="switchTab('plotter')">Plotter</button>
+        <button id="tab-btn-inspector" class="tab-btn py-3 text-center" onclick="switchTab('inspector')">Inspector</button>
+        <button id="tab-btn-quiz" class="tab-btn py-3 text-center" onclick="switchTab('quiz')">Quiz</button>
+        <button id="tab-btn-batch" class="tab-btn py-3 text-center" onclick="switchTab('batch')">Batch</button>
+      </nav>
+
+      <!-- Scrollable Tab Content -->
+      <div class="p-4 overflow-y-auto drawer-scroll flex-1 space-y-4">
+
+        <!-- ==================== TAB 1: PLOTTER ==================== -->
+        <div id="tab-plotter" class="space-y-4">
+          <!-- Active Classification Card -->
+          <div class="subtle-box rounded-xl p-3.5">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Classified Rock</span>
+              <span id="plotter-sat-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold" style="background: var(--warn-bg); color: var(--warn-text);">Oversaturated</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span id="plotter-field-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold border" style="background:#F2607D; color:#0B1F3A; border-color:#0B1F3A;">3b</span>
+              <h2 id="plotter-rock-name" class="text-lg font-bold leading-snug">Monzogranite</h2>
+            </div>
+            <button onclick="switchTab('inspector')" class="mt-2 text-xs font-semibold hover:underline" style="color: var(--accent);">Open full field details in Inspector →</button>
+          </div>
+
+          <!-- M' >= 90% Ultramafic Warning -->
+          <div id="ultramafic-warning" class="hidden rounded-xl p-3 text-xs space-y-1" style="background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger-text);">
+            <div class="font-bold flex items-center gap-1.5"><span>🛑</span> M' ≥ 90% — Ultramafic Rock</div>
+            <p>The QAPF diagram only applies when Mafic Index <strong>M' &lt; 90%</strong>. For ultramafic rocks (M' ≥ 90%), classify using the IUGS <strong>Ol–Opx–Cpx</strong> (or Ol–Px–Hbl) ternary diagram.</p>
+          </div>
+
+          <!-- Modal Sliders -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">Raw Modal Inputs (%)</h3>
+              <button onclick="resetPlotter()" class="text-xs font-medium hover:underline" style="color: var(--accent);">Reset</button>
+            </div>
+
+            <!-- Q -->
+            <div class="space-y-1">
+              <div class="flex justify-between items-center text-xs">
+                <label for="num-q" class="font-semibold">Q — Quartz</label>
+                <input id="num-q" type="number" min="0" max="100" step="0.5" value="35" class="w-16 px-2 py-0.5 rounded border text-right tabular-nums text-xs surface" oninput="handleInputChange('Q', this.value)" />
+              </div>
+              <input id="rng-q" type="range" min="0" max="100" step="0.5" value="35" class="w-full" oninput="handleInputChange('Q', this.value)" />
+            </div>
+
+            <!-- A -->
+            <div class="space-y-1">
+              <div class="flex justify-between items-center text-xs">
+                <label for="num-a" class="font-semibold">A — Alkali Feldspar</label>
+                <input id="num-a" type="number" min="0" max="100" step="0.5" value="32.5" class="w-16 px-2 py-0.5 rounded border text-right tabular-nums text-xs surface" oninput="handleInputChange('A', this.value)" />
+              </div>
+              <input id="rng-a" type="range" min="0" max="100" step="0.5" value="32.5" class="w-full" oninput="handleInputChange('A', this.value)" />
+            </div>
+
+            <!-- P -->
+            <div class="space-y-1">
+              <div class="flex justify-between items-center text-xs">
+                <label for="num-p" class="font-semibold">P — Plagioclase</label>
+                <input id="num-p" type="number" min="0" max="100" step="0.5" value="32.5" class="w-16 px-2 py-0.5 rounded border text-right tabular-nums text-xs surface" oninput="handleInputChange('P', this.value)" />
+              </div>
+              <input id="rng-p" type="range" min="0" max="100" step="0.5" value="32.5" class="w-full" oninput="handleInputChange('P', this.value)" />
+            </div>
+
+            <!-- F -->
+            <div class="space-y-1">
+              <div class="flex justify-between items-center text-xs">
+                <label for="num-f" class="font-semibold">F — Feldspathoids <span class="font-normal opacity-60">(excludes Q)</span></label>
+                <input id="num-f" type="number" min="0" max="100" step="0.5" value="0" class="w-16 px-2 py-0.5 rounded border text-right tabular-nums text-xs surface" oninput="handleInputChange('F', this.value)" />
+              </div>
+              <input id="rng-f" type="range" min="0" max="100" step="0.5" value="0" class="w-full" oninput="handleInputChange('F', this.value)" />
+            </div>
+
+            <!-- M' -->
+            <div class="space-y-1 pt-2 border-t" style="border-color: var(--border-color);">
+              <div class="flex justify-between items-center text-xs">
+                <label for="num-m" class="font-semibold">M' — Mafic Index (Color Index)</label>
+                <input id="num-m" type="number" min="0" max="100" step="1" value="12" class="w-16 px-2 py-0.5 rounded border text-right tabular-nums text-xs surface" oninput="handleInputChange('M', this.value)" />
+              </div>
+              <input id="rng-m" type="range" min="0" max="100" step="1" value="12" class="w-full" oninput="handleInputChange('M', this.value)" />
+            </div>
+          </div>
+
+          <!-- Normalized Readout -->
+          <div class="subtle-box rounded-xl p-3 space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Normalized to 100%</div>
+            <div class="grid grid-cols-3 gap-2 text-center tabular-nums">
+              <div class="surface rounded-lg py-1.5 px-2">
+                <div id="norm-qf-label" class="text-[10px] font-semibold" style="color: var(--text-muted);">Q %</div>
+                <div id="norm-qf-val" class="text-sm font-bold">35.0%</div>
+              </div>
+              <div class="surface rounded-lg py-1.5 px-2">
+                <div class="text-[10px] font-semibold" style="color: var(--text-muted);">A %</div>
+                <div id="norm-a-val" class="text-sm font-bold">32.5%</div>
+              </div>
+              <div class="surface rounded-lg py-1.5 px-2">
+                <div class="text-[10px] font-semibold" style="color: var(--text-muted);">P %</div>
+                <div id="norm-p-val" class="text-sm font-bold">32.5%</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-xs pt-1 tabular-nums">
+              <span style="color: var(--text-secondary);">Plagioclase Ratio <strong>P / (A + P)</strong>:</span>
+              <span id="norm-pratio-val" class="font-bold">50.0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 2: INSPECTOR ==================== -->
+        <div id="tab-inspector" class="hidden space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span id="insp-field-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold border" style="background:#F2607D; color:#0B1F3A; border-color:#0B1F3A;">3b</span>
+                <span id="insp-sat-class" class="text-xs font-medium" style="color: var(--text-muted);">Silica-Oversaturated</span>
+              </div>
+              <h2 id="insp-rock-name" class="text-xl font-bold leading-tight">Monzogranite</h2>
+            </div>
+          </div>
+
+          <!-- Disambiguation Sub-Selector (Only for Fields 9, 9*, 9', 10, 10*, 10') -->
+          <div id="insp-disambig-box" class="hidden rounded-xl p-3 space-y-2.5" style="background: var(--accent-soft); border: 1px solid var(--accent);">
+            <div class="text-xs font-bold flex items-center gap-1.5" style="color: var(--accent);">
+              <span>🔬</span> Field Disambiguation Selector
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">Plagioclase An%</label>
+                <select id="disambig-an" onchange="updateDisambiguation()" class="w-full surface rounded-lg px-2 py-1.5 text-xs">
+                  <option value="low">An &lt; 50 (Oligoclase–Andesine)</option>
+                  <option value="high">An &gt; 50 (Labradorite–Anorthite)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">Mafic Index (M')</label>
+                <select id="disambig-m" onchange="updateDisambiguation()" class="w-full surface rounded-lg px-2 py-1.5 text-xs">
+                  <option value="normal">M' ≥ 10% (Normal)</option>
+                  <option value="leuco">M' &lt; 10% (Leucocratic)</option>
+                </select>
+              </div>
+            </div>
+            <div class="text-xs pt-1 border-t" style="border-color: var(--border-color);">
+              Resolved Name: <strong id="disambig-result" class="text-sm">Diorite</strong>
+            </div>
+          </div>
+
+          <!-- Plutonic <-> Volcanic <-> Hypabyssal Triad -->
+          <div class="subtle-box rounded-xl p-3 space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Igneous Equivalent Triad</div>
+            <div class="grid grid-cols-1 gap-1.5 text-xs">
+              <div class="flex justify-between gap-2"><span style="color: var(--text-muted);">Plutonic:</span><strong id="insp-plutonic" class="text-right">Monzogranite</strong></div>
+              <div class="flex justify-between gap-2"><span style="color: var(--text-muted);">Volcanic:</span><strong id="insp-volcanic" class="text-right">Rhyolite</strong></div>
+              <div class="flex justify-between gap-2"><span style="color: var(--text-muted);">Hypabyssal:</span><strong id="insp-hypabyssal" class="text-right">Microgranite / Granite porphyry</strong></div>
+            </div>
+          </div>
+
+          <!-- Exact IUGS Cutoffs -->
+          <div class="grid grid-cols-2 gap-2 text-xs tabular-nums">
+            <div class="subtle-box rounded-xl p-2.5">
+              <div class="text-[10px] font-semibold uppercase" style="color: var(--text-muted);">Q / F Cutoffs</div>
+              <div id="insp-qf-cut" class="font-bold mt-0.5">Q: 20–60%</div>
+            </div>
+            <div class="subtle-box rounded-xl p-2.5">
+              <div class="text-[10px] font-semibold uppercase" style="color: var(--text-muted);">P / (A + P)</div>
+              <div id="insp-ap-cut" class="font-bold mt-0.5">35–65%</div>
+            </div>
+            <div class="subtle-box rounded-xl p-2.5 col-span-2">
+              <div class="text-[10px] font-semibold uppercase" style="color: var(--text-muted);">Typical Mafic Index (M')</div>
+              <div id="insp-m-range" class="font-bold mt-0.5">5–20% (Leucocratic to Mesocratic)</div>
+            </div>
+          </div>
+
+          <!-- Mineralogy -->
+          <div class="space-y-1.5 text-xs">
+            <h3 class="font-bold uppercase tracking-wider text-[11px]" style="color: var(--text-muted);">Essential &amp; Accessory Minerals</h3>
+            <p id="insp-minerals" class="leading-relaxed" style="color: var(--text-secondary);"></p>
+          </div>
+
+          <!-- Petrology & Exam Notes -->
+          <div class="space-y-1.5 text-xs">
+            <h3 class="font-bold uppercase tracking-wider text-[11px]" style="color: var(--text-muted);">Petrology &amp; Exam Pointers</h3>
+            <p id="insp-notes" class="leading-relaxed" style="color: var(--text-secondary);"></p>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 3: QUIZ ==================== -->
+        <div id="tab-quiz" class="hidden space-y-4">
+          <!-- Mode Selector -->
+          <div class="subtle-box rounded-xl p-1 grid grid-cols-2 gap-1 text-xs font-medium">
+            <button id="quiz-mode-blind" onclick="startQuiz('blind')" class="py-1.5 rounded-lg bg-blue-600 text-white">Blind-Map ID</button>
+            <button id="quiz-mode-math" onclick="startQuiz('math')" class="py-1.5 rounded-lg" style="color: var(--text-secondary);">Modal-Math</button>
+          </div>
+
+          <!-- Scoreboard -->
+          <div class="grid grid-cols-2 gap-2 text-center tabular-nums">
+            <div class="subtle-box rounded-xl py-2">
+              <div class="text-[10px] uppercase font-semibold" style="color: var(--text-muted);">Score</div>
+              <div id="quiz-score" class="text-base font-bold">0 / 0</div>
+            </div>
+            <div class="subtle-box rounded-xl py-2">
+              <div class="text-[10px] uppercase font-semibold" style="color: var(--text-muted);">Streak</div>
+              <div id="quiz-streak" class="text-base font-bold">🔥 0</div>
+            </div>
+          </div>
+
+          <!-- Quiz Prompt Card -->
+          <div id="quiz-card" class="subtle-box rounded-xl p-3.5 space-y-3">
+            <div id="quiz-prompt" class="text-sm font-semibold leading-snug">
+              Identify the highlighted field on the blind QAPF diagram:
+            </div>
+            <div id="quiz-options" class="space-y-2"></div>
+            <div id="quiz-feedback" class="hidden rounded-lg p-2.5 text-xs leading-relaxed"></div>
+            <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden w-full py-2 rounded-lg text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 transition">Next Question →</button>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 4: BATCH & EXPORT ==================== -->
+        <div id="tab-batch" class="hidden space-y-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">Batch Modal Plotter</h3>
+              <button onclick="clearBatch()" class="text-xs font-medium text-red-500 hover:underline">Clear</button>
+            </div>
+            <p class="text-[11px]" style="color: var(--text-muted);">Paste CSV or tab-separated lines: <code>Sample, Q, A, P, F</code></p>
+
+            <!-- Preset Suites -->
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="loadPresetSuite('calc')" class="chip-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-left">
+                🏔️ Calc-Alkaline Suite
+              </button>
+              <button onclick="loadPresetSuite('alk')" class="chip-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-left">
+                🌋 Alkaline Complex
+              </button>
+            </div>
+
+            <textarea id="batch-input" rows="5" class="w-full surface rounded-xl p-2.5 text-xs font-mono leading-relaxed" placeholder="S1, 32, 28, 40, 0&#10;S2, 22, 12, 66, 0"></textarea>
+
+            <button onclick="plotBatchSamples()" class="w-full py-2 rounded-lg text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 transition">
+              Plot Samples on Diagram
+            </button>
+          </div>
+
+          <!-- Batch Results Table -->
+          <div id="batch-results-wrap" class="hidden space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Classified Samples</div>
+            <div class="subtle-box rounded-xl overflow-hidden">
+              <table class="w-full text-left text-[11px] tabular-nums">
+                <thead class="border-b" style="border-color: var(--border-color); color: var(--text-muted);">
+                  <tr>
+                    <th class="py-1.5 px-2.5">Sample</th>
+                    <th class="py-1.5 px-2">Field</th>
+                    <th class="py-1.5 px-2.5">Rock Name</th>
+                  </tr>
+                </thead>
+                <tbody id="batch-results-body" class="divide-y" style="border-color: var(--border-color);"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Publication Export -->
+          <div class="pt-3 border-t space-y-2" style="border-color: var(--border-color);">
+            <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">Publication Export</h3>
+            <p class="text-[11px]" style="color: var(--text-muted);">Exports the current QAPF diagram including active overlays, live crosshair, and plotted batch points.</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="exportDiagram('svg')" class="chip-btn py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5">
+                <span>⬇️</span> Download SVG
+              </button>
+              <button onclick="exportDiagram('png')" class="py-2 px-3 rounded-lg text-xs font-semibold text-white bg-slate-800 hover:bg-slate-900 flex items-center justify-center gap-1.5">
+                <span>🖼️</span> PNG (300 DPI)
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE IUGS QAPF DATASET (ALL 27 FIELDS)
+    // =========================================================================
+    const QAPF_FIELDS = {
+      "1a": {
+        id: "1a", fill: "#FFF1A8", darkText: true,
+        plutonic: "Quartzolite", volcanic: "No natural volcanic equivalent", hypabyssal: "Quartz vein / Silexite",
+        qfCut: "Q: 90–100%", apCut: "Any A:P", sat: "Silica-Oversaturated", mRange: "0–10%",
+        minerals: "Dominantly quartz (>90%) with minor alkali feldspar, plagioclase, muscovite, or tourmaline.",
+        notes: "Extremely rare as a true magmatic rock; commonly formed by late hydrothermal/pegmatitic silica enrichment."
+      },
+      "1b": {
+        id: "1b", fill: "#FFD43B", darkText: true,
+        plutonic: "Quartz-rich granitoid", volcanic: "No natural volcanic equivalent", hypabyssal: "Quartz-rich aplite / pegmatite",
+        qfCut: "Q: 60–90%", apCut: "Any A:P", sat: "Silica-Oversaturated", mRange: "0–15%",
+        minerals: "Quartz (60–90%), alkali feldspar, plagioclase, minor biotite/muscovite.",
+        notes: "Rare plutonic rocks; often associated with silicified granitoids or extreme fractional crystallization."
+      },
+      "2": {
+        id: "2", fill: "#FFC2CC", darkText: true,
+        plutonic: "Alkali feldspar granite", volcanic: "Alkali feldspar rhyolite", hypabyssal: "Alkali feldspar microgranite",
+        qfCut: "Q: 20–60%", apCut: "P/(A+P): 0–10%", sat: "Silica-Oversaturated", mRange: "0–15%",
+        minerals: "Quartz, orthoclase/microcline/perthite, albite (An<5), minor biotite, riebeckite, or aegirine.",
+        notes: "Characteristic of A-type (anorogenic) suites and peralkaline hypersolvus granites."
+      },
+      "3a": {
+        id: "3a", fill: "#FF93A5", darkText: true,
+        plutonic: "Syenogranite", volcanic: "Rhyolite", hypabyssal: "Microgranite / Granite porphyry",
+        qfCut: "Q: 20–60%", apCut: "P/(A+P): 10–35%", sat: "Silica-Oversaturated", mRange: "5–15%",
+        minerals: "Quartz, K-feldspar > plagioclase (oligoclase), biotite, muscovite, zircon, apatite.",
+        notes: "K-feldspar-rich granite (Field 3a). Common in continental collision zones and evolved S-type/A-type plutons."
+      },
+      "3b": {
+        id: "3b", fill: "#F2607D", darkText: true,
+        plutonic: "Monzogranite", volcanic: "Rhyolite", hypabyssal: "Microgranite / Granite porphyry",
+        qfCut: "Q: 20–60%", apCut: "P/(A+P): 35–65%", sat: "Silica-Oversaturated", mRange: "5–20%",
+        minerals: "Quartz, subequal K-feldspar and plagioclase, biotite, hornblende, titanite, magnetite.",
+        notes: "The most abundant granite type in continental crust (e.g., Closepet Granite, Singhbhum Granite)."
+      },
+      "4": {
+        id: "4", fill: "#D63B5B", darkText: false,
+        plutonic: "Granodiorite", volcanic: "Dacite", hypabyssal: "Microgranodiorite",
+        qfCut: "Q: 20–60%", apCut: "P/(A+P): 65–90%", sat: "Silica-Oversaturated", mRange: "10–25%",
+        minerals: "Plagioclase (oligoclase–andesine) > K-feldspar, quartz, hornblende, biotite, titanite.",
+        notes: "Signature rock of continental-margin calc-alkaline batholiths (I-type granitoids, e.g., Sierra Nevada, Andes)."
+      },
+      "5": {
+        id: "5", fill: "#A61E42", darkText: false,
+        plutonic: "Tonalite", volcanic: "Dacite", hypabyssal: "Microtonalite / Dacite porphyry",
+        qfCut: "Q: 20–60%", apCut: "P/(A+P): 90–100%", sat: "Silica-Oversaturated", mRange: "15–35%",
+        minerals: "Plagioclase (andesine), quartz (>20%), hornblende, biotite; almost no K-feldspar.",
+        notes: "Leucocratic tonalite (M' < 10%) with sodic plagioclase is called Trondhjemite (key component of Archean TTG suites)."
+      },
+      "6*": {
+        id: "6*", fill: "#FFE0B2", darkText: true,
+        plutonic: "Quartz alkali feldspar syenite", volcanic: "Quartz alkali feldspar trachyte", hypabyssal: "Quartz alkali microsyenite",
+        qfCut: "Q: 5–20%", apCut: "P/(A+P): 0–10%", sat: "Silica-Oversaturated", mRange: "5–20%",
+        minerals: "Alkali feldspar (perthite), minor quartz (5–20%), Na-amphibole (arfvedsonite/riebeckite), aegirine.",
+        notes: "Transitional between alkali feldspar syenite and alkali feldspar granite in alkaline ring complexes."
+      },
+      "7*": {
+        id: "7*", fill: "#FFC078", darkText: true,
+        plutonic: "Quartz syenite", volcanic: "Quartz trachyte", hypabyssal: "Quartz microsyenite",
+        qfCut: "Q: 5–20%", apCut: "P/(A+P): 10–35%", sat: "Silica-Oversaturated", mRange: "10–25%",
+        minerals: "K-feldspar > plagioclase, quartz (5–20%), hornblende, biotite, clinopyroxene.",
+        notes: "Common in late-orogenic and post-collisional high-K calc-alkaline to shoshonitic suites."
+      },
+      "8*": {
+        id: "8*", fill: "#FFA040", darkText: true,
+        plutonic: "Quartz monzonite", volcanic: "Quartz latite", hypabyssal: "Quartz micromonzonite",
+        qfCut: "Q: 5–20%", apCut: "P/(A+P): 35–65%", sat: "Silica-Oversaturated", mRange: "15–30%",
+        minerals: "Subequal K-feldspar and plagioclase, quartz (5–20%), hornblende, biotite, augite.",
+        notes: "Formerly termed 'adamellite' in older literature (which actually referred to monzogranite in modern IUGS)."
+      },
+      "9*": {
+        id: "9*", fill: "#F2700A", darkText: true,
+        plutonic: "Quartz monzodiorite / Quartz monzogabbro", volcanic: "Basaltic andesite / Andesite / Basalt", hypabyssal: "Quartz micromonzodiorite",
+        qfCut: "Q: 5–20%", apCut: "P/(A+P): 65–90%", sat: "Silica-Oversaturated", mRange: "20–40%",
+        minerals: "Plagioclase > K-feldspar, quartz (5–20%), hornblende, clinopyroxene, biotite.",
+        notes: "Disambiguated by plagioclase composition: An < 50 = Quartz monzodiorite; An > 50 = Quartz monzogabbro.",
+        ambiguous: true
+      },
+      "10*": {
+        id: "10*", fill: "#BF4A00", darkText: false,
+        plutonic: "Quartz diorite / Quartz gabbro / Quartz anorthosite", volcanic: "Andesite / Basalt", hypabyssal: "Quartz microdiorite / Quartz dolerite",
+        qfCut: "Q: 5–20%", apCut: "P/(A+P): 90–100%", sat: "Silica-Oversaturated", mRange: "5–50%",
+        minerals: "Plagioclase, quartz (5–20%), hornblende, pyroxenes, biotite, Fe-Ti oxides.",
+        notes: "Use the Disambiguation Selector: M' < 10% = Quartz anorthosite; An < 50 = Quartz diorite; An > 50 = Quartz gabbro.",
+        ambiguous: true
+      },
+      "6": {
+        id: "6", fill: "#DCF5D0", darkText: true,
+        plutonic: "Alkali feldspar syenite", volcanic: "Alkali feldspar trachyte", hypabyssal: "Alkali microsyenite",
+        qfCut: "Q: 0–5%, F: 0%", apCut: "P/(A+P): 0–10%", sat: "Silica-Saturated", mRange: "5–20%",
+        minerals: "Alkali feldspar (>90% of felsics), biotite, Na-pyroxene, Na-amphibole.",
+        notes: "Silica-saturated alkaline plutonic rock, typical of continental rift zones."
+      },
+      "7": {
+        id: "7", fill: "#B7E8A0", darkText: true,
+        plutonic: "Syenite", volcanic: "Trachyte", hypabyssal: "Microsyenite",
+        qfCut: "Q: 0–5%, F: 0%", apCut: "P/(A+P): 10–35%", sat: "Silica-Saturated", mRange: "10–30%",
+        minerals: "K-feldspar (orthoclase/microcline), subordinate plagioclase, hornblende, biotite, clinopyroxene.",
+        notes: "Classic intermediate alkaline-to-subalkaline rock; lacks significant quartz or feldspathoids."
+      },
+      "8": {
+        id: "8", fill: "#8AD679", darkText: true,
+        plutonic: "Monzonite", volcanic: "Latite", hypabyssal: "Micromonzonite",
+        qfCut: "Q: 0–5%, F: 0%", apCut: "P/(A+P): 35–65%", sat: "Silica-Saturated", mRange: "15–35%",
+        minerals: "Equal proportions of alkali feldspar and plagioclase, augite, hornblende, biotite.",
+        notes: "Named after the Monzoni complex in northern Italy; hallmark of shoshonitic magmatism."
+      },
+      "9": {
+        id: "9", fill: "#4FB55B", darkText: true,
+        plutonic: "Monzodiorite / Monzogabbro", volcanic: "Andesite / Basalt", hypabyssal: "Micromonzodiorite",
+        qfCut: "Q: 0–5%, F: 0%", apCut: "P/(A+P): 65–90%", sat: "Silica-Saturated", mRange: "20–45%",
+        minerals: "Plagioclase > K-feldspar, clinopyroxene, hornblende, biotite, minor olivine.",
+        notes: "Separated by plagioclase An content: An < 50 = Monzodiorite; An > 50 = Monzogabbro.",
+        ambiguous: true
+      },
+      "10": {
+        id: "10", fill: "#2B8A3E", darkText: false,
+        plutonic: "Diorite / Gabbro / Anorthosite", volcanic: "Andesite / Basalt", hypabyssal: "Microdiorite / Dolerite (Diabase)",
+        qfCut: "Q: 0–5%, F: 0%", apCut: "P/(A+P): 90–100%", sat: "Silica-Saturated", mRange: "0–65%",
+        minerals: "Plagioclase + hornblende (Diorite) or pyroxene/olivine (Gabbro). Anorthosite has >90% plagioclase.",
+        notes: "Key exam trap! Anorthosite requires M' < 10%. Otherwise An < 50 = Diorite, An > 50 = Gabbro.",
+        ambiguous: true
+      },
+      "6'": {
+        id: "6'", fill: "#CFF5F6", darkText: true,
+        plutonic: "Foid-bearing alkali feldspar syenite", volcanic: "Foid-bearing alkali feldspar trachyte", hypabyssal: "Foid-bearing alkali microsyenite",
+        qfCut: "F: 0–10%", apCut: "P/(A+P): 0–10%", sat: "Mildly Undersaturated", mRange: "5–25%",
+        minerals: "Alkali feldspar, minor nepheline/sodalite (0–10%), aegirine-augite, biotite.",
+        notes: "Marks the onset of silica undersaturation on the alkali-rich side of the QAPF diamond."
+      },
+      "7'": {
+        id: "7'", fill: "#9BE3EA", darkText: true,
+        plutonic: "Foid-bearing syenite", volcanic: "Foid-bearing trachyte", hypabyssal: "Foid-bearing microsyenite",
+        qfCut: "F: 0–10%", apCut: "P/(A+P): 10–35%", sat: "Mildly Undersaturated", mRange: "10–30%",
+        minerals: "K-feldspar, plagioclase, minor nepheline/leucite/sodalite, hornblende, clinopyroxene.",
+        notes: "Transitional between syenite and foid syenite."
+      },
+      "8'": {
+        id: "8'", fill: "#62CFDC", darkText: true,
+        plutonic: "Foid-bearing monzonite", volcanic: "Foid-bearing latite", hypabyssal: "Foid-bearing micromonzonite",
+        qfCut: "F: 0–10%", apCut: "P/(A+P): 35–65%", sat: "Mildly Undersaturated", mRange: "15–35%",
+        minerals: "Subequal K-feldspar and plagioclase, minor feldspathoids (<10%), augite, biotite.",
+        notes: "Occurs in undersaturated alkaline-potassic intrusive complexes."
+      },
+      "9'": {
+        id: "9'", fill: "#1FAAC0", darkText: true,
+        plutonic: "Foid-bearing monzodiorite / monzogabbro", volcanic: "Foid-bearing andesite / basalt", hypabyssal: "Foid-bearing micromonzodiorite",
+        qfCut: "F: 0–10%", apCut: "P/(A+P): 65–90%", sat: "Mildly Undersaturated", mRange: "25–50%",
+        minerals: "Plagioclase > K-feldspar, minor nepheline/analcime, titanaugite, olivine, kaersutite.",
+        notes: "An < 50 = Foid-bearing monzodiorite; An > 50 = Foid-bearing monzogabbro.",
+        ambiguous: true
+      },
+      "10'": {
+        id: "10'", fill: "#0B7285", darkText: false,
+        plutonic: "Foid-bearing diorite / gabbro / anorthosite", volcanic: "Foid-bearing andesite / basalt", hypabyssal: "Foid-bearing dolerite",
+        qfCut: "F: 0–10%", apCut: "P/(A+P): 90–100%", sat: "Mildly Undersaturated", mRange: "5–60%",
+        minerals: "Plagioclase, minor nepheline/sodalite (<10%), clinopyroxene, olivine, Fe-Ti oxides.",
+        notes: "Use Disambiguation Selector for Diorite vs Gabbro vs Anorthosite.",
+        ambiguous: true
+      },
+      "11": {
+        id: "11", fill: "#D9D2FF", darkText: true,
+        plutonic: "Foid syenite", volcanic: "Phonolite", hypabyssal: "Tinguaite / Nepheline microsyenite",
+        qfCut: "F: 10–60%", apCut: "P/(A+P): 0–10%", sat: "Silica-Undersaturated", mRange: "5–30%",
+        minerals: "Alkali feldspar, nepheline/sodalite/cancrinite (10–60%), aegirine, arfvedsonite, biotite.",
+        notes: "Most common variety is Nepheline Syenite (e.g., Mount Girnar, Kishangarh, Koraput alkaline complexes in India)."
+      },
+      "12": {
+        id: "12", fill: "#B6A8FF", darkText: true,
+        plutonic: "Foid monzosyenite", volcanic: "Tephritic phonolite", hypabyssal: "Foid micromonzosyenite",
+        qfCut: "F: 10–60%", apCut: "P/(A+P): 10–50%", sat: "Silica-Undersaturated", mRange: "15–40%",
+        minerals: "K-feldspar > plagioclase, feldspathoids (10–60%), titanaugite, barkevikite, biotite.",
+        notes: "Notice the vertical boundary in the lower triangle shifts to P/(A+P) = 50% instead of 35%/65%!"
+      },
+      "13": {
+        id: "13", fill: "#7C6CF0", darkText: false,
+        plutonic: "Foid monzodiorite / Foid monzogabbro", volcanic: "Phonolitic tephrite / Phonolitic basanite", hypabyssal: "Essexite porphyry",
+        qfCut: "F: 10–60%", apCut: "P/(A+P): 50–90%", sat: "Silica-Undersaturated", mRange: "25–55%",
+        minerals: "Plagioclase > K-feldspar, nepheline/leucite, titanaugite, olivine, kaersutite.",
+        notes: "Historically known as Essexite (when nepheline-bearing). Volcanic: Basanite has >10% modal olivine; Tephrite has <10%."
+      },
+      "14": {
+        id: "14", fill: "#4B3BB5", darkText: false,
+        plutonic: "Foid diorite / Foid gabbro", volcanic: "Tephrite / Basanite", hypabyssal: "Theralite / Teschenite",
+        qfCut: "F: 10–60%", apCut: "P/(A+P): 90–100%", sat: "Silica-Undersaturated", mRange: "30–65%",
+        minerals: "Plagioclase, nepheline/analcime (10–60%), titanaugite, olivine, Fe-Ti oxides.",
+        notes: "Nepheline gabbro is called Theralite; analcime gabbro is called Teschenite."
+      },
+      "15": {
+        id: "15", fill: "#2A2166", darkText: false,
+        plutonic: "Foidolite", volcanic: "Foidite", hypabyssal: "Nephelinite / Leucitite",
+        qfCut: "F: 60–100%", apCut: "Any A:P", sat: "Strongly Undersaturated", mRange: "10–90%",
+        minerals: "Feldspathoids (>60%, mostly nepheline), aegirine-augite, melanite garnet, apatite, calcite.",
+        notes: "Subdivided by mafic index M': Urtite (M' < 30%), Ijolite (30–70%), Melteigite (70–90%). Common with carbonatites."
+      }
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      theme: 'paper',
+      rockMode: 'plutonic', // 'plutonic' | 'volcanic'
+      activeTab: 'plotter',
+      selectedField: '3b',
+      Q: 35, A: 32.5, P: 32.5, F: 0, M: 12,
+      overlays: { trends: false, bands: false },
+      isDragging: false,
+      quiz: {
+        active: false,
+        mode: 'blind', // 'blind' | 'math'
+        targetId: null,
+        score: 0,
+        total: 0,
+        streak: 0,
+        answered: false,
+        mathData: null
+      },
+      batchSamples: []
+    };
+
+    // =========================================================================
+    // 3. EXACT QAPF MATH & CLASSIFICATION
+    // =========================================================================
+    function normalizeModal(Q, A, P, F) {
+      Q = Math.max(0, Number(Q) || 0);
+      A = Math.max(0, Number(A) || 0);
+      P = Math.max(0, Number(P) || 0);
+      F = Math.max(0, Number(F) || 0);
+      const isLower = F > 0 && Q === 0;
+      const sum = isLower ? (F + A + P) : (Q + A + P);
+      if (sum <= 0) return { Q: 0, A: 50, P: 50, F: 0, pRatio: 50, isLower: false };
+      const nQ = isLower ? 0 : (Q / sum) * 100;
+      const nF = isLower ? (F / sum) * 100 : 0;
+      const nA = (A / sum) * 100;
+      const nP = (P / sum) * 100;
+      const ap = nA + nP;
+      const pRatio = ap > 0.0001 ? (nP / ap) * 100 : 50;
+      return { Q: nQ, A: nA, P: nP, F: nF, pRatio, isLower };
+    }
+
+    function modalToSVG(norm) {
+      const x = 960 + 450 * ((norm.P - norm.A) / 100);
+      const y = norm.isLower
+        ? 550 + 450 * (norm.F / 100)
+        : 550 - 450 * (norm.Q / 100);
+      return { x, y };
+    }
+
+    function svgToModal(x, y) {
+      let dx = (x - 960) / 450;
+      let dy = (550 - y) / 450;
+      // Clamp point inside the diamond |dx| + |dy| <= 1
+      const manhattan = Math.abs(dx) + Math.abs(dy);
+      if (manhattan > 1) {
+        dx /= manhattan;
+        dy /= manhattan;
+      }
+      if (dy >= 0) {
+        const Q = dy * 100;
+        const P = Math.max(0, (100 - Q + dx * 100) / 2);
+        const A = Math.max(0, (100 - Q - dx * 100) / 2);
+        return { Q: +Q.toFixed(1), A: +A.toFixed(1), P: +P.toFixed(1), F: 0 };
+      } else {
+        const F = (-dy) * 100;
+        const P = Math.max(0, (100 - F + dx * 100) / 2);
+        const A = Math.max(0, (100 - F - dx * 100) / 2);
+        return { Q: 0, A: +A.toFixed(1), P: +P.toFixed(1), F: +F.toFixed(1) };
+      }
+    }
+
+    function classifyQAPF(norm) {
+      const { Q, F, pRatio, isLower } = norm;
+      if (!isLower) {
+        if (Q >= 90) return "1a";
+        if (Q >= 60) return "1b";
+        if (Q >= 20) {
+          if (pRatio < 10) return "2";
+          if (pRatio < 35) return "3a";
+          if (pRatio < 65) return "3b";
+          if (pRatio < 90) return "4";
+          return "5";
+        }
+        if (Q >= 5) {
+          if (pRatio < 10) return "6*";
+          if (pRatio < 35) return "7*";
+          if (pRatio < 65) return "8*";
+          if (pRatio < 90) return "9*";
+          return "10*";
+        }
+        // 0 <= Q < 5
+        if (pRatio < 10) return "6";
+        if (pRatio < 35) return "7";
+        if (pRatio < 65) return "8";
+        if (pRatio < 90) return "9";
+        return "10";
+      } else {
+        if (F < 10) {
+          if (pRatio < 10) return "6'";
+          if (pRatio < 35) return "7'";
+          if (pRatio < 65) return "8'";
+          if (pRatio < 90) return "9'";
+          return "10'";
+        }
+        if (F < 60) {
+          if (pRatio < 10) return "11";
+          if (pRatio < 50) return "12";
+          if (pRatio < 90) return "13";
+          return "14";
+        }
+        return "15";
+      }
+    }
+
+    function getFieldName(id) {
+      const f = QAPF_FIELDS[id];
+      return state.rockMode === 'plutonic' ? f.plutonic : f.volcanic;
+    }
+
+    // =========================================================================
+    // 4. DYNAMIC SVG LABELS & CALLOUTS RENDERER
+    // =========================================================================
+    function renderSVGLabels() {
+      const isPlut = state.rockMode === 'plutonic';
+      const interior = document.getElementById('interior-labels');
+      const callouts = document.getElementById('callout-labels');
+
+      const intItems = [
+        { id: "1b", x: 960, y: 215, lines: isPlut ? ["Quartz-rich", "granitoid"] : ["No volcanic", "equivalent"], size: 19, fill: "#0B1F3A" },
+        { id: "3a", x: 811.5, y: 378, lines: isPlut ? ["Syenogranite"] : ["Rhyolite"], size: 15, fill: "#0B1F3A" },
+        { id: "3b", x: 960, y: 378, lines: isPlut ? ["Monzogranite"] : ["Rhyolite"], size: 17, fill: "#0B1F3A" },
+        { id: "4", x: 1108.5, y: 378, lines: isPlut ? ["Granodiorite"] : ["Dacite"], size: 15, fill: "#FFFFFF" },
+        { id: "7*", x: 743.4, y: 503, lines: isPlut ? ["Quartz syenite"] : ["Quartz trachyte"], size: 14, fill: "#0B1F3A" },
+        { id: "8*", x: 960, y: 503, lines: isPlut ? ["Quartz monzonite"] : ["Quartz latite"], size: 15, fill: "#0B1F3A" },
+        { id: "9*", x: 1176.6, y: 496, lines: isPlut ? ["Quartz monzodiorite /", "Quartz monzogabbro"] : ["Basaltic andesite /", "Andesite"], size: 12.5, fill: "#0B1F3A" },
+        { id: "7", x: 718.7, y: 543, inline: true, text: isPlut ? "7  Syenite" : "7  Trachyte", size: 12, fill: "#0B1F3A" },
+        { id: "8", x: 960, y: 543, inline: true, text: isPlut ? "8  Monzonite" : "8  Latite", size: 12, fill: "#0B1F3A" },
+        { id: "9", x: 1201.3, y: 543, inline: true, text: isPlut ? "9  Monzodiorite/gabbro" : "9  Andesite / Basalt", size: 12, fill: "#0B1F3A" },
+        { id: "7'", x: 724.9, y: 571, lines: isPlut ? ["7′ Foid-bearing", "syenite"] : ["7′ Foid-bearing", "trachyte"], noCode: true, size: 11.5, fill: "#0B1F3A" },
+        { id: "8'", x: 960, y: 571, lines: isPlut ? ["8′ Foid-bearing", "monzonite"] : ["8′ Foid-bearing", "latite"], noCode: true, size: 11.5, fill: "#0B1F3A" },
+        { id: "9'", x: 1195.1, y: 571, lines: isPlut ? ["9′ Foid-bearing", "monzodiorite/gabbro"] : ["9′ Foid-bearing", "andesite / basalt"], noCode: true, size: 11.5, fill: "#0B1F3A" },
+        { id: "12", x: 843, y: 712, lines: isPlut ? ["Foid", "monzosyenite"] : ["Tephritic", "phonolite"], size: 18, fill: "#0B1F3A" },
+        { id: "13", x: 1077, y: 712, lines: isPlut ? ["Foid monzodiorite /", "Foid monzogabbro"] : ["Phonolitic tephrite /", "basanite"], size: 15, fill: "#FFFFFF" },
+        { id: "15", x: 960, y: 874, lines: isPlut ? ["Foidolite"] : ["Foidite"], size: 25, fill: "#FFFFFF" }
+      ];
+
+      interior.innerHTML = intItems.map(item => {
+        if (item.inline) {
+          return `<text x="${item.x}" y="${item.y}" font-size="${item.size}" font-weight="700" fill="${item.fill}" text-anchor="middle">${item.text}</text>`;
+        }
+        let html = '';
+        if (!item.noCode) {
+          html += `<text x="${item.x}" y="${item.y - 21}" font-size="13" font-weight="700" fill="${item.fill}" text-anchor="middle" opacity="0.85">${item.id}</text>`;
+        }
+        item.lines.forEach((line, idx) => {
+          html += `<text x="${item.x}" y="${item.y + idx * (item.size + 4)}" font-size="${item.size}" font-weight="700" fill="${item.fill}" text-anchor="middle">${line}</text>`;
+        });
+        return html;
+      }).join('');
+
+      const calloutSpecs = [
+        // Left side callouts
+        { id: "2", pts: "717,370 647,370", dot: [717,370], pillX: 620, pillY: 358, pillW: 27, textX: 611, textY: 376, anchor: "end" },
+        { id: "6*", pts: "605.6,493.8 505,470", dot: [605.6,493.8], pillX: 467, pillY: 458, pillW: 38, textX: 458, textY: 476, anchor: "end" },
+        { id: "6", pts: "565.1,538.8 497,538.8 497,508", dot: [565.1,538.8], pillX: 470, pillY: 496, pillW: 27, textX: 461, textY: 514, anchor: "end" },
+        { id: "6'", pts: "575.2,572.5 545.2,572.5 500,592", dot: [575.2,572.5], pillX: 462, pillY: 580, pillW: 38, textX: 453, textY: 598, anchor: "end" },
+        { id: "11", pts: "696.8,707.5 627.5,707.5", dot: [696.8,707.5], pillX: 589.5, pillY: 695.5, pillW: 38, textX: 580.5, textY: 713.5, anchor: "end" },
+        // Right side callouts
+        { id: "1a", pts: "960,122.5 1030,122.5", dot: [960,122.5], pillX: 1030, pillY: 110.5, pillW: 38, textX: 1077, textY: 128.5, anchor: "start" },
+        { id: "5", pts: "1203,370 1263,370", dot: [1203,370], pillX: 1263, pillY: 358, pillW: 27, textX: 1299, textY: 376, anchor: "start" },
+        { id: "10*", pts: "1314.4,493.8 1420,470", dot: [1314.4,493.8], pillX: 1420, pillY: 458, pillW: 49, textX: 1478, textY: 476, anchor: "start" },
+        { id: "10", pts: "1354.9,538.8 1384.9,538.8 1420,508", dot: [1354.9,538.8], pillX: 1420, pillY: 496, pillW: 38, textX: 1467, textY: 514, anchor: "start" },
+        { id: "10'", pts: "1344.8,572.5 1374.8,572.5 1420,592", dot: [1344.8,572.5], pillX: 1420, pillY: 580, pillW: 49, textX: 1478, textY: 598, anchor: "start" },
+        { id: "14", pts: "1223.2,707.5 1292.5,707.5", dot: [1223.2,707.5], pillX: 1292.5, pillY: 695.5, pillW: 38, textX: 1339.5, textY: 713.5, anchor: "start" }
+      ];
+
+      callouts.innerHTML = calloutSpecs.map(c => {
+        const f = QAPF_FIELDS[c.id];
+        const label = isPlut ? f.plutonic : f.volcanic;
+        const pillTextFill = f.darkText ? "#0B1F3A" : "#FFFFFF";
+        return `
+          <polyline points="${c.pts}" fill="none" class="svg-ink-stroke" stroke-width="1.8" stroke-linejoin="round" />
+          <circle cx="${c.dot[0]}" cy="${c.dot[1]}" r="3.6" fill="#0B1F3A" stroke="#FFFFFF" stroke-width="1.2" />
+          <rect x="${c.pillX}" y="${c.pillY}" width="${c.pillW}" height="24" rx="12" fill="${f.fill}" class="svg-ink-stroke" stroke-width="1.4" />
+          <text x="${c.pillX + c.pillW/2}" y="${c.pillY + 17}" font-size="13.5" font-weight="700" fill="${pillTextFill}" text-anchor="middle">${c.id}</text>
+          <text x="${c.textX}" y="${c.textY}" font-size="16.5" font-weight="700" class="svg-ink-text" text-anchor="${c.anchor}">${label}</text>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 5. UI SYNC: PLOTTER, INSPECTOR, POLYGON HIGHLIGHT
+    // =========================================================================
+    function updatePlotterUI() {
+      const norm = normalizeModal(state.Q, state.A, state.P, state.F);
+      const fieldId = classifyQAPF(norm);
+      state.selectedField = fieldId;
+      const f = QAPF_FIELDS[fieldId];
+
+      // Move live crosshair
+      const pt = modalToSVG(norm);
+      document.getElementById('live-pin').setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+
+      // Sync sliders & numbers
+      ['q', 'a', 'p', 'f', 'm'].forEach(k => {
+        const val = state[k.toUpperCase()];
+        document.getElementById(`num-${k}`).value = val;
+        document.getElementById(`rng-${k}`).value = val;
+      });
+
+      // Normalized readouts
+      document.getElementById('norm-qf-label').textContent = norm.isLower ? 'F %' : 'Q %';
+      document.getElementById('norm-qf-val').textContent = `${(norm.isLower ? norm.F : norm.Q).toFixed(1)}%`;
+      document.getElementById('norm-a-val').textContent = `${norm.A.toFixed(1)}%`;
+      document.getElementById('norm-p-val').textContent = `${norm.P.toFixed(1)}%`;
+      document.getElementById('norm-pratio-val').textContent = `${norm.pRatio.toFixed(1)}%`;
+
+      // Classified rock card
+      const rockName = getFieldName(fieldId);
+      const pill = document.getElementById('plotter-field-pill');
+      pill.textContent = fieldId;
+      pill.style.background = f.fill;
+      pill.style.color = f.darkText ? '#0B1F3A' : '#FFFFFF';
+      document.getElementById('plotter-rock-name').textContent = rockName;
+      document.getElementById('plotter-sat-badge').textContent = f.sat;
+
+      // M' >= 90% warning
+      document.getElementById('ultramafic-warning').classList.toggle('hidden', state.M < 90);
+
+      // Update status pill & polygon selection & inspector
+      highlightPolygon(fieldId);
+      updateInspector(fieldId);
+    }
+
+    function highlightPolygon(fieldId) {
+      document.querySelectorAll('.qapf-poly').forEach(p => {
+        p.classList.toggle('selected', p.dataset.id === fieldId);
+      });
+      const f = QAPF_FIELDS[fieldId];
+      if (f) {
+        document.getElementById('status-swatch').style.background = f.fill;
+        document.getElementById('status-text').textContent = state.quiz.active && state.quiz.mode === 'blind'
+          ? 'Blind-Map Quiz Active'
+          : `${fieldId} · ${getFieldName(fieldId)}`;
+      }
+    }
+
+    function updateInspector(fieldId) {
+      const f = QAPF_FIELDS[fieldId];
+      if (!f) return;
+      const badge = document.getElementById('insp-field-badge');
+      badge.textContent = f.id;
+      badge.style.background = f.fill;
+      badge.style.color = f.darkText ? '#0B1F3A' : '#FFFFFF';
+      document.getElementById('insp-sat-class').textContent = f.sat;
+      document.getElementById('insp-rock-name').textContent = getFieldName(fieldId);
+      document.getElementById('insp-plutonic').textContent = f.plutonic;
+      document.getElementById('insp-volcanic').textContent = f.volcanic;
+      document.getElementById('insp-hypabyssal').textContent = f.hypabyssal;
+      document.getElementById('insp-qf-cut').textContent = f.qfCut;
+      document.getElementById('insp-ap-cut').textContent = f.apCut;
+      document.getElementById('insp-m-range').textContent = f.mRange;
+      document.getElementById('insp-minerals').textContent = f.minerals;
+      document.getElementById('insp-notes').textContent = f.notes;
+
+      const disBox = document.getElementById('insp-disambig-box');
+      if (f.ambiguous) {
+        disBox.classList.remove('hidden');
+        updateDisambiguation();
+      } else {
+        disBox.classList.add('hidden');
+      }
+    }
+
+    function updateDisambiguation() {
+      const id = state.selectedField;
+      const an = document.getElementById('disambig-an').value;
+      const m = document.getElementById('disambig-m').value;
+      const isPlut = state.rockMode === 'plutonic';
+      const prefix = id.includes('*') ? 'Quartz ' : id.includes("'") ? 'Foid-bearing ' : '';
+      const isField10 = id.startsWith('10');
+
+      let res = '';
+      if (!isPlut) {
+        res = prefix + (an === 'low' ? 'Andesite' : 'Basalt');
+      } else if (isField10 && m === 'leuco') {
+        res = prefix + 'Anorthosite';
+      } else if (isField10) {
+        res = prefix + (an === 'low' ? 'Diorite' : 'Gabbro');
+      } else {
+        res = prefix + (an === 'low' ? 'Monzodiorite' : 'Monzogabbro');
+      }
+      document.getElementById('disambig-result').textContent = res;
+    }
+
+    function handleInputChange(key, rawVal) {
+      const val = Math.max(0, Math.min(100, parseFloat(rawVal) || 0));
+      state[key] = val;
+      // Mutual exclusion between Q and F
+      if (key === 'Q' && val > 0) state.F = 0;
+      if (key === 'F' && val > 0) state.Q = 0;
+      updatePlotterUI();
+    }
+
+    function resetPlotter() {
+      state.Q = 35; state.A = 32.5; state.P = 32.5; state.F = 0; state.M = 12;
+      updatePlotterUI();
+    }
+
+    // =========================================================================
+    // 6. DIRECT DRAG-ON-DIAMOND & POLYGON CLICK HANDLERS
+    // =========================================================================
+    function getSVGCoords(evt) {
+      const svg = document.getElementById('qapf-svg');
+      const pt = svg.createSVGPoint();
+      pt.x = evt.clientX;
+      pt.y = evt.clientY;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    }
+
+    function isInsideDiamond(x, y) {
+      return (Math.abs(x - 960) + Math.abs(y - 550)) <= 452;
+    }
+
+    const svgEl = document.getElementById('qapf-svg');
+
+    svgEl.addEventListener('pointerdown', (e) => {
+      const pt = getSVGCoords(e);
+      if (!isInsideDiamond(pt.x, pt.y)) return;
+
+      // If in Modal-Math Quiz mode, handle polygon click as quiz answer
+      if (state.activeTab === 'quiz' && state.quiz.mode === 'math' && !state.quiz.answered) {
+        const poly = e.target.closest('.qapf-poly');
+        if (poly) handleMathQuizClick(poly.dataset.id);
+        return;
+      }
+
+      state.isDragging = true;
+      svgEl.setPointerCapture(e.pointerId);
+      const modal = svgToModal(pt.x, pt.y);
+      state.Q = modal.Q; state.A = modal.A; state.P = modal.P; state.F = modal.F;
+      updatePlotterUI();
+    });
+
+    svgEl.addEventListener('pointermove', (e) => {
+      if (!state.isDragging) return;
+      const pt = getSVGCoords(e);
+      const modal = svgToModal(pt.x, pt.y);
+      state.Q = modal.Q; state.A = modal.A; state.P = modal.P; state.F = modal.F;
+      updatePlotterUI();
+    });
+
+    svgEl.addEventListener('pointerup', () => { state.isDragging = false; });
+    svgEl.addEventListener('pointercancel', () => { state.isDragging = false; });
+
+    // Hover status preview
+    document.querySelectorAll('.qapf-poly').forEach(poly => {
+      poly.addEventListener('mouseenter', () => {
+        if (state.quiz.active && state.quiz.mode === 'blind') return;
+        const id = poly.dataset.id;
+        const f = QAPF_FIELDS[id];
+        document.getElementById('status-swatch').style.background = f.fill;
+        document.getElementById('status-text').textContent = `${id} · ${getFieldName(id)}`;
+      });
+      poly.addEventListener('mouseleave', () => {
+        highlightPolygon(state.selectedField);
+      });
+    });
+
+    // =========================================================================
+    // 7. MODE, THEME, TABS & OVERLAYS
+    // =========================================================================
+    function setRockMode(mode) {
+      state.rockMode = mode;
+      const btnP = document.getElementById('btn-mode-plutonic');
+      const btnV = document.getElementById('btn-mode-volcanic');
+      if (mode === 'plutonic') {
+        btnP.className = 'px-3 py-1.5 rounded-md transition-all bg-blue-600 text-white shadow-sm';
+        btnV.className = 'px-3 py-1.5 rounded-md transition-all';
+        btnV.style.color = 'var(--text-secondary)';
+      } else {
+        btnV.className = 'px-3 py-1.5 rounded-md transition-all bg-blue-600 text-white shadow-sm';
+        btnP.className = 'px-3 py-1.5 rounded-md transition-all';
+        btnP.style.color = 'var(--text-secondary)';
+      }
+      document.getElementById('volcanic-tas-banner').classList.toggle('hidden', mode === 'plutonic');
+      renderSVGLabels();
+      updatePlotterUI();
+      if (state.batchSamples.length) renderBatchTable();
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'paper' ? 'dark' : 'paper';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('theme-icon').textContent = state.theme === 'paper' ? '🌙' : '☀️';
+      document.getElementById('theme-label').textContent = state.theme === 'paper' ? 'Dark' : 'Paper';
+    }
+
+    function toggleOverlay(name) {
+      state.overlays[name] = !state.overlays[name];
+      document.getElementById(`overlay-${name}`).style.display = state.overlays[name] ? 'block' : 'none';
+      document.getElementById(`chip-${name}`).classList.toggle('active', state.overlays[name]);
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['plotter', 'inspector', 'quiz', 'batch'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`tab-btn-${t}`).classList.toggle('active', t === tab);
+      });
+
+      // Manage Blind-Map SVG class when entering/leaving Quiz tab
+      if (tab === 'quiz') {
+        state.quiz.active = true;
+        if (!state.quiz.targetId) startQuiz(state.quiz.mode);
+        else document.getElementById('qapf-svg').classList.toggle('blind-mode', state.quiz.mode === 'blind');
+      } else {
+        state.quiz.active = false;
+        document.getElementById('qapf-svg').classList.remove('blind-mode');
+        document.querySelectorAll('.qapf-poly').forEach(p => p.classList.remove('quiz-target'));
+      }
+    }
+
+    // =========================================================================
+    // 8. INTERACTIVE QUIZ MODE (BLIND-MAP ID & MODAL-MATH CHALLENGE)
+    // =========================================================================
+    function startQuiz(mode) {
+      state.quiz.mode = mode;
+      state.quiz.active = true;
+      const btnB = document.getElementById('quiz-mode-blind');
+      const btnM = document.getElementById('quiz-mode-math');
+      if (mode === 'blind') {
+        btnB.className = 'py-1.5 rounded-lg bg-blue-600 text-white';
+        btnM.className = 'py-1.5 rounded-lg'; btnM.style.color = 'var(--text-secondary)';
+      } else {
+        btnM.className = 'py-1.5 rounded-lg bg-blue-600 text-white';
+        btnB.className = 'py-1.5 rounded-lg'; btnB.style.color = 'var(--text-secondary)';
+      }
+      nextQuizQuestion();
+    }
+
+    function nextQuizQuestion() {
+      state.quiz.answered = false;
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.add('hidden');
+      document.getElementById('quiz-next-btn').classList.add('hidden');
+      document.querySelectorAll('.qapf-poly').forEach(p => p.classList.remove('quiz-target'));
+
+      const ids = Object.keys(QAPF_FIELDS).filter(id => !(state.rockMode === 'volcanic' && (id === '1a' || id === '1b')));
+
+      if (state.quiz.mode === 'blind') {
+        document.getElementById('qapf-svg').classList.add('blind-mode');
+        const targetId = ids[Math.floor(Math.random() * ids.length)];
+        state.quiz.targetId = targetId;
+        const poly = document.querySelector(`.qapf-poly[data-id="${targetId}"]`);
+        if (poly) poly.classList.add('quiz-target');
+
+        document.getElementById('quiz-prompt').innerHTML = `Identify the <strong>pulsing red field</strong> on the blind QAPF diagram:`;
+
+        // Build 4 unique choices
+        const choices = [targetId];
+        while (choices.length < 4) {
+          const r = ids[Math.floor(Math.random() * ids.length)];
+          if (!choices.includes(r) && getFieldName(r) !== getFieldName(targetId)) choices.push(r);
+        }
+        choices.sort(() => Math.random() - 0.5);
+
+        document.getElementById('quiz-options').innerHTML = choices.map(cid => `
+          <button onclick="answerBlindQuiz('${cid}', this)" class="w-full text-left px-3 py-2 rounded-lg text-xs font-medium surface hover:border-blue-500 transition flex items-center justify-between">
+            <span>${getFieldName(cid)}</span>
+            <span class="text-[10px] opacity-50 font-mono">Field ${cid}</span>
+          </button>
+        `).join('');
+      } else {
+        // Modal-Math Challenge
+        document.getElementById('qapf-svg').classList.remove('blind-mode');
+        const isLower = Math.random() < 0.3;
+        const rawM = Math.floor(Math.random() * 35) + 5;
+        const rem = 100 - rawM;
+        let rQ = 0, rF = 0, rA = 0, rP = 0;
+        if (!isLower) {
+          rQ = Math.floor(Math.random() * (rem * 0.75));
+          rA = Math.floor(Math.random() * (rem - rQ));
+          rP = rem - rQ - rA;
+        } else {
+          rF = Math.floor(Math.random() * (rem * 0.7)) + 4;
+          rA = Math.floor(Math.random() * (rem - rF));
+          rP = rem - rF - rA;
+        }
+        const norm = normalizeModal(rQ, rA, rP, rF);
+        const targetId = classifyQAPF(norm);
+        state.quiz.targetId = targetId;
+        state.quiz.mathData = { rQ, rA, rP, rF, rawM, norm };
+
+        document.getElementById('quiz-prompt').innerHTML = `
+          <div class="mb-2">Normalize these raw point-count values and <strong>click the correct polygon</strong> on the diamond:</div>
+          <div class="grid grid-cols-4 gap-1.5 text-center tabular-nums text-xs">
+            <div class="surface rounded p-1.5"><div class="text-[10px] opacity-60">${isLower ? 'F' : 'Q'}</div><strong>${isLower ? rF : rQ}%</strong></div>
+            <div class="surface rounded p-1.5"><div class="text-[10px] opacity-60">A</div><strong>${rA}%</strong></div>
+            <div class="surface rounded p-1.5"><div class="text-[10px] opacity-60">P</div><strong>${rP}%</strong></div>
+            <div class="surface rounded p-1.5"><div class="text-[10px] opacity-60">M'</div><strong>${rawM}%</strong></div>
+          </div>
+        `;
+        document.getElementById('quiz-options').innerHTML = `<p class="text-[11px]" style="color: var(--text-muted);">Click directly on any colored field in the QAPF diagram to submit your answer.</p>`;
+      }
+      updateScoreboard();
+    }
+
+    function answerBlindQuiz(chosenId, btn) {
+      if (state.quiz.answered) return;
+      state.quiz.answered = true;
+      state.quiz.total++;
+      const correct = chosenId === state.quiz.targetId;
+      if (correct) { state.quiz.score++; state.quiz.streak++; }
+      else { state.quiz.streak = 0; }
+
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('hidden');
+      fb.style.background = correct ? 'var(--ok-bg)' : 'var(--danger-bg)';
+      fb.style.color = correct ? 'var(--ok-text)' : 'var(--danger-text)';
+      fb.style.border = `1px solid ${correct ? 'var(--ok-border)' : 'var(--danger-border)'}`;
+      fb.innerHTML = correct
+        ? `<strong>Correct!</strong> Field <strong>${state.quiz.targetId}</strong> is <strong>${getFieldName(state.quiz.targetId)}</strong>.`
+        : `<strong>Not quite.</strong> The highlighted polygon is Field <strong>${state.quiz.targetId} (${getFieldName(state.quiz.targetId)})</strong>.`;
+
+      document.getElementById('quiz-next-btn').classList.remove('hidden');
+      updateScoreboard();
+    }
+
+    function handleMathQuizClick(clickedId) {
+      state.quiz.answered = true;
+      state.quiz.total++;
+      const { rQ, rA, rP, rF, norm } = state.quiz.mathData;
+      const correct = clickedId === state.quiz.targetId;
+      if (correct) { state.quiz.score++; state.quiz.streak++; }
+      else { state.quiz.streak = 0; }
+
+      // Plot the exact point on the diamond
+      state.Q = norm.Q; state.A = norm.A; state.P = norm.P; state.F = norm.F;
+      const pt = modalToSVG(norm);
+      document.getElementById('live-pin').setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+      const poly = document.querySelector(`.qapf-poly[data-id="${state.quiz.targetId}"]`);
+      if (poly) poly.classList.add('quiz-target');
+
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('hidden');
+      fb.style.background = correct ? 'var(--ok-bg)' : 'var(--danger-bg)';
+      fb.style.color = correct ? 'var(--ok-text)' : 'var(--danger-text)';
+      fb.style.border = `1px solid ${correct ? 'var(--ok-border)' : 'var(--danger-border)'}`;
+      const qfStr = norm.isLower ? `F = ${norm.F.toFixed(1)}%` : `Q = ${norm.Q.toFixed(1)}%`;
+      fb.innerHTML = `
+        <strong>${correct ? 'Exact hit!' : 'Missed!'}</strong>
+        Normalized: <strong>${qfStr}</strong>, <strong>P/(A+P) = ${norm.pRatio.toFixed(1)}%</strong>
+        → Field <strong>${state.quiz.targetId} (${getFieldName(state.quiz.targetId)})</strong>.
+      `;
+      document.getElementById('quiz-next-btn').classList.remove('hidden');
+      updateScoreboard();
+    }
+
+    function updateScoreboard() {
+      document.getElementById('quiz-score').textContent = `${state.quiz.score} / ${state.quiz.total}`;
+      document.getElementById('quiz-streak').textContent = `🔥 ${state.quiz.streak}`;
+    }
+
+    // =========================================================================
+    // 9. BATCH SAMPLE PLOTTER & SVG / 300-DPI PNG EXPORT
+    // =========================================================================
+    function loadPresetSuite(type) {
+      const box = document.getElementById('batch-input');
+      if (type === 'calc') {
+        box.value = [
+          "CA-1, 4, 2, 94, 0",
+          "CA-2, 14, 10, 76, 0",
+          "CA-3, 28, 16, 56, 0",
+          "CA-4, 34, 31, 35, 0",
+          "CA-5, 38, 48, 14, 0"
+        ].join('\n');
+      } else {
+        box.value = [
+          "ALK-1, 0, 76, 8, 16",
+          "ALK-2, 0, 52, 24, 24",
+          "ALK-3, 0, 22, 48, 30",
+          "ALK-4, 0, 15, 10, 75",
+          "ALK-5, 12, 82, 6, 0"
+        ].join('\n');
+      }
+      plotBatchSamples();
+    }
+
+    function plotBatchSamples() {
+      const lines = document.getElementById('batch-input').value.split('\n').map(l => l.trim()).filter(Boolean);
+      const samples = [];
+      lines.forEach((line, i) => {
+        const parts = line.split(/[\t,]+/).map(s => s.trim());
+        if (parts.length < 4) return;
+        const name = parts[0] || `S${i+1}`;
+        const Q = parseFloat(parts[1]) || 0;
+        const A = parseFloat(parts[2]) || 0;
+        const P = parseFloat(parts[3]) || 0;
+        const F = parseFloat(parts[4]) || 0;
+        const norm = normalizeModal(Q, A, P, F);
+        const fieldId = classifyQAPF(norm);
+        const pt = modalToSVG(norm);
+        samples.push({ name, norm, fieldId, pt });
+      });
+      state.batchSamples = samples;
+      renderBatchPins();
+      renderBatchTable();
+    }
+
+    function renderBatchPins() {
+      const layer = document.getElementById('batch-pins-layer');
+      layer.innerHTML = state.batchSamples.map(s => `
+        <g transform="translate(${s.pt.x.toFixed(1)}, ${s.pt.y.toFixed(1)})">
+          <circle r="7.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.5" />
+          <rect x="10" y="-11" width="${Math.max(38, s.name.length * 8.5 + 12)}" height="22" rx="6" fill="#0B1F3A" fill-opacity="0.9" stroke="#ffffff" stroke-width="1.2" />
+          <text x="${10 + Math.max(38, s.name.length * 8.5 + 12)/2}" y="4" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">${s.name}</text>
+        </g>
+      `).join('');
+    }
+
+    function renderBatchTable() {
+      const wrap = document.getElementById('batch-results-wrap');
+      const body = document.getElementById('batch-results-body');
+      if (!state.batchSamples.length) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      body.innerHTML = state.batchSamples.map(s => `
+        <tr>
+          <td class="py-1.5 px-2.5 font-semibold">${s.name}</td>
+          <td class="py-1.5 px-2 font-mono">${s.fieldId}</td>
+          <td class="py-1.5 px-2.5">${getFieldName(s.fieldId)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function clearBatch() {
+      state.batchSamples = [];
+      document.getElementById('batch-input').value = '';
+      renderBatchPins();
+      renderBatchTable();
+    }
+
+    function exportDiagram(format) {
+      const svg = document.getElementById('qapf-svg');
+      const clone = svg.cloneNode(true);
+      const cs = getComputedStyle(document.documentElement);
+      const bg = cs.getPropertyValue('--svg-bg').trim();
+      const ink = cs.getPropertyValue('--svg-ink').trim();
+      const tick = cs.getPropertyValue('--svg-tick').trim();
+      const polyStroke = cs.getPropertyValue('--svg-stroke').trim();
+
+      // Inline computed CSS variables so standalone SVG/PNG renders crisply
+      clone.setAttribute('width', '1860');
+      clone.setAttribute('height', '1030');
+      clone.querySelector('#svg-bg-rect').setAttribute('fill', bg);
+      clone.querySelectorAll('.qapf-poly').forEach(p => {
+        p.setAttribute('stroke', p.classList.contains('selected') ? ink : polyStroke);
+        p.setAttribute('stroke-width', p.classList.contains('selected') ? '6.5' : '3');
+      });
+      clone.querySelectorAll('.svg-ink-text').forEach(el => el.setAttribute('fill', ink));
+      clone.querySelectorAll('.svg-ink-stroke').forEach(el => el.setAttribute('stroke', ink));
+      clone.querySelectorAll('.svg-tick-text').forEach(el => el.setAttribute('fill', tick));
+      clone.querySelectorAll('.svg-tick-stroke').forEach(el => el.setAttribute('stroke', tick));
+
+      const serializer = new XMLSerializer();
+      const svgStr = serializer.serializeToString(clone);
+      const filename = `GeoTopia-QAPF-${state.rockMode}`;
+
+      if (format === 'svg') {
+        const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        triggerDownload(URL.createObjectURL(blob), `${filename}.svg`);
+      } else {
+        // 300 DPI equivalent high-res PNG (3720 x 2060)
+        const img = new Image();
+        const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 3720;
+          canvas.height = 2060;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          triggerDownload(canvas.toDataURL('image/png'), `${filename}-300dpi.png`);
+        };
+        img.src = url;
+      }
+    }
+
+    function triggerDownload(url, filename) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    // =========================================================================
+    // 10. INITIALIZE ON LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSVGLabels();
+      updatePlotterUI();
+    });
+  </script>
+</body>
+</html>
