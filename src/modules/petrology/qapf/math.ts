@@ -1,5 +1,9 @@
 import { QAPF_FIELDS, QapfField, RockMode } from './dataset';
 
+export type InputMode = 'raw' | 'normalized';
+export type ValidationStatus = 'valid' | 'incomplete' | 'invalid_sum' | 'qf_conflict' | 'empty';
+export type DomainStatus = 'qapf_eligible' | 'ultramafic_excluded';
+
 export interface ModalInput {
   Q: number;
   A: number;
@@ -8,28 +12,50 @@ export interface ModalInput {
   M: number; // Color index M' (0–100)
 }
 
-export interface ClassificationResult {
-  status: 'valid' | 'ultramafic_gate' | 'invalid';
-  reason?: string;
-  half: 'QAP' | 'APF' | 'NONE';
+export interface NormalizedCoordinates {
+  half: 'QAP' | 'APF';
   normQ: number;
   normA: number;
   normP: number;
   normF: number;
-  pRatio: number; // P / (A + P) * 100
+  pRatio: number | null; // null when A + P = 0 (prevents division by zero)
+}
+
+export interface BoundaryDiagnostic {
+  summary: string;
+  explanation: string;
+}
+
+export interface ClassificationResult {
+  // Stage 1–2: Input & Validation
+  inputMode: InputMode;
+  felsicSum: number;
+  totalModalSum: number;
+  validationStatus: ValidationStatus;
+  validationMessage: string | null;
+
+  // Stage 3: Normalized QAPF Coordinates (preserved even when M' >= 90%, null only if uncomputable/invalid)
+  coordinates: NormalizedCoordinates | null;
+
+  // Stage 4: Domain Eligibility (decoupled from coordinate calculation)
+  domainStatus: DomainStatus;
+  domainMessage: string | null;
+
+  // Stage 5–6: Final Classification
+  canClassify: boolean;
   field: QapfField | null;
   rockName: string;
-  nearBoundary: string | null;
+  boundaryDiagnostic: BoundaryDiagnostic | null;
   warnings: string[];
 }
 
-// Spacious, cartographically balanced 1120x760 coordinate system
-export const SVG_W = 1120;
-export const SVG_H = 760;
-export const CX = 560;
-export const CY = 380;
-export const HALF_W = 290;
-export const HALF_H = 310;
+// Larger, balanced 1100x740 coordinate system
+export const SVG_W = 1100;
+export const SVG_H = 740;
+export const CX = 550;
+export const CY = 370;
+export const HALF_W = 310;
+export const HALF_H = 325;
 
 export function qapfToSvg(val: number, pRatio: number): { x: number; y: number } {
   const absV = Math.min(100, Math.max(0, Math.abs(val)));
@@ -62,149 +88,291 @@ export function svgToQapf(x: number, y: number): { Q: number; A: number; P: numb
   return { Q: 0, A, P, F: +absV.toFixed(1) };
 }
 
-export function classifyQapf(input: ModalInput, mode: RockMode): ClassificationResult {
-  const warnings: string[] = [];
+/**
+ * Helper to normalize a raw modal composition to 100%
+ */
+export function normalizeModalInput(input: ModalInput, mode: InputMode): ModalInput {
   const Q = Math.max(0, Number.isFinite(input.Q) ? input.Q : 0);
   const A = Math.max(0, Number.isFinite(input.A) ? input.A : 0);
   const P = Math.max(0, Number.isFinite(input.P) ? input.P : 0);
   const F = Math.max(0, Number.isFinite(input.F) ? input.F : 0);
   const M = Math.min(100, Math.max(0, Number.isFinite(input.M) ? input.M : 0));
 
-  // HARD GATE: IUGS Ultramafic cutoff (M' >= 90%)
-  if (M >= 90) {
+  // Resolve Q-F conflict by keeping the larger component
+  const effQ = Q >= F ? Q : 0;
+  const effF = F > Q ? F : 0;
+
+  if (mode === 'normalized') {
+    const fSum = effQ + A + P + effF;
+    if (fSum <= 0) return { Q: 30, A: 20, P: 50, F: 0, M };
     return {
-      status: 'ultramafic_gate',
-      reason: `Mafic index M' = ${M.toFixed(1)}% (≥ 90%). Per IUGS rules (Le Maitre et al., 2002), QAPF is inapplicable; classify on the Ol–Opx–Cpx or Ol–Px–Hbl ultramafic ternary.`,
-      half: 'NONE',
-      normQ: 0,
-      normA: 0,
-      normP: 0,
-      normF: 0,
-      pRatio: 0,
-      field: null,
-      rockName: 'Ultramafic Rock (Outside QAPF Domain)',
-      nearBoundary: null,
-      warnings: ['Ultramafic gate triggered: QAPF classification suspended.'],
+      Q: +((effQ / fSum) * 100).toFixed(1),
+      A: +((A / fSum) * 100).toFixed(1),
+      P: +((P / fSum) * 100).toFixed(1),
+      F: +((effF / fSum) * 100).toFixed(1),
+      M,
     };
   }
 
-  let effQ = Q;
-  let effF = F;
-  if (Q > 0 && F > 0) {
-    warnings.push('Quartz (Q) and Feldspathoids (F) are mutually exclusive in equilibrium; retaining dominant phase.');
-    if (Q >= F) effF = 0;
-    else effQ = 0;
-  }
+  // Raw mode: scale Q+A+P+F+M to 100%
+  const total = effQ + A + P + effF + M;
+  if (total <= 0) return { Q: 26, A: 17, P: 43, F: 0, M: 14 };
+  return {
+    Q: +((effQ / total) * 100).toFixed(1),
+    A: +((A / total) * 100).toFixed(1),
+    P: +((P / total) * 100).toFixed(1),
+    F: +((effF / total) * 100).toFixed(1),
+    M: +((M / total) * 100).toFixed(1),
+  };
+}
 
-  const totalFelsic = effQ + A + P + effF;
-  if (totalFelsic <= 0) {
+/**
+ * 7-Stage Authoritative IUGS QAPF Engine (Streckeisen 1976; Le Maitre et al. 2002)
+ */
+export function classifyQapf(
+  input: ModalInput,
+  rockMode: RockMode,
+  inputMode: InputMode = 'raw'
+): ClassificationResult {
+  const warnings: string[] = [];
+
+  // Stage 1: Sanitize numeric values
+  const Q = Math.max(0, Number.isFinite(input.Q) ? input.Q : 0);
+  const A = Math.max(0, Number.isFinite(input.A) ? input.A : 0);
+  const P = Math.max(0, Number.isFinite(input.P) ? input.P : 0);
+  const F = Math.max(0, Number.isFinite(input.F) ? input.F : 0);
+  const M = Math.min(100, Math.max(0, Number.isFinite(input.M) ? input.M : 0));
+
+  const felsicSum = +(Q + A + P + F).toFixed(2);
+  const totalModalSum = +(felsicSum + M).toFixed(2);
+
+  // Stage 4 (evaluated independently so UI always knows M' domain status)
+  const domainStatus: DomainStatus = M >= 90 ? 'ultramafic_excluded' : 'qapf_eligible';
+  const domainMessage =
+    domainStatus === 'ultramafic_excluded'
+      ? `Mafic index M' = ${M.toFixed(1)}% (≥ 90.0%). Per IUGS rules (Le Maitre et al., 2002), QAPF classification is suspended; classify on the Ol–Opx–Cpx or Ol–Px–Hbl ultramafic ternary.`
+      : null;
+
+  // Stage 2: Strict Input Validation
+  if (Q > 0 && F > 0) {
     return {
-      status: 'invalid',
-      reason: 'Sum of felsic minerals (Q + A + P + F) is 0%. Enter positive modal percentages to classify.',
-      half: 'NONE',
-      normQ: 0,
-      normA: 0,
-      normP: 0,
-      normF: 0,
-      pRatio: 0,
+      inputMode,
+      felsicSum,
+      totalModalSum,
+      validationStatus: 'qf_conflict',
+      validationMessage: `Quartz (${Q}%) and Feldspathoids (${F}%) cannot coexist in equilibrium QAPF modal classification. Set either Q or F to 0%.`,
+      coordinates: null,
+      domainStatus,
+      domainMessage,
+      canClassify: false,
       field: null,
-      rockName: 'Insufficient Modal Data',
-      nearBoundary: null,
+      rockName: 'Invalid Composition (Q–F Conflict)',
+      boundaryDiagnostic: null,
       warnings,
     };
   }
 
-  const normQ = (effQ / totalFelsic) * 100;
-  const normA = (A / totalFelsic) * 100;
-  const normP = (P / totalFelsic) * 100;
-  const normF = (effF / totalFelsic) * 100;
-  const apSum = normA + normP;
-  const pRatio = apSum > 1e-9 ? (normP / apSum) * 100 : 50;
+  if (felsicSum <= 0) {
+    return {
+      inputMode,
+      felsicSum,
+      totalModalSum,
+      validationStatus: 'empty',
+      validationMessage: 'Felsic total (Q + A + P + F) is 0%. Enter positive modal percentages to compute QAPF coordinates.',
+      coordinates: null,
+      domainStatus,
+      domainMessage,
+      canClassify: false,
+      field: null,
+      rockName: domainStatus === 'ultramafic_excluded' ? 'Ultramafic Rock (Outside QAPF)' : 'No Felsic Data',
+      boundaryDiagnostic: null,
+      warnings,
+    };
+  }
 
-  let fieldId = '3b';
+  if (inputMode === 'raw' && (felsicSum > 100.05 || totalModalSum > 100.05)) {
+    const excess = (totalModalSum - 100).toFixed(1);
+    return {
+      inputMode,
+      felsicSum,
+      totalModalSum,
+      validationStatus: 'invalid_sum',
+      validationMessage: `Physically impossible modal total: Q+A+P+F = ${felsicSum.toFixed(1)}% and Q+A+P+F+M' = ${totalModalSum.toFixed(1)}% (+${excess}% over 100%). Reduce inputs or click Normalize.`,
+      coordinates: null,
+      domainStatus,
+      domainMessage,
+      canClassify: false,
+      field: null,
+      rockName: 'Invalid Modal Total (> 100%)',
+      boundaryDiagnostic: null,
+      warnings,
+    };
+  }
+
+  if (inputMode === 'normalized' && Math.abs(felsicSum - 100) > 0.2) {
+    return {
+      inputMode,
+      felsicSum,
+      totalModalSum,
+      validationStatus: felsicSum > 100 ? 'invalid_sum' : 'incomplete',
+      validationMessage: `Normalized QAPF mode requires Q + A + P + F = 100% (currently ${felsicSum.toFixed(1)}%). Click Normalize to rescale.`,
+      coordinates: null,
+      domainStatus,
+      domainMessage,
+      canClassify: false,
+      field: null,
+      rockName: 'Unnormalized QAPF Coordinates',
+      boundaryDiagnostic: null,
+      warnings,
+    };
+  }
+
+  // Raw mode with total < 100% is scientifically valid (remainder = accessory/unaccounted phases)
+  let validationStatus: ValidationStatus = 'valid';
+  let validationMessage: string | null = null;
+  if (inputMode === 'raw' && totalModalSum < 99.9) {
+    validationStatus = 'incomplete';
+    const rem = (100 - totalModalSum).toFixed(1);
+    validationMessage = `Modal sum is ${totalModalSum.toFixed(1)}% (${rem}% accessory or unaccounted). Felsic minerals (Q+A+P+F = ${felsicSum.toFixed(1)}%) are re-normalized to 100% for QAPF plotting.`;
+  }
+
+  // Stage 3: Coordinate Normalization (ALWAYS computed for valid felsic input, even if M' >= 90%)
+  const normQ = (Q / felsicSum) * 100;
+  const normA = (A / felsicSum) * 100;
+  const normP = (P / felsicSum) * 100;
+  const normF = (F / felsicSum) * 100;
+  const apSum = normA + normP;
+  const pRatio = apSum > 1e-9 ? (normP / apSum) * 100 : null;
   const half: 'QAP' | 'APF' = normF > 0 ? 'APF' : 'QAP';
 
-  if (half === 'QAP') {
-    if (normQ > 90) fieldId = '1a';
-    else if (normQ > 60) fieldId = '1b';
-    else if (normQ >= 20) {
-      if (pRatio <= 10) fieldId = '2';
-      else if (pRatio <= 35) fieldId = '3a';
-      else if (pRatio <= 65) fieldId = '3b';
-      else if (pRatio <= 90) fieldId = '4';
-      else fieldId = '5';
-    } else if (normQ >= 5) {
-      if (pRatio <= 10) fieldId = '6*';
-      else if (pRatio <= 35) fieldId = '7*';
-      else if (pRatio <= 65) fieldId = '8*';
-      else if (pRatio <= 90) fieldId = '9*';
-      else fieldId = '10*';
-    } else {
-      if (pRatio <= 10) fieldId = '6';
-      else if (pRatio <= 35) fieldId = '7';
-      else if (pRatio <= 65) fieldId = '8';
-      else if (pRatio <= 90) fieldId = '9';
-      else fieldId = '10';
-    }
-  } else {
-    if (normF > 60) fieldId = '15';
-    else if (normF >= 10) {
-      if (pRatio <= 10) fieldId = '11';
-      else if (pRatio <= 50) fieldId = '12';
-      else if (pRatio <= 90) fieldId = '13';
-      else fieldId = '14';
-    } else {
-      if (pRatio <= 10) fieldId = "6'";
-      else if (pRatio <= 35) fieldId = "7'";
-      else if (pRatio <= 65) fieldId = "8'";
-      else if (pRatio <= 90) fieldId = "9'";
-      else fieldId = "10'";
-    }
-  }
-
-  // Detect boundary-adjacent compositions (within ±1.5% of an IUGS boundary)
-  const nearParts: string[] = [];
-  if (half === 'QAP') {
-    for (const b of [5, 20, 60, 90]) {
-      if (Math.abs(normQ - b) <= 1.5) nearParts.push(`Q = ${b}%`);
-    }
-    if (normQ <= 60) {
-      for (const p of [10, 35, 65, 90]) {
-        if (Math.abs(pRatio - p) <= 1.5) nearParts.push(`P/(A+P) = ${p}%`);
-      }
-    }
-  } else {
-    for (const b of [10, 60]) {
-      if (Math.abs(normF - b) <= 1.5) nearParts.push(`F = ${b}%`);
-    }
-    const pBounds = normF >= 10 ? [10, 50, 90] : [10, 35, 65, 90];
-    if (normF <= 60) {
-      for (const p of pBounds) {
-        if (Math.abs(pRatio - p) <= 1.5) nearParts.push(`P/(A+P) = ${p}%`);
-      }
-    }
-  }
-
-  const field = QAPF_FIELDS.find((f) => f.id === fieldId) || null;
-  let rockName = field ? (mode === 'plutonic' ? field.plutonicName : field.volcanicName) : 'Unclassified';
-
-  if (fieldId === '10' && mode === 'plutonic' && M < 10) {
-    rockName = "Anorthosite (Field 10, M' < 10%)";
-  } else if (fieldId === '5' && mode === 'plutonic' && M < 10) {
-    warnings.push("M' < 10% in Field 5: Leucocratic sodic tonalite is termed Trondhjemite.");
-  }
-
-  return {
-    status: 'valid',
+  const coordinates: NormalizedCoordinates = {
     half,
     normQ,
     normA,
     normP,
     normF,
     pRatio,
+  };
+
+  // Stage 4 Gate: Suppress QAPF field classification if M' >= 90%, while PRESERVING calculated coordinates
+  if (domainStatus === 'ultramafic_excluded') {
+    return {
+      inputMode,
+      felsicSum,
+      totalModalSum,
+      validationStatus,
+      validationMessage,
+      coordinates,
+      domainStatus,
+      domainMessage,
+      canClassify: false,
+      field: null,
+      rockName: 'Ultramafic Rock (Outside QAPF Domain)',
+      boundaryDiagnostic: null,
+      warnings,
+    };
+  }
+
+  // Stage 5: IUGS Field Classification
+  let fieldId = '3b';
+  const effP = pRatio ?? 50; // Only used when Q <= 60 or F <= 60; if Q > 60 or F > 60, pRatio is irrelevant
+
+  if (half === 'QAP') {
+    if (normQ > 90) fieldId = '1a';
+    else if (normQ > 60) fieldId = '1b';
+    else if (normQ >= 20) {
+      if (effP <= 10) fieldId = '2';
+      else if (effP <= 35) fieldId = '3a';
+      else if (effP <= 65) fieldId = '3b';
+      else if (effP <= 90) fieldId = '4';
+      else fieldId = '5';
+    } else if (normQ >= 5) {
+      if (effP <= 10) fieldId = '6*';
+      else if (effP <= 35) fieldId = '7*';
+      else if (effP <= 65) fieldId = '8*';
+      else if (effP <= 90) fieldId = '9*';
+      else fieldId = '10*';
+    } else {
+      if (effP <= 10) fieldId = '6';
+      else if (effP <= 35) fieldId = '7';
+      else if (effP <= 65) fieldId = '8';
+      else if (effP <= 90) fieldId = '9';
+      else fieldId = '10';
+    }
+  } else {
+    if (normF > 60) fieldId = '15';
+    else if (normF >= 10) {
+      if (effP <= 10) fieldId = '11';
+      else if (effP <= 50) fieldId = '12';
+      else if (effP <= 90) fieldId = '13';
+      else fieldId = '14';
+    } else {
+      if (effP <= 10) fieldId = "6'";
+      else if (effP <= 35) fieldId = "7'";
+      else if (effP <= 65) fieldId = "8'";
+      else if (effP <= 90) fieldId = "9'";
+      else fieldId = "10'";
+    }
+  }
+
+  // Stage 6: Explicit Boundary Proximity Diagnostic
+  const nearBoundaries: string[] = [];
+  if (half === 'QAP') {
+    for (const b of [5, 20, 60, 90]) {
+      const diff = Math.abs(normQ - b);
+      if (diff <= 1.5) nearBoundaries.push(`Q = ${b}% (Δ ${diff.toFixed(1)}%)`);
+    }
+    if (normQ <= 60 && pRatio !== null) {
+      for (const p of [10, 35, 65, 90]) {
+        const diff = Math.abs(pRatio - p);
+        if (diff <= 1.5) nearBoundaries.push(`P/(A+P) = ${p}% (Δ ${diff.toFixed(1)}%)`);
+      }
+    }
+  } else {
+    for (const b of [10, 60]) {
+      const diff = Math.abs(normF - b);
+      if (diff <= 1.5) nearBoundaries.push(`F = ${b}% (Δ ${diff.toFixed(1)}%)`);
+    }
+    const pBounds = normF >= 10 ? [10, 50, 90] : [10, 35, 65, 90];
+    if (normF <= 60 && pRatio !== null) {
+      for (const p of pBounds) {
+        const diff = Math.abs(pRatio - p);
+        if (diff <= 1.5) nearBoundaries.push(`P/(A+P) = ${p}% (Δ ${diff.toFixed(1)}%)`);
+      }
+    }
+  }
+
+  const boundaryDiagnostic: BoundaryDiagnostic | null =
+    nearBoundaries.length > 0
+      ? {
+          summary: `Near ${nearBoundaries.join(' and ')}`,
+          explanation:
+            'Modal point-counting typically carries ±1–2% analytical uncertainty; small variations across this boundary will shift the assigned IUGS field.',
+        }
+      : null;
+
+  const field = QAPF_FIELDS.find((f) => f.id === fieldId) || null;
+  let rockName = field ? (rockMode === 'plutonic' ? field.plutonicName : field.volcanicName) : 'Unclassified';
+
+  if (fieldId === '10' && rockMode === 'plutonic' && M < 10) {
+    rockName = "Anorthosite (Field 10, M' < 10%)";
+  } else if (fieldId === '5' && rockMode === 'plutonic' && M < 10) {
+    warnings.push("M' < 10% in Field 5: Leucocratic sodic tonalite is termed Trondhjemite.");
+  }
+
+  return {
+    inputMode,
+    felsicSum,
+    totalModalSum,
+    validationStatus,
+    validationMessage,
+    coordinates,
+    domainStatus,
+    domainMessage,
+    canClassify: true,
     field,
     rockName,
-    nearBoundary: nearParts.length > 0 ? `Boundary-adjacent (${nearParts.join(', ')})` : null,
+    boundaryDiagnostic,
     warnings,
   };
 }

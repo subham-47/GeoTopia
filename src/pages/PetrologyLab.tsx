@@ -17,7 +17,7 @@ const PETROLOGY_MODULES: PetrologyModule[] = [
     title: 'QAPF Classification',
     subtitle: 'Streckeisen (1976) · Le Maitre et al. (2002)',
     description:
-      'Interactive plutonic & volcanic modal classification workstation with M\' ≥ 90% ultramafic gate, layered vector labeling, zoom/pan, strict CSV batch validation, and publication exports.',
+      'Interactive plutonic & volcanic modal classification workstation with strict modal accounting, M\' ≥ 90% ultramafic gate, boundary diagnostics, zoom/pan, and publication exports.',
     status: 'live',
     tag: 'Modal · IUGS',
   },

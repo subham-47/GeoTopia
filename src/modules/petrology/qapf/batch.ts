@@ -83,8 +83,14 @@ export function parseBatchCsv(text: string, mode: RockMode): BatchParseOutput {
 
     const result = classifyQapf(
       { Q: pQ.value, A: pA.value, P: pP.value, F: pF.value, M: pM.value },
-      mode
+      mode,
+      'raw'
     );
+
+    if (result.validationStatus === 'invalid_sum' || result.validationStatus === 'qf_conflict') {
+      errors.push({ rowNumber, raw: rawLine, message: result.validationMessage || 'Invalid modal composition' });
+      continue;
+    }
 
     rows.push({
       rowNumber,
@@ -102,7 +108,7 @@ export function parseBatchCsv(text: string, mode: RockMode): BatchParseOutput {
 }
 
 export function exportBatchToCsv(rows: BatchRow[]): void {
-  const header = ['Sample', 'Q_raw', 'A_raw', 'P_raw', 'F_raw', 'M_index', 'Q_norm', 'A_norm', 'P_norm', 'F_norm', 'P_Ratio', 'Field', 'Rock_Name', 'Status'];
+  const header = ['Sample', 'Q_raw', 'A_raw', 'P_raw', 'F_raw', 'M_index', 'Q_norm', 'A_norm', 'P_norm', 'F_norm', 'P_Ratio', 'Field', 'Rock_Name', 'Domain'];
   const escapeCsv = (val: string | number) => {
     const str = String(val);
     return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
@@ -114,14 +120,16 @@ export function exportBatchToCsv(rows: BatchRow[]): void {
     r.P,
     r.F,
     r.M,
-    r.result.normQ.toFixed(1),
-    r.result.normA.toFixed(1),
-    r.result.normP.toFixed(1),
-    r.result.normF.toFixed(1),
-    r.result.pRatio.toFixed(1),
+    r.result.coordinates ? r.result.coordinates.normQ.toFixed(1) : '-',
+    r.result.coordinates ? r.result.coordinates.normA.toFixed(1) : '-',
+    r.result.coordinates ? r.result.coordinates.normP.toFixed(1) : '-',
+    r.result.coordinates ? r.result.coordinates.normF.toFixed(1) : '-',
+    r.result.coordinates?.pRatio !== null && r.result.coordinates?.pRatio !== undefined
+      ? r.result.coordinates.pRatio.toFixed(1)
+      : '-',
     r.result.field?.number ?? '-',
     r.result.rockName,
-    r.result.status,
+    r.result.domainStatus,
   ].map(escapeCsv).join(','));
 
   const csvContent = [header.join(','), ...body].join('\n');

@@ -4,7 +4,7 @@ import { QAPF_FIELDS, QapfField, RockMode } from './dataset';
 import { SVG_H, SVG_W, qapfToSvg, svgToQapf } from './math';
 import { BatchRow } from './batch';
 
-export type LabelLayerMode = 'full' | 'numbers' | 'clean';
+export type LabelLayerMode = 'full' | 'numbers' | 'none';
 
 interface QapfSvgProps {
   svgRef: React.RefObject<SVGSVGElement | null>;
@@ -62,7 +62,6 @@ export default function QapfSvg({
     setPan({ x: 0, y: 0 });
   };
 
-  // Compute dynamic viewBox for crisp vector zoom & pan
   const vbW = SVG_W / zoom;
   const vbH = SVG_H / zoom;
   const vbX = (SVG_W - vbW) / 2 - pan.x;
@@ -78,38 +77,36 @@ export default function QapfSvg({
   const inkPrimary = isDark ? '#F1F5F9' : '#18181B';
   const inkSecondary = isDark ? '#94A3B8' : '#52525B';
   const inkSubtle = isDark ? '#64748B' : '#71717A';
-  const boundaryInternal = isDark ? 'rgba(226, 232, 240, 0.24)' : 'rgba(24, 24, 27, 0.24)';
-  const boundaryOuter = isDark ? 'rgba(226, 232, 240, 0.72)' : '#18181B';
-  const leaderStroke = isDark ? 'rgba(148, 163, 184, 0.45)' : 'rgba(82, 82, 91, 0.45)';
+  const boundaryInternal = isDark ? 'rgba(226, 232, 240, 0.28)' : 'rgba(24, 24, 27, 0.28)';
+  const boundaryOuter = isDark ? 'rgba(226, 232, 240, 0.78)' : '#18181B';
+  const leaderStroke = isDark ? 'rgba(148, 163, 184, 0.65)' : 'rgba(63, 63, 70, 0.62)';
   const accentCyan = isDark ? '#38BDF8' : '#0284C7';
 
-  const effectiveLabels: LabelLayerMode = blindMode ? 'clean' : labelMode;
+  const effectiveLabels: LabelLayerMode = blindMode ? 'none' : labelMode;
 
   return (
     <div className="relative flex h-full w-full items-center justify-center overflow-hidden select-none">
-      {/* Compact Scientific Hover Preview (Top-Left) */}
+      {/* Unambiguous Cursor-Hover Readout (never confused with plotted classification) */}
       {hoveredField && !blindMode && (
         <div
-          className={`pointer-events-none absolute left-4 top-3 z-10 flex items-center gap-2.5 rounded-lg border px-3 py-1.5 text-xs backdrop-blur-md ${
+          className={`pointer-events-none absolute left-4 top-3 z-10 flex items-center gap-2 rounded-md border px-2.5 py-1 text-[11px] backdrop-blur-md ${
             isDark
-              ? 'border-[#1F2633] bg-[#11151E]/95 text-[#F1F5F9]'
-              : 'border-[#E2E0D8] bg-white/95 text-[#18181B] shadow-sm'
+              ? 'border-[#1F2633] bg-[#11151E]/90 text-[#CBD5E1]'
+              : 'border-[#E2E0D8] bg-white/95 text-[#3F3F46] shadow-sm'
           }`}
         >
-          <span className="font-mono text-[11px] font-semibold" style={{ color: accentCyan }}>
+          <span className="font-mono text-[10px] uppercase tracking-wider opacity-60">Cursor</span>
+          <span className="font-mono font-semibold" style={{ color: accentCyan }}>
             Field {hoveredField.number}
           </span>
-          <span className="h-3 w-px bg-current opacity-20" />
+          <span className="opacity-30">·</span>
           <span className="font-medium">
             {mode === 'plutonic' ? hoveredField.plutonicName : hoveredField.volcanicName}
-          </span>
-          <span className="hidden font-mono text-[10px] opacity-60 sm:inline">
-            P/(A+P) {hoveredField.pRatioRange}
           </span>
         </div>
       )}
 
-      {/* Floating Zoom / View Instrument Controls (Bottom-Left) */}
+      {/* Floating Zoom / Fit Controls */}
       <div
         className={`absolute bottom-3 left-4 z-10 flex items-center gap-1 rounded-lg border p-1 ${
           isDark
@@ -138,13 +135,13 @@ export default function QapfSvg({
         <button
           onClick={resetView}
           className="rounded px-2 py-1 font-mono text-[10px] transition hover:bg-white/10"
-          title="Fit Diagram to Viewport (R)"
+          title="Fit Diagram to Viewport"
         >
           <Maximize2 className="h-3.5 w-3.5" />
         </button>
       </div>
 
-      {/* Subtle Citation Watermark (Bottom-Right) */}
+      {/* Subtle Reference Footer */}
       <div
         className={`pointer-events-none absolute bottom-3 right-4 hidden font-mono text-[10px] md:block ${
           isDark ? 'text-[#475569]' : 'text-[#A1A1AA]'
@@ -193,7 +190,7 @@ export default function QapfSvg({
           setHoveredField(null);
         }}
       >
-        {/* LAYER 1: Restrained Classification Polygons */}
+        {/* LAYER 1: Classification Polygons */}
         <g id="layer-polygons">
           {QAPF_FIELDS.map((field) => {
             const pts = field.polygon
@@ -211,8 +208,8 @@ export default function QapfSvg({
                 points={pts}
                 fill={isDark ? field.darkFill : field.lightFill}
                 stroke={isActive ? accentCyan : boundaryInternal}
-                strokeWidth={isActive ? 2.2 : isHovered ? 1.5 : 0.85}
-                fillOpacity={isActive ? 1 : isHovered ? 0.92 : 0.85}
+                strokeWidth={isActive ? 2.4 : isHovered ? 1.6 : 0.9}
+                fillOpacity={isActive ? 1 : isHovered ? 0.92 : 0.86}
                 className="cursor-pointer transition-opacity duration-150"
                 onMouseEnter={() => setHoveredField(field)}
                 onClick={(e) => {
@@ -230,7 +227,7 @@ export default function QapfSvg({
             points={`${Q_TOP.x},${Q_TOP.y} ${P_RIGHT.x},${P_RIGHT.y} ${F_BOT.x},${F_BOT.y} ${A_LEFT.x},${A_LEFT.y}`}
             fill="none"
             stroke={boundaryOuter}
-            strokeWidth={1.7}
+            strokeWidth={1.8}
           />
           <line
             x1={A_LEFT.x}
@@ -238,23 +235,23 @@ export default function QapfSvg({
             x2={P_RIGHT.x}
             y2={P_RIGHT.y}
             stroke={boundaryOuter}
-            strokeWidth={1.4}
+            strokeWidth={1.5}
           />
         </g>
 
-        {/* LAYER 3: Reference Ticks (Uncluttered Positions) */}
+        {/* LAYER 3: Percentage Reference Ticks */}
         <g id="layer-ticks" className="pointer-events-none">
           {[90, 60, 20, -60].map((val) => {
             const pt = qapfToSvg(val, 0);
             return (
               <g key={val}>
-                <line x1={pt.x - 7} y1={pt.y} x2={pt.x} y2={pt.y} stroke={inkSubtle} strokeWidth={1} />
+                <line x1={pt.x - 8} y1={pt.y} x2={pt.x} y2={pt.y} stroke={inkSecondary} strokeWidth={1.1} />
                 <text
-                  x={pt.x - 11}
+                  x={pt.x - 12}
                   y={pt.y + 3.5}
                   textAnchor="end"
-                  fill={inkSubtle}
-                  fontSize="10"
+                  fill={inkSecondary}
+                  fontSize="10.5"
                   fontFamily="IBM Plex Mono, monospace"
                 >
                   {Math.abs(val)}%
@@ -262,30 +259,16 @@ export default function QapfSvg({
               </g>
             );
           })}
-          {/* P/(A+P) reference ticks along Q=60% and F=60% */}
-          {[10, 35, 65, 90].map((p) => {
-            const pt = qapfToSvg(20, p);
-            return (
-              <circle
-                key={`p-${p}`}
-                cx={pt.x}
-                cy={pt.y}
-                r={1.6}
-                fill={inkSubtle}
-                opacity={0.7}
-              />
-            );
-          })}
         </g>
 
-        {/* LAYER 4: Internal Field Numbers & Names (Zero-Collision Geometry) */}
-        {effectiveLabels !== 'clean' && (
+        {/* LAYER 4: Internal Field Labels (Larger, High-Legibility) */}
+        {effectiveLabels !== 'none' && (
           <g id="layer-internal-labels" className="pointer-events-none">
             {QAPF_FIELDS.filter((f) => !f.calloutSide).map((field) => {
               const pos = qapfToSvg(field.labelPos[0], field.labelPos[1]);
               const isActive = activeFieldId === field.id;
-              const isThinBand = Math.abs(field.labelPos[0]) <= 3; // Q = 0–5% (15.5px tall)
-              const isMediumBand = field.labelPos[0] === -5; // F = 0–10% (31px tall)
+              const isThinBand = Math.abs(field.labelPos[0]) <= 3;
+              const isMediumBand = field.labelPos[0] === -5;
               const nameText = mode === 'plutonic' ? field.shortPlutonic : field.shortVolcanic;
               const lines = nameText.split('\n');
 
@@ -294,10 +277,10 @@ export default function QapfSvg({
                   <text
                     key={`num-${field.id}`}
                     x={pos.x}
-                    y={pos.y + 3.5}
+                    y={pos.y + 4}
                     textAnchor="middle"
                     fill={isActive ? accentCyan : inkPrimary}
-                    fontSize={isThinBand ? '9.5' : '11.5'}
+                    fontSize={isThinBand ? '10' : '12.5'}
                     fontWeight="600"
                     fontFamily="IBM Plex Mono, monospace"
                   >
@@ -306,20 +289,19 @@ export default function QapfSvg({
                 );
               }
 
-              // Thin Q=0-5% strip (15.5px tall): Crisp single-line "7  Syenite"
               if (isThinBand) {
                 return (
                   <text
                     key={`lbl-${field.id}`}
                     x={pos.x}
-                    y={pos.y + 3.2}
+                    y={pos.y + 3.5}
                     textAnchor="middle"
                     fill={isActive ? accentCyan : inkPrimary}
-                    fontSize="9.2"
+                    fontSize="9.8"
                     fontWeight="600"
                     fontFamily="Inter, Manrope, system-ui, sans-serif"
                   >
-                    <tspan fill={inkSecondary} fontFamily="IBM Plex Mono, monospace" fontSize="8.5">
+                    <tspan fill={inkSecondary} fontFamily="IBM Plex Mono, monospace" fontSize="9">
                       {field.number}{' '}
                     </tspan>
                     {lines.join(' ')}
@@ -327,7 +309,6 @@ export default function QapfSvg({
                 );
               }
 
-              // Medium F=0-10% strip (31px tall): Compact 2-line label
               if (isMediumBand) {
                 return (
                   <text
@@ -336,18 +317,18 @@ export default function QapfSvg({
                     y={pos.y - 2}
                     textAnchor="middle"
                     fill={isActive ? accentCyan : inkPrimary}
-                    fontSize="8.8"
+                    fontSize="9.5"
                     fontWeight="600"
                     fontFamily="Inter, Manrope, system-ui, sans-serif"
                   >
                     <tspan x={pos.x} dy="0">
-                      <tspan fill={inkSecondary} fontFamily="IBM Plex Mono, monospace" fontSize="8">
+                      <tspan fill={inkSecondary} fontFamily="IBM Plex Mono, monospace" fontSize="8.5">
                         {field.number}{' '}
                       </tspan>
                       {lines[0]}
                     </tspan>
                     {lines[1] && (
-                      <tspan x={pos.x} dy="10.2">
+                      <tspan x={pos.x} dy="11">
                         {lines[1]}
                       </tspan>
                     )}
@@ -355,16 +336,15 @@ export default function QapfSvg({
                 );
               }
 
-              // Spacious fields (1b, 3a, 3b, 4, 7*, 8*, 9*, 12, 13, 15): Separated number + name hierarchy
-              const nameSize = field.id === '15' || field.id === '1b' ? 11 : 10;
+              const nameSize = field.id === '15' ? 12 : field.id === '1b' ? 11.5 : 11;
               return (
                 <g key={`lbl-${field.id}`}>
                   <text
                     x={pos.x}
-                    y={pos.y - (lines.length > 1 ? 10 : 6)}
+                    y={pos.y - (lines.length > 1 ? 11 : 7)}
                     textAnchor="middle"
                     fill={isActive ? accentCyan : inkSecondary}
-                    fontSize="9"
+                    fontSize="9.5"
                     fontWeight="600"
                     fontFamily="IBM Plex Mono, monospace"
                   >
@@ -372,7 +352,7 @@ export default function QapfSvg({
                   </text>
                   <text
                     x={pos.x}
-                    y={pos.y + (lines.length > 1 ? 3 : 7)}
+                    y={pos.y + (lines.length > 1 ? 3 : 8)}
                     textAnchor="middle"
                     fill={inkPrimary}
                     fontSize={nameSize}
@@ -391,15 +371,15 @@ export default function QapfSvg({
           </g>
         )}
 
-        {/* LAYER 5: Controlled Elbow-Routed External Callouts (Min 32px Spacing) */}
-        {effectiveLabels !== 'clean' && (
+        {/* LAYER 5: Higher-Contrast External Elbow Callouts */}
+        {effectiveLabels !== 'none' && (
           <g id="layer-external-callouts" className="pointer-events-none">
             {QAPF_FIELDS.filter((f) => f.calloutSide && f.calloutY !== undefined).map((field) => {
               const anchor = qapfToSvg(field.labelPos[0], field.labelPos[1]);
               const isLeft = field.calloutSide === 'left';
               const targetY = field.calloutY!;
-              const endX = isLeft ? 210 : 910;
-              const elbowX = isLeft ? Math.min(anchor.x - 18, endX + 36) : Math.max(anchor.x + 18, endX - 36);
+              const endX = isLeft ? 185 : 915;
+              const elbowX = isLeft ? Math.min(anchor.x - 16, endX + 34) : Math.max(anchor.x + 16, endX - 34);
               const textX = isLeft ? endX - 8 : endX + 8;
               const isActive = activeFieldId === field.id;
               const labelText =
@@ -415,28 +395,28 @@ export default function QapfSvg({
                     d={`M ${anchor.x.toFixed(1)},${anchor.y.toFixed(1)} L ${elbowX.toFixed(1)},${targetY.toFixed(1)} L ${endX.toFixed(1)},${targetY.toFixed(1)}`}
                     fill="none"
                     stroke={isActive ? accentCyan : leaderStroke}
-                    strokeWidth={isActive ? 1.4 : 0.9}
+                    strokeWidth={isActive ? 1.6 : 1.15}
                   />
                   <circle
                     cx={anchor.x}
                     cy={anchor.y}
-                    r={isActive ? 2.6 : 1.8}
+                    r={isActive ? 3 : 2.1}
                     fill={isActive ? accentCyan : inkSecondary}
                   />
                   <text
                     x={textX}
-                    y={targetY + 3.5}
+                    y={targetY + 4}
                     textAnchor={isLeft ? 'end' : 'start'}
                     fill={isActive ? accentCyan : inkPrimary}
-                    fontSize="11"
-                    fontWeight={isActive ? '600' : '500'}
+                    fontSize="11.5"
+                    fontWeight={isActive ? '700' : '500'}
                     fontFamily="Inter, Manrope, system-ui, sans-serif"
                   >
                     {effectiveLabels === 'full' && (
                       <tspan
                         fill={isActive ? accentCyan : inkSecondary}
                         fontFamily="IBM Plex Mono, monospace"
-                        fontSize="10"
+                        fontSize="10.5"
                         fontWeight="600"
                       >
                         {field.number}{' '}
@@ -450,29 +430,29 @@ export default function QapfSvg({
           </g>
         )}
 
-        {/* LAYER 6: Clean Apex Badges (Q, A, P, F) */}
+        {/* LAYER 6: Apex Badges */}
         <g id="layer-apices" className="pointer-events-none">
           {[
-            { code: 'Q', name: 'Quartz', x: Q_TOP.x, y: Q_TOP.y - 26, dx: 20, anchor: 'start' as const },
-            { code: 'F', name: 'Feldspathoids', x: F_BOT.x, y: F_BOT.y + 26, dx: 20, anchor: 'start' as const },
-            { code: 'A', name: 'Alkali Feldspar', x: A_LEFT.x - 26, y: A_LEFT.y, dx: -20, anchor: 'end' as const },
-            { code: 'P', name: 'Plagioclase', x: P_RIGHT.x + 26, y: P_RIGHT.y, dx: 20, anchor: 'start' as const },
+            { code: 'Q', name: 'Quartz', x: Q_TOP.x, y: Q_TOP.y - 24, dx: 20, anchor: 'start' as const },
+            { code: 'F', name: 'Feldspathoids', x: F_BOT.x, y: F_BOT.y + 24, dx: 20, anchor: 'start' as const },
+            { code: 'A', name: 'Alkali Feldspar', x: A_LEFT.x - 24, y: A_LEFT.y, dx: -20, anchor: 'end' as const },
+            { code: 'P', name: 'Plagioclase', x: P_RIGHT.x + 24, y: P_RIGHT.y, dx: 20, anchor: 'start' as const },
           ].map((apex) => (
             <g key={apex.code}>
               <circle
                 cx={apex.x}
                 cy={apex.y}
-                r={13}
+                r={13.5}
                 fill={isDark ? '#11151E' : '#18181B'}
                 stroke={isDark ? '#475569' : '#18181B'}
-                strokeWidth={1.4}
+                strokeWidth={1.5}
               />
               <text
                 x={apex.x}
                 y={apex.y + 4.5}
                 textAnchor="middle"
                 fill="#F8FAFC"
-                fontSize="12"
+                fontSize="12.5"
                 fontWeight="700"
                 fontFamily="IBM Plex Mono, monospace"
               >
@@ -480,10 +460,10 @@ export default function QapfSvg({
               </text>
               <text
                 x={apex.x + apex.dx}
-                y={apex.y + 4}
+                y={apex.y + 4.5}
                 textAnchor={apex.anchor}
                 fill={inkPrimary}
-                fontSize="12"
+                fontSize="12.5"
                 fontWeight="700"
                 fontFamily="Inter, Manrope, system-ui, sans-serif"
               >
@@ -496,9 +476,10 @@ export default function QapfSvg({
         {/* LAYER 7: Batch Sample Points */}
         <g id="layer-batch" className="pointer-events-none">
           {batchRows.map((row) => {
-            if (row.result.status !== 'valid') return null;
-            const val = row.result.half === 'APF' ? -row.result.normF : row.result.normQ;
-            const pt = qapfToSvg(val, row.result.pRatio);
+            if (!row.result.canClassify || !row.result.coordinates) return null;
+            const c = row.result.coordinates;
+            const val = c.half === 'APF' ? -c.normF : c.normQ;
+            const pt = qapfToSvg(val, c.pRatio ?? 50);
             return (
               <circle
                 key={`batch-${row.rowNumber}`}
@@ -513,17 +494,14 @@ export default function QapfSvg({
           })}
         </g>
 
-        {/* LAYER 8: High-Prominence Sample Reticle */}
+        {/* LAYER 8: Precision Sample Reticle */}
         {markerSvg && (
           <g id="layer-marker" className="pointer-events-none">
-            {/* Outer subtle selection halo */}
             <circle cx={markerSvg.x} cy={markerSvg.y} r={14} fill={accentCyan} fillOpacity={0.14} />
-            {/* Precision crosshair ticks */}
-            <line x1={markerSvg.x - 16} y1={markerSvg.y} x2={markerSvg.x - 8} y2={markerSvg.y} stroke={accentCyan} strokeWidth={1.4} />
-            <line x1={markerSvg.x + 8} y1={markerSvg.y} x2={markerSvg.x + 16} y2={markerSvg.y} stroke={accentCyan} strokeWidth={1.4} />
-            <line x1={markerSvg.x} y1={markerSvg.y - 16} x2={markerSvg.x} y2={markerSvg.y - 8} stroke={accentCyan} strokeWidth={1.4} />
-            <line x1={markerSvg.x} y1={markerSvg.y + 8} x2={markerSvg.x} y2={markerSvg.y + 16} stroke={accentCyan} strokeWidth={1.4} />
-            {/* Outer ring & crisp center core */}
+            <line x1={markerSvg.x - 16} y1={markerSvg.y} x2={markerSvg.x - 8} y2={markerSvg.y} stroke={accentCyan} strokeWidth={1.5} />
+            <line x1={markerSvg.x + 8} y1={markerSvg.y} x2={markerSvg.x + 16} y2={markerSvg.y} stroke={accentCyan} strokeWidth={1.5} />
+            <line x1={markerSvg.x} y1={markerSvg.y - 16} x2={markerSvg.x} y2={markerSvg.y - 8} stroke={accentCyan} strokeWidth={1.5} />
+            <line x1={markerSvg.x} y1={markerSvg.y + 8} x2={markerSvg.x} y2={markerSvg.y + 16} stroke={accentCyan} strokeWidth={1.5} />
             <circle cx={markerSvg.x} cy={markerSvg.y} r={6.5} fill="none" stroke={accentCyan} strokeWidth={2} />
             <circle cx={markerSvg.x} cy={markerSvg.y} r={3} fill="#FFFFFF" stroke="#0B0E14" strokeWidth={1.2} />
           </g>

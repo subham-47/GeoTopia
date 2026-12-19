@@ -58,7 +58,7 @@ export default function QuizPanel({ mode, theme, onHighlightField }: QuizPanelPr
       </div>
 
       <div>
-        <p className="font-mono text-xs opacity-65">FIELD #{question.target.number}</p>
+        <p className="font-mono text-xs opacity-65">Field #{question.target.number}</p>
         <p className="mt-1.5 text-sm leading-relaxed">
           Identify the {mode} rock occupying{' '}
           <strong className="font-mono">Q = {question.target.qRange}</strong>,{' '}

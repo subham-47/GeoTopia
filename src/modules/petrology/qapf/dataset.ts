@@ -6,10 +6,8 @@ export interface QapfField {
   half: 'QAP' | 'APF';
   plutonicName: string;
   volcanicName: string;
-  // Compact, mathematically fitted labels for internal polygons (max 2 lines)
   shortPlutonic: string;
   shortVolcanic: string;
-  // Clean single-line external callout label
   calloutPlutonic?: string;
   calloutVolcanic?: string;
   category: string;
@@ -23,12 +21,10 @@ export interface QapfField {
   indianExamples: string[];
   globalExamples: string[];
   reference: string;
-  // Normalized vertices in (val, pRatio) where val = +Q in [0,100] or -F in [-100,0], pRatio in [0,100]
   polygon: Array<[number, number]>;
   labelPos: [number, number];
   calloutSide?: 'left' | 'right';
-  calloutY?: number; // Fixed, non-overlapping SVG Y coordinate for external elbow callout
-  // Restrained, disciplined scientific fills (Dark Instrument & Archival Paper)
+  calloutY?: number;
   darkFill: string;
   lightFill: string;
 }
@@ -58,7 +54,7 @@ export const QAPF_FIELDS: QapfField[] = [
     polygon: [[100, 50], [90, 0], [90, 100]],
     labelPos: [94, 50],
     calloutSide: 'right',
-    calloutY: 92,
+    calloutY: 78,
     darkFill: 'rgba(217, 179, 108, 0.22)',
     lightFill: '#F4E8C1',
   },
@@ -110,7 +106,7 @@ export const QAPF_FIELDS: QapfField[] = [
     polygon: [[60, 0], [20, 0], [20, 10], [60, 10]],
     labelPos: [40, 5],
     calloutSide: 'left',
-    calloutY: 252,
+    calloutY: 242,
     darkFill: 'rgba(196, 114, 126, 0.14)',
     lightFill: '#F5E1E4',
   },
@@ -210,7 +206,7 @@ export const QAPF_FIELDS: QapfField[] = [
     polygon: [[60, 90], [20, 90], [20, 100], [60, 100]],
     labelPos: [40, 95],
     calloutSide: 'right',
-    calloutY: 252,
+    calloutY: 242,
     darkFill: 'rgba(160, 82, 102, 0.34)',
     lightFill: '#DDA8B3',
   },
@@ -238,7 +234,7 @@ export const QAPF_FIELDS: QapfField[] = [
     polygon: [[20, 0], [5, 0], [5, 10], [20, 10]],
     labelPos: [12.5, 5],
     calloutSide: 'left',
-    calloutY: 310,
+    calloutY: 300,
     darkFill: 'rgba(209, 152, 92, 0.14)',
     lightFill: '#F5E7D3',
   },
@@ -338,7 +334,7 @@ export const QAPF_FIELDS: QapfField[] = [
     polygon: [[20, 90], [5, 90], [5, 100], [20, 100]],
     labelPos: [12.5, 95],
     calloutSide: 'right',
-    calloutY: 310,
+    calloutY: 300,
     darkFill: 'rgba(174, 114, 62, 0.34)',
     lightFill: '#DDBE96',
   },
@@ -366,7 +362,7 @@ export const QAPF_FIELDS: QapfField[] = [
     polygon: [[5, 0], [0, 0], [0, 10], [5, 10]],
     labelPos: [2.5, 5],
     calloutSide: 'left',
-    calloutY: 342,
+    calloutY: 332,
     darkFill: 'rgba(94, 168, 156, 0.15)',
     lightFill: '#DCEEE9',
   },
@@ -466,11 +462,10 @@ export const QAPF_FIELDS: QapfField[] = [
     polygon: [[5, 90], [0, 90], [0, 100], [5, 100]],
     labelPos: [2.5, 95],
     calloutSide: 'right',
-    calloutY: 342,
+    calloutY: 332,
     darkFill: 'rgba(66, 138, 128, 0.35)',
     lightFill: '#9FCBC0',
   },
-  // APF Lower Triangle
   {
     id: "6'",
     number: "6'",
@@ -495,7 +490,7 @@ export const QAPF_FIELDS: QapfField[] = [
     polygon: [[0, 0], [-10, 0], [-10, 10], [0, 10]],
     labelPos: [-5, 5],
     calloutSide: 'left',
-    calloutY: 418,
+    calloutY: 408,
     darkFill: 'rgba(96, 154, 204, 0.14)',
     lightFill: '#DCE9F5',
   },
@@ -595,7 +590,7 @@ export const QAPF_FIELDS: QapfField[] = [
     polygon: [[0, 90], [-10, 90], [-10, 100], [0, 100]],
     labelPos: [-5, 95],
     calloutSide: 'right',
-    calloutY: 418,
+    calloutY: 408,
     darkFill: 'rgba(66, 124, 178, 0.34)',
     lightFill: '#9FC0E1',
   },
@@ -623,7 +618,7 @@ export const QAPF_FIELDS: QapfField[] = [
     polygon: [[-10, 0], [-60, 0], [-60, 10], [-10, 10]],
     labelPos: [-35, 5],
     calloutSide: 'left',
-    calloutY: 482,
+    calloutY: 476,
     darkFill: 'rgba(139, 124, 208, 0.14)',
     lightFill: '#E6E2F5',
   },
@@ -699,7 +694,7 @@ export const QAPF_FIELDS: QapfField[] = [
     polygon: [[-10, 90], [-60, 90], [-60, 100], [-10, 100]],
     labelPos: [-35, 95],
     calloutSide: 'right',
-    calloutY: 482,
+    calloutY: 476,
     darkFill: 'rgba(110, 98, 190, 0.32)',
     lightFill: '#BFB7E5',
   },
