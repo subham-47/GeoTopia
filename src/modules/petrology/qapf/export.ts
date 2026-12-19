@@ -3,6 +3,7 @@ export function exportSvgElement(svgEl: SVGSVGElement | null, filename = 'geotop
   try {
     const clone = svgEl.cloneNode(true) as SVGSVGElement;
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    clone.setAttribute('viewBox', '0 0 1120 760');
     const serializer = new XMLSerializer();
     const source = '<?xml version="1.0" encoding="UTF-8"?>\n' + serializer.serializeToString(clone);
     const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
@@ -32,9 +33,9 @@ export function exportPngFromSvg(
     try {
       const clone = svgEl.cloneNode(true) as SVGSVGElement;
       clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-      const vb = svgEl.viewBox.baseVal;
-      const w = vb && vb.width ? vb.width : 900;
-      const h = vb && vb.height ? vb.height : 720;
+      const w = 1120;
+      const h = 760;
+      clone.setAttribute('viewBox', `0 0 ${w} ${h}`);
       clone.setAttribute('width', String(w));
       clone.setAttribute('height', String(h));
 

@@ -5,7 +5,7 @@ export interface ModalInput {
   A: number;
   P: number;
   F: number;
-  M: number; // Color index M' (0-100)
+  M: number; // Color index M' (0–100)
 }
 
 export interface ClassificationResult {
@@ -19,23 +19,18 @@ export interface ClassificationResult {
   pRatio: number; // P / (A + P) * 100
   field: QapfField | null;
   rockName: string;
+  nearBoundary: string | null;
   warnings: string[];
 }
 
-// SVG Geometry Constants (Tightened viewBox for large, crisp labels)
-// Diamond center at (450, 360), half-width = 270, half-height = 300
-export const SVG_W = 900;
-export const SVG_H = 720;
-export const CX = 450;
-export const CY = 360;
-export const HALF_W = 250;
-export const HALF_H = 290;
+// Spacious, cartographically balanced 1120x760 coordinate system
+export const SVG_W = 1120;
+export const SVG_H = 760;
+export const CX = 560;
+export const CY = 380;
+export const HALF_W = 290;
+export const HALF_H = 310;
 
-/**
- * Converts (val, pRatio) to SVG (x, y)
- * val: +Q in [0, 100] for QAP, or -F in [-100, 0] for APF
- * pRatio: P / (A + P) * 100 in [0, 100]
- */
 export function qapfToSvg(val: number, pRatio: number): { x: number; y: number } {
   const absV = Math.min(100, Math.max(0, Math.abs(val)));
   const clampedP = Math.min(100, Math.max(0, pRatio));
@@ -45,9 +40,6 @@ export function qapfToSvg(val: number, pRatio: number): { x: number; y: number }
   return { x, y };
 }
 
-/**
- * Converts SVG (x, y) back to normalized (Q, A, P, F)
- */
 export function svgToQapf(x: number, y: number): { Q: number; A: number; P: number; F: number } | null {
   const val = ((CY - y) / HALF_H) * 100;
   if (val > 100 || val < -100) return null;
@@ -70,10 +62,6 @@ export function svgToQapf(x: number, y: number): { Q: number; A: number; P: numb
   return { Q: 0, A, P, F: +absV.toFixed(1) };
 }
 
-/**
- * Authoritative IUGS QAPF Classifier (Streckeisen 1976; Le Maitre 2002)
- * Enforces M' >= 90% hard gate, Q-F mutual exclusion, and zero-denominator guards.
- */
 export function classifyQapf(input: ModalInput, mode: RockMode): ClassificationResult {
   const warnings: string[] = [];
   const Q = Math.max(0, Number.isFinite(input.Q) ? input.Q : 0);
@@ -86,7 +74,7 @@ export function classifyQapf(input: ModalInput, mode: RockMode): ClassificationR
   if (M >= 90) {
     return {
       status: 'ultramafic_gate',
-      reason: `Mafic index M' = ${M.toFixed(1)}% (≥ 90%). Per IUGS rules, QAPF is invalid for ultramafic rocks; classify using the Ol–Opx–Cpx / Ol–Px–Hbl ultramafic ternary.`,
+      reason: `Mafic index M' = ${M.toFixed(1)}% (≥ 90%). Per IUGS rules (Le Maitre et al., 2002), QAPF is inapplicable; classify on the Ol–Opx–Cpx or Ol–Px–Hbl ultramafic ternary.`,
       half: 'NONE',
       normQ: 0,
       normA: 0,
@@ -94,16 +82,16 @@ export function classifyQapf(input: ModalInput, mode: RockMode): ClassificationR
       normF: 0,
       pRatio: 0,
       field: null,
-      rockName: 'Ultramafic Rock (Outside QAPF)',
+      rockName: 'Ultramafic Rock (Outside QAPF Domain)',
+      nearBoundary: null,
       warnings: ['Ultramafic gate triggered: QAPF classification suspended.'],
     };
   }
 
-  // Q-F Mutual Exclusion check
   let effQ = Q;
   let effF = F;
   if (Q > 0 && F > 0) {
-    warnings.push('Quartz (Q) and Feldspathoids (F) are thermodynamically incompatible in equilibrium; using dominant component.');
+    warnings.push('Quartz (Q) and Feldspathoids (F) are mutually exclusive in equilibrium; retaining dominant phase.');
     if (Q >= F) effF = 0;
     else effQ = 0;
   }
@@ -112,7 +100,7 @@ export function classifyQapf(input: ModalInput, mode: RockMode): ClassificationR
   if (totalFelsic <= 0) {
     return {
       status: 'invalid',
-      reason: 'Sum of felsic minerals (Q + A + P + F) is 0%. Enter positive modal values to classify.',
+      reason: 'Sum of felsic minerals (Q + A + P + F) is 0%. Enter positive modal percentages to classify.',
       half: 'NONE',
       normQ: 0,
       normA: 0,
@@ -120,7 +108,8 @@ export function classifyQapf(input: ModalInput, mode: RockMode): ClassificationR
       normF: 0,
       pRatio: 0,
       field: null,
-      rockName: 'No Felsic Data',
+      rockName: 'Insufficient Modal Data',
+      nearBoundary: null,
       warnings,
     };
   }
@@ -173,14 +162,36 @@ export function classifyQapf(input: ModalInput, mode: RockMode): ClassificationR
     }
   }
 
+  // Detect boundary-adjacent compositions (within ±1.5% of an IUGS boundary)
+  const nearParts: string[] = [];
+  if (half === 'QAP') {
+    for (const b of [5, 20, 60, 90]) {
+      if (Math.abs(normQ - b) <= 1.5) nearParts.push(`Q = ${b}%`);
+    }
+    if (normQ <= 60) {
+      for (const p of [10, 35, 65, 90]) {
+        if (Math.abs(pRatio - p) <= 1.5) nearParts.push(`P/(A+P) = ${p}%`);
+      }
+    }
+  } else {
+    for (const b of [10, 60]) {
+      if (Math.abs(normF - b) <= 1.5) nearParts.push(`F = ${b}%`);
+    }
+    const pBounds = normF >= 10 ? [10, 50, 90] : [10, 35, 65, 90];
+    if (normF <= 60) {
+      for (const p of pBounds) {
+        if (Math.abs(pRatio - p) <= 1.5) nearParts.push(`P/(A+P) = ${p}%`);
+      }
+    }
+  }
+
   const field = QAPF_FIELDS.find((f) => f.id === fieldId) || null;
   let rockName = field ? (mode === 'plutonic' ? field.plutonicName : field.volcanicName) : 'Unclassified';
 
-  // M' < 10% refinement for Field 10 / 5
   if (fieldId === '10' && mode === 'plutonic' && M < 10) {
-    rockName = 'Anorthosite (M\' < 10%, Field 10)';
+    rockName = "Anorthosite (Field 10, M' < 10%)";
   } else if (fieldId === '5' && mode === 'plutonic' && M < 10) {
-    warnings.push('M\' < 10% in Field 5: Sodic leucocratic tonalite is termed Trondhjemite.');
+    warnings.push("M' < 10% in Field 5: Leucocratic sodic tonalite is termed Trondhjemite.");
   }
 
   return {
@@ -193,6 +204,7 @@ export function classifyQapf(input: ModalInput, mode: RockMode): ClassificationR
     pRatio,
     field,
     rockName,
+    nearBoundary: nearParts.length > 0 ? `Boundary-adjacent (${nearParts.join(', ')})` : null,
     warnings,
   };
 }

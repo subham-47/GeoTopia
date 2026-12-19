@@ -15,9 +15,9 @@ const PETROLOGY_MODULES: PetrologyModule[] = [
   {
     id: 'qapf',
     title: 'QAPF Classification',
-    subtitle: 'Streckeisen (1976) · Le Maitre (2002)',
+    subtitle: 'Streckeisen (1976) · Le Maitre et al. (2002)',
     description:
-      'Interactive plutonic & volcanic modal classification with M\' ≥ 90% ultramafic gate, Indian examples, strict CSV batch plotter, and publication exports.',
+      'Interactive plutonic & volcanic modal classification workstation with M\' ≥ 90% ultramafic gate, layered vector labeling, zoom/pan, strict CSV batch validation, and publication exports.',
     status: 'live',
     tag: 'Modal · IUGS',
   },
@@ -56,51 +56,29 @@ export default function PetrologyLab() {
 
   if (toolId === 'qapf') {
     return (
-      <div className="min-h-screen bg-[#090812] text-[#FAF8FF]">
-        <header className="flex items-center justify-between border-b border-[#352D4A] bg-[#151322] px-4 py-2.5">
-          <button
-            onClick={() => navigate('/lab/petrology')}
-            className="rounded-full border border-[#48E2EF]/40 bg-[#48E2EF]/10 px-3.5 py-1 text-xs font-semibold text-[#48E2EF] transition hover:bg-[#48E2EF]/20"
-          >
-            ← Petrology Lab
-          </button>
-          <span className="font-mono text-xs font-semibold tracking-wider text-[#FAF8FF]">
-            QAPF Classification Studio
-          </span>
-          <button
-            onClick={() => navigate('/lab')}
-            className="text-xs text-[#B5AEC9] transition hover:text-white"
-          >
-            Lab Hub
-          </button>
-        </header>
-        <QapfStudio />
-      </div>
+      <QapfStudio
+        onBackToPetrology={() => navigate('/lab/petrology')}
+        onBackToLab={() => navigate('/lab')}
+      />
     );
   }
 
   return (
-    <div
-      className="min-h-screen bg-[#090812] px-6 py-12 text-[#FAF8FF]"
-      style={{
-        backgroundImage:
-          'radial-gradient(ellipse at 75% 20%, rgba(113,70,255,0.20), transparent 45%), radial-gradient(ellipse at 20% 80%, rgba(39,100,245,0.16), transparent 45%)',
-      }}
-    >
+    <div className="min-h-screen bg-[#0B0E14] px-6 py-12 text-[#F1F5F9]">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-[#1F2633] pb-6">
           <div>
-            <p className="font-mono text-xs uppercase tracking-widest text-[#48E2EF]">
-              GeoTopia Interactive Studio
+            <p className="font-mono text-xs uppercase tracking-widest text-[#38BDF8]">
+              GeoTopia Scientific Workstation
             </p>
-            <h1 className="mt-1 text-3xl font-bold">Petrology Lab</h1>
-            <p className="mt-2 text-sm text-[#B5AEC9]">
+            <h1 className="mt-1 text-3xl font-bold tracking-tight">Petrology Lab</h1>
+            <p className="mt-1.5 text-sm text-[#94A3B8]">
               IUGS igneous &amp; geochemical classification instruments.
             </p>
           </div>
           <button
             onClick={() => navigate('/lab')}
-            className="rounded-full border border-[#352D4A] bg-[#151322] px-4 py-2 text-xs font-semibold text-[#FAF8FF] transition hover:border-[#48E2EF]"
+            className="rounded-lg border border-[#1F2633] bg-[#11151E] px-4 py-2 text-xs font-semibold text-[#F1F5F9] transition hover:border-[#38BDF8]"
           >
             ← Back to Lab Hub
           </button>
@@ -114,23 +92,23 @@ export default function PetrologyLab() {
                 key={mod.id}
                 disabled={!isLive}
                 onClick={() => isLive && navigate(`/lab/petrology/${mod.id}`)}
-                className={`flex flex-col items-start rounded-2xl border p-6 text-left transition ${
+                className={`flex flex-col items-start rounded-xl border p-6 text-left transition ${
                   isLive
-                    ? 'cursor-pointer border-[#48E2EF]/35 bg-[#151322] hover:-translate-y-0.5 hover:border-[#48E2EF] hover:bg-[#211C35]'
-                    : 'cursor-not-allowed border-[#352D4A]/60 bg-[#151322]/60 opacity-60'
+                    ? 'cursor-pointer border-[#1F2633] bg-[#11151E] hover:border-[#38BDF8]'
+                    : 'cursor-not-allowed border-[#1F2633]/60 bg-[#11151E]/50 opacity-55'
                 }`}
               >
                 <div className="mb-3 flex w-full items-center justify-between">
-                  <span className="rounded-full bg-[#7146FF]/20 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#A17AFF]">
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
                     {mod.tag}
                   </span>
-                  <span className={`font-mono text-[11px] ${isLive ? 'text-[#48E2EF]' : 'text-[#B5AEC9]'}`}>
-                    {isLive ? 'Live →' : 'Coming Soon'}
+                  <span className={`font-mono text-[11px] ${isLive ? 'text-[#38BDF8]' : 'text-[#64748B]'}`}>
+                    {isLive ? 'Open Instrument →' : 'In Development'}
                   </span>
                 </div>
-                <h2 className="text-lg font-bold text-[#FAF8FF]">{mod.title}</h2>
-                <p className="mt-1 font-mono text-xs text-[#B5AEC9]">{mod.subtitle}</p>
-                <p className="mt-3 text-xs leading-relaxed text-[#B5AEC9]/90">{mod.description}</p>
+                <h2 className="text-lg font-bold text-[#F1F5F9]">{mod.title}</h2>
+                <p className="mt-1 font-mono text-xs text-[#94A3B8]">{mod.subtitle}</p>
+                <p className="mt-3 text-xs leading-relaxed text-[#94A3B8]">{mod.description}</p>
               </button>
             );
           })}
