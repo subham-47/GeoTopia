@@ -13,6 +13,8 @@ import CrystalLab from './pages/CrystalLab';
 import MineralDatabase from './pages/MineralDatabase';
 import VirtualMicroscope from './pages/VirtualMicroscope';
 import TimeScale from './pages/TimeScale';
+import PetrologyLab from './pages/PetrologyLab';
+
 
 const phases = [
   {
