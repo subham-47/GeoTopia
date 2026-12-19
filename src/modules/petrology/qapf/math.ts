@@ -9,7 +9,7 @@ export interface ModalInput {
   A: number;
   P: number;
   F: number;
-  M: number; // Color index M' (0–100)
+  M: number;
 }
 
 export interface NormalizedCoordinates {
@@ -18,7 +18,7 @@ export interface NormalizedCoordinates {
   normA: number;
   normP: number;
   normF: number;
-  pRatio: number | null; // null when A + P = 0 (prevents division by zero)
+  pRatio: number | null;
 }
 
 export interface BoundaryDiagnostic {
@@ -27,21 +27,14 @@ export interface BoundaryDiagnostic {
 }
 
 export interface ClassificationResult {
-  // Stage 1–2: Input & Validation
   inputMode: InputMode;
   felsicSum: number;
   totalModalSum: number;
   validationStatus: ValidationStatus;
   validationMessage: string | null;
-
-  // Stage 3: Normalized QAPF Coordinates (preserved even when M' >= 90%, null only if uncomputable/invalid)
   coordinates: NormalizedCoordinates | null;
-
-  // Stage 4: Domain Eligibility (decoupled from coordinate calculation)
   domainStatus: DomainStatus;
   domainMessage: string | null;
-
-  // Stage 5–6: Final Classification
   canClassify: boolean;
   field: QapfField | null;
   rockName: string;
@@ -49,7 +42,6 @@ export interface ClassificationResult {
   warnings: string[];
 }
 
-// Larger, balanced 1100x740 coordinate system
 export const SVG_W = 1100;
 export const SVG_H = 740;
 export const CX = 550;
@@ -88,9 +80,6 @@ export function svgToQapf(x: number, y: number): { Q: number; A: number; P: numb
   return { Q: 0, A, P, F: +absV.toFixed(1) };
 }
 
-/**
- * Helper to normalize a raw modal composition to 100%
- */
 export function normalizeModalInput(input: ModalInput, mode: InputMode): ModalInput {
   const Q = Math.max(0, Number.isFinite(input.Q) ? input.Q : 0);
   const A = Math.max(0, Number.isFinite(input.A) ? input.A : 0);
@@ -98,7 +87,6 @@ export function normalizeModalInput(input: ModalInput, mode: InputMode): ModalIn
   const F = Math.max(0, Number.isFinite(input.F) ? input.F : 0);
   const M = Math.min(100, Math.max(0, Number.isFinite(input.M) ? input.M : 0));
 
-  // Resolve Q-F conflict by keeping the larger component
   const effQ = Q >= F ? Q : 0;
   const effF = F > Q ? F : 0;
 
@@ -114,7 +102,6 @@ export function normalizeModalInput(input: ModalInput, mode: InputMode): ModalIn
     };
   }
 
-  // Raw mode: scale Q+A+P+F+M to 100%
   const total = effQ + A + P + effF + M;
   if (total <= 0) return { Q: 26, A: 17, P: 43, F: 0, M: 14 };
   return {
@@ -126,9 +113,6 @@ export function normalizeModalInput(input: ModalInput, mode: InputMode): ModalIn
   };
 }
 
-/**
- * 7-Stage Authoritative IUGS QAPF Engine (Streckeisen 1976; Le Maitre et al. 2002)
- */
 export function classifyQapf(
   input: ModalInput,
   rockMode: RockMode,
@@ -136,7 +120,6 @@ export function classifyQapf(
 ): ClassificationResult {
   const warnings: string[] = [];
 
-  // Stage 1: Sanitize numeric values
   const Q = Math.max(0, Number.isFinite(input.Q) ? input.Q : 0);
   const A = Math.max(0, Number.isFinite(input.A) ? input.A : 0);
   const P = Math.max(0, Number.isFinite(input.P) ? input.P : 0);
@@ -146,21 +129,19 @@ export function classifyQapf(
   const felsicSum = +(Q + A + P + F).toFixed(2);
   const totalModalSum = +(felsicSum + M).toFixed(2);
 
-  // Stage 4 (evaluated independently so UI always knows M' domain status)
   const domainStatus: DomainStatus = M >= 90 ? 'ultramafic_excluded' : 'qapf_eligible';
   const domainMessage =
     domainStatus === 'ultramafic_excluded'
-      ? `Mafic index M' = ${M.toFixed(1)}% (≥ 90.0%). Per IUGS rules (Le Maitre et al., 2002), QAPF classification is suspended; classify on the Ol–Opx–Cpx or Ol–Px–Hbl ultramafic ternary.`
+      ? `M' = ${M.toFixed(1)}% (≥ 90%). QAPF suspended per IUGS; use Ol–Opx–Cpx / Ol–Px–Hbl ultramafic ternary.`
       : null;
 
-  // Stage 2: Strict Input Validation
   if (Q > 0 && F > 0) {
     return {
       inputMode,
       felsicSum,
       totalModalSum,
       validationStatus: 'qf_conflict',
-      validationMessage: `Quartz (${Q}%) and Feldspathoids (${F}%) cannot coexist in equilibrium QAPF modal classification. Set either Q or F to 0%.`,
+      validationMessage: `Quartz (${Q}%) and Feldspathoids (${F}%) cannot coexist. Set either Q or F to 0%.`,
       coordinates: null,
       domainStatus,
       domainMessage,
@@ -178,7 +159,7 @@ export function classifyQapf(
       felsicSum,
       totalModalSum,
       validationStatus: 'empty',
-      validationMessage: 'Felsic total (Q + A + P + F) is 0%. Enter positive modal percentages to compute QAPF coordinates.',
+      validationMessage: 'Felsic sum (Q + A + P + F) is 0%. Enter positive modal values.',
       coordinates: null,
       domainStatus,
       domainMessage,
@@ -197,7 +178,7 @@ export function classifyQapf(
       felsicSum,
       totalModalSum,
       validationStatus: 'invalid_sum',
-      validationMessage: `Physically impossible modal total: Q+A+P+F = ${felsicSum.toFixed(1)}% and Q+A+P+F+M' = ${totalModalSum.toFixed(1)}% (+${excess}% over 100%). Reduce inputs or click Normalize.`,
+      validationMessage: `Modal total is ${totalModalSum.toFixed(1)}% (+${excess}% over 100%). Reduce inputs or normalize.`,
       coordinates: null,
       domainStatus,
       domainMessage,
@@ -215,7 +196,7 @@ export function classifyQapf(
       felsicSum,
       totalModalSum,
       validationStatus: felsicSum > 100 ? 'invalid_sum' : 'incomplete',
-      validationMessage: `Normalized QAPF mode requires Q + A + P + F = 100% (currently ${felsicSum.toFixed(1)}%). Click Normalize to rescale.`,
+      validationMessage: `Normalized mode requires Q+A+P+F = 100% (currently ${felsicSum.toFixed(1)}%). Click Normalize.`,
       coordinates: null,
       domainStatus,
       domainMessage,
@@ -227,16 +208,14 @@ export function classifyQapf(
     };
   }
 
-  // Raw mode with total < 100% is scientifically valid (remainder = accessory/unaccounted phases)
   let validationStatus: ValidationStatus = 'valid';
   let validationMessage: string | null = null;
   if (inputMode === 'raw' && totalModalSum < 99.9) {
     validationStatus = 'incomplete';
     const rem = (100 - totalModalSum).toFixed(1);
-    validationMessage = `Modal sum is ${totalModalSum.toFixed(1)}% (${rem}% accessory or unaccounted). Felsic minerals (Q+A+P+F = ${felsicSum.toFixed(1)}%) are re-normalized to 100% for QAPF plotting.`;
+    validationMessage = `Modal total ${totalModalSum.toFixed(1)}% (${rem}% accessory/other). Felsics normalized to 100%.`;
   }
 
-  // Stage 3: Coordinate Normalization (ALWAYS computed for valid felsic input, even if M' >= 90%)
   const normQ = (Q / felsicSum) * 100;
   const normA = (A / felsicSum) * 100;
   const normP = (P / felsicSum) * 100;
@@ -254,7 +233,6 @@ export function classifyQapf(
     pRatio,
   };
 
-  // Stage 4 Gate: Suppress QAPF field classification if M' >= 90%, while PRESERVING calculated coordinates
   if (domainStatus === 'ultramafic_excluded') {
     return {
       inputMode,
@@ -273,9 +251,8 @@ export function classifyQapf(
     };
   }
 
-  // Stage 5: IUGS Field Classification
   let fieldId = '3b';
-  const effP = pRatio ?? 50; // Only used when Q <= 60 or F <= 60; if Q > 60 or F > 60, pRatio is irrelevant
+  const effP = pRatio ?? 50;
 
   if (half === 'QAP') {
     if (normQ > 90) fieldId = '1a';
@@ -315,7 +292,6 @@ export function classifyQapf(
     }
   }
 
-  // Stage 6: Explicit Boundary Proximity Diagnostic
   const nearBoundaries: string[] = [];
   if (half === 'QAP') {
     for (const b of [5, 20, 60, 90]) {
@@ -345,9 +321,8 @@ export function classifyQapf(
   const boundaryDiagnostic: BoundaryDiagnostic | null =
     nearBoundaries.length > 0
       ? {
-          summary: `Near ${nearBoundaries.join(' and ')}`,
-          explanation:
-            'Modal point-counting typically carries ±1–2% analytical uncertainty; small variations across this boundary will shift the assigned IUGS field.',
+          summary: `Near ${nearBoundaries.join(' & ')}`,
+          explanation: 'Within ±1.5% of IUGS boundary; point-counting uncertainty may shift assigned field.',
         }
       : null;
 

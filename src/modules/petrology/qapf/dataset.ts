@@ -55,7 +55,7 @@ export const QAPF_FIELDS: QapfField[] = [
     labelPos: [94, 50],
     calloutSide: 'right',
     calloutY: 78,
-    darkFill: 'rgba(217, 179, 108, 0.22)',
+    darkFill: 'rgba(230, 198, 117, 0.24)',
     lightFill: '#F4E8C1',
   },
   {
@@ -79,7 +79,7 @@ export const QAPF_FIELDS: QapfField[] = [
     reference: 'Le Maitre et al. (2002), §2.4.1',
     polygon: [[90, 0], [60, 0], [60, 100], [90, 100]],
     labelPos: [73, 50],
-    darkFill: 'rgba(209, 168, 98, 0.16)',
+    darkFill: 'rgba(218, 180, 102, 0.16)',
     lightFill: '#F7EFD6',
   },
   {
@@ -107,7 +107,7 @@ export const QAPF_FIELDS: QapfField[] = [
     labelPos: [40, 5],
     calloutSide: 'left',
     calloutY: 242,
-    darkFill: 'rgba(196, 114, 126, 0.14)',
+    darkFill: 'rgba(196, 114, 126, 0.15)',
     lightFill: '#F5E1E4',
   },
   {
@@ -131,7 +131,7 @@ export const QAPF_FIELDS: QapfField[] = [
     reference: 'Streckeisen (1976); Le Maitre et al. (2002)',
     polygon: [[60, 10], [20, 10], [20, 35], [60, 35]],
     labelPos: [37, 22.5],
-    darkFill: 'rgba(196, 114, 126, 0.19)',
+    darkFill: 'rgba(196, 114, 126, 0.20)',
     lightFill: '#F0D3D8',
   },
   {
@@ -155,7 +155,7 @@ export const QAPF_FIELDS: QapfField[] = [
     reference: 'Streckeisen (1976); Le Maitre et al. (2002)',
     polygon: [[60, 35], [20, 35], [20, 65], [60, 65]],
     labelPos: [37, 50],
-    darkFill: 'rgba(186, 102, 118, 0.24)',
+    darkFill: 'rgba(186, 102, 118, 0.25)',
     lightFill: '#EBC5CC',
   },
   {
@@ -179,7 +179,7 @@ export const QAPF_FIELDS: QapfField[] = [
     reference: 'Streckeisen (1976); Le Maitre et al. (2002)',
     polygon: [[60, 65], [20, 65], [20, 90], [60, 90]],
     labelPos: [37, 77.5],
-    darkFill: 'rgba(174, 92, 110, 0.29)',
+    darkFill: 'rgba(174, 92, 110, 0.30)',
     lightFill: '#E5B7C0',
   },
   {
@@ -207,7 +207,7 @@ export const QAPF_FIELDS: QapfField[] = [
     labelPos: [40, 95],
     calloutSide: 'right',
     calloutY: 242,
-    darkFill: 'rgba(160, 82, 102, 0.34)',
+    darkFill: 'rgba(160, 82, 102, 0.35)',
     lightFill: '#DDA8B3',
   },
   {

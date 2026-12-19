@@ -1,4 +1,5 @@
 import React from 'react';
+import { CheckCircle2, AlertTriangle } from 'lucide-react';
 import { QapfField, RockMode } from './dataset';
 import { ClassificationResult } from './math';
 
@@ -20,69 +21,110 @@ export default function Inspector({ field, liveResult, mode, theme }: InspectorP
     );
   }
 
-  const divider = isDark ? 'border-[#1F2633]' : 'border-[#E2E0D8]';
-  const mutedText = isDark ? 'text-[#94A3B8]' : 'text-[#52525B]';
-  const accentText = isDark ? 'text-[#38BDF8]' : 'text-[#0284C7]';
+  const divider = isDark ? 'border-[#1E3F60]' : 'border-[#E2E8F0]';
+  const mutedText = isDark ? 'text-[#94A3B8]' : 'text-[#475569]';
+  const blueText = isDark ? 'text-[#60A5FA]' : 'text-[#134686]';
+  const goldText = isDark ? 'text-[#E6C675]' : 'text-[#B58114]';
   const isLiveMatch = liveResult.canClassify && liveResult.field?.id === field.id;
   const coords = liveResult.coordinates;
+  const rockTitle = mode === 'plutonic' ? field.plutonicName : field.volcanicName;
 
   return (
-    <article className="space-y-5">
+    <article className="space-y-4">
+      {/* FIXED-HEIGHT HERO HEADER — Zero layout shift when rock name or boundary warning changes */}
       <header className={`border-b pb-4 ${divider}`}>
         <div className="flex items-center justify-between gap-2">
-          <span className={`font-mono text-[11px] font-semibold uppercase tracking-widest ${accentText}`}>
+          <span className={`font-mono text-[11px] font-semibold uppercase tracking-widest ${goldText}`}>
             IUGS Field {field.number}
           </span>
-          <span className={`text-xs ${mutedText}`}>{field.category}</span>
+          <span className={`truncate text-xs ${mutedText}`}>{field.category}</span>
         </div>
 
-        <h2 className="mt-1.5 text-2xl font-bold tracking-tight leading-snug">
-          {mode === 'plutonic' ? field.plutonicName : field.volcanicName}
-        </h2>
+        {/* Locked 2-line title container so 1-line and 2-line rock names never shift content below */}
+        <div className="mt-1.5 flex h-[3.25rem] items-center">
+          <h2
+            title={rockTitle}
+            className="line-clamp-2 text-xl font-bold leading-snug tracking-tight"
+          >
+            {rockTitle}
+          </h2>
+        </div>
 
-        <p className={`mt-1 text-sm ${mutedText}`}>
+        <p className={`mt-0.5 truncate text-xs ${mutedText}`}>
           {mode === 'plutonic' ? 'Volcanic equivalent: ' : 'Plutonic equivalent: '}
-          <span className={isDark ? 'font-medium text-[#E2E8F0]' : 'font-medium text-[#18181B]'}>
+          <span className={isDark ? 'font-medium text-[#E2E8F0]' : 'font-medium text-[#0B2545]'}>
             {mode === 'plutonic' ? field.volcanicName : field.plutonicName}
           </span>
         </p>
 
-        {isLiveMatch && liveResult.boundaryDiagnostic && (
-          <div className="mt-3 rounded-md border border-amber-500/35 bg-amber-500/10 p-2.5 text-xs">
-            <div className="font-mono font-semibold text-amber-500">
-              Boundary sensitivity · {liveResult.boundaryDiagnostic.summary}
+        {/* Locked 56px diagnostic slot — prevents shaky vertical jumps */}
+        <div className="mt-3 h-[56px]">
+          {isLiveMatch && liveResult.boundaryDiagnostic ? (
+            <div
+              className={`flex h-full items-center gap-2 rounded-md border px-2.5 text-xs ${
+                isDark
+                  ? 'border-[#E6C675]/40 bg-[#E6C675]/10 text-[#E6C675]'
+                  : 'border-[#D4A537]/50 bg-[#FDF8EB] text-[#8C6209]'
+              }`}
+            >
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              <div className="min-w-0 leading-tight">
+                <div className="truncate font-mono text-[11px] font-semibold">
+                  {liveResult.boundaryDiagnostic.summary}
+                </div>
+                <div className="truncate text-[11px] opacity-85">
+                  {liveResult.boundaryDiagnostic.explanation}
+                </div>
+              </div>
             </div>
-            <p className={`mt-1 leading-relaxed ${mutedText}`}>
-              {liveResult.boundaryDiagnostic.explanation}
-            </p>
-          </div>
-        )}
+          ) : (
+            <div
+              className={`flex h-full items-center gap-2 rounded-md border px-2.5 text-xs ${
+                isDark
+                  ? 'border-[#1E3F60] bg-[#071A2B]/60 text-[#94A3B8]'
+                  : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]'
+              }`}
+            >
+              <CheckCircle2 className={`h-4 w-4 shrink-0 ${blueText}`} />
+              <div className="min-w-0 leading-tight">
+                <div className="truncate font-mono text-[11px] font-semibold">
+                  {isLiveMatch ? 'Active Plotted Field' : 'Reference Inspection'}
+                </div>
+                <div className="truncate text-[11px] opacity-80">
+                  {isLiveMatch
+                    ? 'Interior to IUGS boundary limits (Streckeisen 1976).'
+                    : 'Click on the diagram or adjust sliders to plot here.'}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
       </header>
 
-      {/* Field Bounds vs Plotted Coordinates */}
+      {/* Field Bounds vs Plotted Coordinates (Bolted in place) */}
       <section className={`grid grid-cols-3 gap-4 border-b pb-4 ${divider}`}>
         <div>
           <div className={`font-mono text-[11px] ${mutedText}`}>Q</div>
           <div className="mt-0.5 font-mono text-sm font-bold tabular-nums">{field.qRange}</div>
-          {isLiveMatch && coords && (
-            <div className={`mt-0.5 font-mono text-[11px] ${accentText}`}>Plot: {coords.normQ.toFixed(1)}%</div>
-          )}
+          <div className={`mt-0.5 h-4 font-mono text-[11px] ${blueText}`}>
+            {isLiveMatch && coords ? `Plot: ${coords.normQ.toFixed(1)}%` : ''}
+          </div>
         </div>
         <div>
           <div className={`font-mono text-[11px] ${mutedText}`}>F</div>
           <div className="mt-0.5 font-mono text-sm font-bold tabular-nums">{field.fRange}</div>
-          {isLiveMatch && coords && (
-            <div className={`mt-0.5 font-mono text-[11px] ${accentText}`}>Plot: {coords.normF.toFixed(1)}%</div>
-          )}
+          <div className={`mt-0.5 h-4 font-mono text-[11px] ${blueText}`}>
+            {isLiveMatch && coords ? `Plot: ${coords.normF.toFixed(1)}%` : ''}
+          </div>
         </div>
         <div>
           <div className={`font-mono text-[11px] ${mutedText}`}>P/(A+P)</div>
           <div className="mt-0.5 font-mono text-sm font-bold tabular-nums">{field.pRatioRange}</div>
-          {isLiveMatch && coords && (
-            <div className={`mt-0.5 font-mono text-[11px] ${accentText}`}>
-              Plot: {coords.pRatio !== null ? `${coords.pRatio.toFixed(1)}%` : '—'}
-            </div>
-          )}
+          <div className={`mt-0.5 h-4 font-mono text-[11px] ${goldText}`}>
+            {isLiveMatch && coords
+              ? `Plot: ${coords.pRatio !== null ? `${coords.pRatio.toFixed(1)}%` : '—'}`
+              : ''}
+          </div>
         </div>
       </section>
 

@@ -40,15 +40,16 @@ export default function QuizPanel({ mode, theme, onHighlightField }: QuizPanelPr
     setSeed((s) => s + 1);
   };
 
-  const divider = isDark ? 'border-[#1F2633]' : 'border-[#E2E0D8]';
-  const accentText = isDark ? 'text-[#38BDF8]' : 'text-[#0284C7]';
+  const divider = isDark ? 'border-[#1E3F60]' : 'border-[#E2E8F0]';
+  const goldText = isDark ? 'text-[#E6C675]' : 'text-[#B58114]';
+  const blueText = isDark ? 'text-[#60A5FA]' : 'text-[#134686]';
   const targetName =
     mode === 'plutonic' ? question.target.plutonicName : question.target.volcanicName;
 
   return (
     <div className="space-y-4">
       <div className={`flex items-center justify-between border-b pb-3 ${divider}`}>
-        <span className={`font-mono text-[11px] font-semibold uppercase tracking-widest ${accentText}`}>
+        <span className={`font-mono text-[11px] font-semibold uppercase tracking-widest ${goldText}`}>
           IUGS Field Drill
         </span>
         <span className="font-mono text-xs font-semibold tabular-nums">
@@ -73,12 +74,12 @@ export default function QuizPanel({ mode, theme, onHighlightField }: QuizPanelPr
           const isTarget = opt.id === question.target.id;
           const isChosen = selected === opt.id;
           let cls = isDark
-            ? 'border-[#1F2633] bg-[#0B0E14] hover:border-[#38BDF8]'
-            : 'border-[#E2E0D8] bg-[#F8F7F4] hover:border-[#0284C7]';
+            ? 'border-[#1E3F60] bg-[#071A2B] hover:border-[#E6C675]'
+            : 'border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#134686]';
 
           if (selected) {
-            if (isTarget) cls = 'border-emerald-500/70 bg-emerald-500/15 text-emerald-400';
-            else if (isChosen) cls = 'border-rose-500/70 bg-rose-500/15 text-rose-400';
+            if (isTarget) cls = 'border-emerald-500/70 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+            else if (isChosen) cls = 'border-rose-500/70 bg-rose-500/15 text-rose-600 dark:text-rose-400';
           }
 
           return (
@@ -95,12 +96,14 @@ export default function QuizPanel({ mode, theme, onHighlightField }: QuizPanelPr
 
       {selected && (
         <div className={`border-t pt-4 ${divider}`}>
-          <p className={`text-sm font-semibold ${accentText}`}>{targetName}</p>
+          <p className={`text-sm font-semibold ${blueText}`}>{targetName}</p>
           <p className="mt-1 text-xs leading-relaxed opacity-80">{question.target.distinctions}</p>
           <button
             onClick={nextQuestion}
-            className={`mt-3 w-full rounded-lg py-2 text-xs font-semibold text-white transition ${
-              isDark ? 'bg-[#0284C7] hover:bg-[#0369A1]' : 'bg-[#18181B] hover:bg-[#27272A]'
+            className={`mt-3 w-full rounded-lg py-2 text-xs font-semibold transition ${
+              isDark
+                ? 'bg-[#E6C675] text-[#071A2B] hover:bg-[#D4B35E]'
+                : 'bg-[#0B2545] text-white hover:bg-[#134686]'
             }`}
           >
             Next Question →

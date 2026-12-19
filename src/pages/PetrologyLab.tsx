@@ -64,21 +64,23 @@ export default function PetrologyLab() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0B0E14] px-6 py-12 text-[#F1F5F9]">
+    <div className="min-h-screen bg-[#071A2B] px-6 py-12 text-[#F1F5F9]">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-[#1F2633] pb-6">
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-[#1E3F60] pb-6">
           <div>
-            <p className="font-mono text-xs uppercase tracking-widest text-[#38BDF8]">
+            <p className="font-mono text-xs uppercase tracking-widest text-[#E6C675]">
               GeoTopia Scientific Workstation
             </p>
-            <h1 className="mt-1 text-3xl font-bold tracking-tight">Petrology Lab</h1>
+            <h1 className="mt-1 text-3xl font-bold tracking-tight">
+              Petrology <span className="text-[#E6C675]">Lab</span>
+            </h1>
             <p className="mt-1.5 text-sm text-[#94A3B8]">
               IUGS igneous &amp; geochemical classification instruments.
             </p>
           </div>
           <button
             onClick={() => navigate('/lab')}
-            className="rounded-lg border border-[#1F2633] bg-[#11151E] px-4 py-2 text-xs font-semibold text-[#F1F5F9] transition hover:border-[#38BDF8]"
+            className="rounded-lg border border-[#1E3F60] bg-[#0B2239] px-4 py-2 text-xs font-semibold text-[#F1F5F9] transition hover:border-[#E6C675]"
           >
             ← Back to Lab Hub
           </button>
@@ -94,15 +96,15 @@ export default function PetrologyLab() {
                 onClick={() => isLive && navigate(`/lab/petrology/${mod.id}`)}
                 className={`flex flex-col items-start rounded-xl border p-6 text-left transition ${
                   isLive
-                    ? 'cursor-pointer border-[#1F2633] bg-[#11151E] hover:border-[#38BDF8]'
-                    : 'cursor-not-allowed border-[#1F2633]/60 bg-[#11151E]/50 opacity-55'
+                    ? 'cursor-pointer border-[#E6C675]/35 bg-[#0B2239] hover:border-[#E6C675] hover:bg-[#12304E]'
+                    : 'cursor-not-allowed border-[#1E3F60]/60 bg-[#0B2239]/50 opacity-55'
                 }`}
               >
                 <div className="mb-3 flex w-full items-center justify-between">
                   <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
                     {mod.tag}
                   </span>
-                  <span className={`font-mono text-[11px] ${isLive ? 'text-[#38BDF8]' : 'text-[#64748B]'}`}>
+                  <span className={`font-mono text-[11px] ${isLive ? 'text-[#E6C675]' : 'text-[#64748B]'}`}>
                     {isLive ? 'Open Instrument →' : 'In Development'}
                   </span>
                 </div>
