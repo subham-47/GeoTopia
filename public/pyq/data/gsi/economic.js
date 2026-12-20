@@ -4,9 +4,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 94,
     "type": "mcq",
     "tags": [
-      "Volcanic Deposit",
-      "Ore Genesis",
-      "Hydrothermal Deposit"
+      "Economic Geology",
+      "Hydrothermal Deposits",
+      "Ore Fluids & Fumaroles"
     ],
     "q": "A process of mineral deposits associated with volcanism, thermal springs and fumaroles wherefrom volatilized matter is redeposited at lower temperature and pressure is:",
     "options": {
@@ -29,8 +29,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 95,
     "type": "mcq",
     "tags": [
+      "Economic Geology",
       "Ore Mineralogy",
-      "Ore Genesis"
+      "Tenor & Grade"
     ],
     "q": "Tenor is:",
     "options": {
@@ -53,9 +54,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 96,
     "type": "mcq",
     "tags": [
-      "Hydrothermal Deposit",
-      "Gold & Diamonds",
-      "Granite Types"
+      "Economic Geology",
+      "Hydrothermal Deposits",
+      "Orogenic Gold",
+      "Rock-Ore Association"
     ],
     "q": "Most of the primary gold deposits occur in the vicinity of:",
     "options": {
@@ -78,9 +80,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 97,
     "type": "mcq",
     "tags": [
-      "Petroleum",
-      "Fuel Geology",
-      "Reservoir & Trap"
+      "Economic Geology",
+      "Petroleum Geology",
+      "Reservoir & Cap Rock"
     ],
     "q": "The rock that holds the oil and gas in place so that they do not escape until released by drilling is known as:",
     "options": {
@@ -103,10 +105,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 98,
     "type": "mcq",
     "tags": [
-      "Indian Deposit",
-      "Hydrothermal Deposit",
-      "Gold & Diamonds",
-      "Dharwar Craton"
+      "Economic Geology",
+      "Indian Deposits",
+      "Indian Metallic Deposits",
+      "Orogenic Gold"
     ],
     "q": "Auriferous veins occur in the Hutti-Gold-field within the schistose rocks of:",
     "options": {
@@ -129,10 +131,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 99,
     "type": "mcq",
     "tags": [
-      "Indian Deposit",
-      "Alteration",
-      "Ore Genesis",
-      "Base Metals"
+      "Economic Geology",
+      "Deposit Morphology",
+      "Syngenetic & Epigenetic",
+      "Indian Deposits"
     ],
     "q": "'Saladipura pyrite - pyrrhotite' deposit of Rajasthan shows mineralogical changes in wall rock brought about by the depletion of some element from the wall rock. These deposits are:",
     "options": {
@@ -155,9 +157,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 100,
     "type": "mcq",
     "tags": [
-      "Volcanic Deposit",
-      "Ore Genesis",
-      "Hydrothermal Deposit"
+      "Economic Geology",
+      "Hydrothermal Deposits",
+      "Ore Fluids & Fumaroles"
     ],
     "q": "The 'fumaroles' represent:",
     "options": {
@@ -180,9 +182,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 101,
     "type": "mcq",
     "tags": [
-      "Supergene Deposit",
-      "Alteration",
-      "Ore Textures"
+      "Economic Geology",
+      "Supergene & Weathering",
+      "Gossan & Enrichment"
     ],
     "q": "The cap-rock of an ore deposit in the form of cellular mass of limonite and gangue formed due to oxidation of an ore and points to the nature of underlying hidden deposits is called:",
     "options": {
@@ -205,9 +207,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 102,
     "type": "mcq",
     "tags": [
-      "Alteration",
-      "Hydrothermal Deposit",
-      "Ore Genesis"
+      "Economic Geology",
+      "Wall-Rock Alteration",
+      "Exsolution & Replacement",
+      "Hydrothermal Deposits"
     ],
     "q": "The process of metasomatic replacement is by:",
     "options": {
@@ -230,9 +233,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 103,
     "type": "mcq",
     "tags": [
-      "Petroleum",
-      "Fuel Geology",
-      "Geochemistry"
+      "Economic Geology",
+      "Petroleum Geology",
+      "Kerogen & Maturation"
     ],
     "q": "Oil formed from marine organisms buried in sediments is explained by:",
     "options": {
@@ -255,10 +258,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 104,
     "type": "mcq",
     "tags": [
-      "Indian Deposit",
-      "Gold & Diamonds",
-      "Dharwar Craton",
-      "Hydrothermal Deposit"
+      "Economic Geology",
+      "Indian Deposits",
+      "Orogenic Gold",
+      "Rock-Ore Association"
     ],
     "q": "Gold province of Karnataka–Andhra Pradesh–Tamil Nadu is occupied by Dharwars; the rock types in the area are represented by:",
     "options": {
@@ -281,9 +284,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 97,
     "type": "mcq",
     "tags": [
-      "Volcanic Deposit",
-      "Ore Genesis",
-      "Hydrothermal Deposit"
+      "Economic Geology",
+      "Hydrothermal Deposits",
+      "Ore Fluids & Fumaroles"
     ],
     "q": "Which one of the following processes is most commonly associated with the fumaroles?",
     "options": {
@@ -306,7 +309,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 98,
     "type": "mcq",
     "tags": [
+      "Economic Geology",
       "Industrial Minerals",
+      "Graphite & Aluminosilicates",
       "Ore Mineralogy"
     ],
     "q": "Which one of the following is commonly known as \"black lead\" but lacks lead in its composition?",
@@ -330,8 +335,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 99,
     "type": "mcq",
     "tags": [
+      "Economic Geology",
       "Industrial Minerals",
-      "Non-Silicates"
+      "Mineral Classes"
     ],
     "q": "Which one of the following minerals is used as an important raw material for the manufacture of cement and fertilizer-ammonium sulphate?",
     "options": {
@@ -354,9 +360,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 100,
     "type": "mcq",
     "tags": [
-      "Indian Deposit",
-      "Industrial Minerals",
-      "Alkaline Rocks"
+      "Economic Geology",
+      "Indian Deposits",
+      "Indian Industrial Minerals",
+      "Rock-Ore Association"
     ],
     "q": "Which one of the following ore minerals is associated with the nepheline syenite in Khammam district of Andhra Pradesh?",
     "options": {
@@ -379,9 +386,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 101,
     "type": "mcq",
     "tags": [
+      "Economic Geology",
       "Ore Mineralogy",
-      "Mineral Classification",
-      "Olivine"
+      "Mineral Classes"
     ],
     "q": "Which silicate of iron and magnesium is termed as chrysolite?",
     "options": {
@@ -404,9 +411,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 102,
     "type": "mcq",
     "tags": [
-      "Hydrothermal Deposit",
-      "Geochemistry",
-      "Ore Genesis"
+      "Economic Geology",
+      "Hydrothermal Deposits",
+      "Ore Fluids & Fumaroles",
+      "Geochemistry"
     ],
     "q": "Which one of the following statements regarding hydrothermal solutions is correct?",
     "options": {
@@ -429,10 +437,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 103,
     "type": "mcq",
     "tags": [
-      "Indian Deposit",
-      "Vein Structures",
-      "Hydrothermal Deposit",
-      "Industrial Minerals"
+      "Economic Geology",
+      "Deposit Morphology",
+      "Vein & Structural Controls",
+      "Indian Deposits"
     ],
     "q": "Which one of the following is a ladder vein type of deposit?",
     "options": {
@@ -455,9 +463,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 104,
     "type": "mcq",
     "tags": [
-      "Hydrothermal Deposit",
-      "Granite Types",
-      "Ore Genesis"
+      "Economic Geology",
+      "Hydrothermal Deposits",
+      "Ore Fluids & Fumaroles",
+      "Rock-Ore Association"
     ],
     "q": "A host of mineral deposits occur at the contact zone of meso- and epi-zonal igneous plutons because:",
     "options": {
@@ -480,9 +489,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 105,
     "type": "mcq",
     "tags": [
-      "Coal",
-      "Fuel Geology",
-      "Physical Properties"
+      "Economic Geology",
+      "Coal Geology",
+      "Coal Rank & Petrography"
     ],
     "q": "Which one of the following is correct for the bituminous coal?",
     "options": {
@@ -505,9 +514,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 106,
     "type": "mcq",
     "tags": [
-      "Petroleum",
-      "Fuel Geology",
-      "Geochemistry"
+      "Economic Geology",
+      "Petroleum Geology",
+      "Kerogen & Maturation"
     ],
     "q": "The organic theory of oil genesis appeared for the first time in the form of:",
     "options": {
@@ -530,9 +539,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 107,
     "type": "mcq",
     "tags": [
+      "Economic Geology",
       "Industrial Minerals",
-      "Mica",
-      "Physical Properties"
+      "Rare Metals & Mica"
     ],
     "q": "Which one of the following properties of mica makes it an excellent electrical insulator?",
     "options": {
@@ -555,10 +564,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 108,
     "type": "mcq",
     "tags": [
-      "Petroleum",
-      "Indian Deposit",
-      "Fuel Geology",
-      "Cenozoic"
+      "Economic Geology",
+      "Petroleum Geology",
+      "Indian Coal & Oil Basins",
+      "Indian Deposits"
     ],
     "q": "Petroleum and natural gas deposits in Assam are associated with rocks of:",
     "options": {
@@ -581,8 +590,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 97,
     "type": "mcq",
     "tags": [
-      "Stratabound & Stratiform",
-      "Ore Genesis"
+      "Economic Geology",
+      "Deposit Morphology",
+      "Stratiform & Stratabound"
     ],
     "q": "Which one of the following statements regarding stratabound deposits is not correct?",
     "options": {
@@ -605,9 +615,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 98,
     "type": "assertion",
     "tags": [
-      "Alteration",
-      "Hydrothermal Deposit",
-      "Ore Genesis"
+      "Economic Geology",
+      "Wall-Rock Alteration",
+      "Alteration Assemblages",
+      "Hydrothermal Deposits"
     ],
     "q": "Consider the following statements regarding wall rock alterations:",
     "statements": [
@@ -645,10 +656,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 99,
     "type": "mcq",
     "tags": [
-      "Alteration",
-      "Hydrothermal Deposit",
-      "Sn-W-Li-REE",
-      "Granite Types"
+      "Economic Geology",
+      "Wall-Rock Alteration",
+      "Skarn & Greisen",
+      "Hydrothermal Deposits"
     ],
     "q": "Which one of the following terms may be used to refer to a $\\text{W}$- and $\\text{Sn}$-rich rock comprising hydrothermal alteration assemblage of quartz, muscovite, topaz, fluorite and tourmaline?",
     "options": {
@@ -671,10 +682,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 100,
     "type": "match",
     "tags": [
-      "Magmatic Deposit",
-      "Chromite & PGE",
-      "Carbonatite",
-      "Sn-W-Li-REE"
+      "Economic Geology",
+      "Magmatic Deposits",
+      "Rock-Ore Association",
+      "Chromite & PGE"
     ],
     "q": "Match List-I with List-II and select the correct answer using the code given below the Lists:",
     "list1Title": "List-I (Host rock)",
@@ -717,9 +728,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 101,
     "type": "statement",
     "tags": [
-      "Sedimentary Deposit",
-      "Phosphorite",
-      "Diagenesis"
+      "Economic Geology",
+      "Sedimentary Deposits",
+      "Phosphorite"
     ],
     "q": "Consider the following statements regarding phosphorite deposits:",
     "statements": [
@@ -757,8 +768,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 102,
     "type": "match",
     "tags": [
-      "Geochemistry",
-      "Crystal Chemistry"
+      "Economic Geology",
+      "Ore Mineralogy",
+      "Geochemistry"
     ],
     "q": "Match List–I with List–II and select the correct answer using the code given below the Lists:",
     "list1Title": "List–I (Element)",
@@ -801,9 +813,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 103,
     "type": "mcq",
     "tags": [
-      "Hydrothermal Deposit",
-      "Gold & Diamonds",
-      "Volcanic Deposit"
+      "Economic Geology",
+      "Hydrothermal Deposits",
+      "Porphyry & Epithermal",
+      "Lindgren Classification"
     ],
     "q": "Which one of the following deposit types is unlikely to be preserved due to 'rapid' (in terms of geological time scale) erosion after its formation?",
     "options": {
@@ -826,8 +839,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 104,
     "type": "assertion",
     "tags": [
-      "Supergene Deposit",
-      "Alteration",
+      "Economic Geology",
+      "Supergene & Weathering",
+      "Gossan & Enrichment",
       "Ore Mineralogy"
     ],
     "q": "Consider the following statements regarding oxidation of sulphide deposits:",
@@ -866,9 +880,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 105,
     "type": "mcq",
     "tags": [
-      "Petroleum",
-      "Fuel Geology",
-      "Reservoir & Trap"
+      "Economic Geology",
+      "Petroleum Geology",
+      "Reservoir & Cap Rock"
     ],
     "q": "If oil-wet shales are in contact with water-wet sandstones, the water tends to move from sandstone pores into shale pores and displaces the oil therefrom into adjacent sandstone. In this process, which one of the following fluid properties and natural forces has no bearing?",
     "options": {
@@ -891,9 +905,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 106,
     "type": "mcq",
     "tags": [
-      "Petroleum",
-      "Fuel Geology",
-      "Reservoir & Trap"
+      "Economic Geology",
+      "Petroleum Geology",
+      "Oil & Gas Traps"
     ],
     "q": "Which one of the following is not a structural trap for oil and gas deposits?",
     "options": {
@@ -916,10 +930,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 107,
     "type": "mcq",
     "tags": [
-      "Indian Deposit",
-      "Gold & Diamonds",
-      "Base Metals",
-      "Uranium"
+      "Economic Geology",
+      "Indian Deposits",
+      "Indian Metallic Deposits",
+      "Orogenic Gold"
     ],
     "q": "Which one among the following pairs is not correctly matched?",
     "options": {
@@ -942,10 +956,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 108,
     "type": "match",
     "tags": [
-      "Indian Deposit",
-      "Placer Deposit",
-      "Iron & Manganese",
-      "Base Metals"
+      "Economic Geology",
+      "Indian Deposits",
+      "Indian Metallic Deposits",
+      "Placer Deposits"
     ],
     "q": "Match List-I with List-II and select the correct answer using the code given below the Lists:",
     "list1Title": "List-I (Geologic belt/province)",
@@ -988,8 +1002,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 97,
     "type": "mcq",
     "tags": [
+      "Economic Geology",
       "Ore Mineralogy",
-      "Base Metals"
+      "Mineral Classes",
+      "Ni-Cu Sulphides"
     ],
     "q": "Which one of the following pairs of metal and its corresponding ore mineral is correctly matched?",
     "options": {
@@ -1012,9 +1028,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 98,
     "type": "mcq",
     "tags": [
-      "Hydrothermal Deposit",
-      "Vein Structures",
-      "Ore Textures"
+      "Economic Geology",
+      "Deposit Morphology",
+      "Vein & Structural Controls",
+      "Hydrothermal Deposits"
     ],
     "q": "An interlacing of mineralized veinlets traversing host rocks is known as:",
     "options": {
@@ -1037,9 +1054,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 99,
     "type": "mcq",
     "tags": [
-      "Hydrothermal Deposit",
+      "Economic Geology",
       "Ore Textures",
-      "Vein Structures"
+      "Vein & Structural Controls",
+      "Hydrothermal Deposits"
     ],
     "q": "Which one of the following terms refers to precipitation and growth of minerals in veins exhibiting a banded appearance?",
     "options": {
@@ -1062,9 +1080,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 100,
     "type": "mcq",
     "tags": [
-      "Volcanic Deposit",
-      "Hydrothermal Deposit",
-      "Base Metals",
+      "Economic Geology",
+      "Hydrothermal Deposits",
+      "VMS & SEDEX",
       "Ore Mineralogy"
     ],
     "q": "Which one of the following mineral assemblages refers to 'black ore' associated with Kuroko-type deposits?",
@@ -1088,9 +1106,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 101,
     "type": "mcq",
     "tags": [
-      "Placer Deposit",
-      "Residual Deposit",
-      "Ore Genesis"
+      "Economic Geology",
+      "Sedimentary Deposits",
+      "Placer Deposits"
     ],
     "q": "Which one of the following statements regarding eluvial placers is not correct?",
     "options": {
@@ -1113,9 +1131,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 102,
     "type": "assertion",
     "tags": [
-      "Alteration",
-      "Hydrothermal Deposit",
-      "Carbonatite"
+      "Economic Geology",
+      "Wall-Rock Alteration",
+      "Alteration Assemblages",
+      "REE & Carbonatite"
     ],
     "q": "Consider the following statements regarding alterations during mineral deposit formation:",
     "statements": [
@@ -1153,10 +1172,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 103,
     "type": "match",
     "tags": [
-      "Magmatic Deposit",
-      "Ore Genesis",
+      "Economic Geology",
+      "Magmatic Deposits",
       "Chromite & PGE",
-      "Base Metals"
+      "Ni-Cu Sulphides"
     ],
     "q": "Match List–I with List–II and select the correct answer using the code given below the Lists:",
     "list1Title": "List–I (Deposit type)",
@@ -1199,10 +1218,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 104,
     "type": "assertion",
     "tags": [
-      "Alteration",
-      "Hydrothermal Deposit",
-      "Ore Genesis",
-      "Granite Types"
+      "Economic Geology",
+      "Wall-Rock Alteration",
+      "Skarn & Greisen",
+      "Rock-Ore Association"
     ],
     "q": "Consider the following statements regarding formation of metasomatic mineral deposits:",
     "statements": [
@@ -1240,9 +1259,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 105,
     "type": "mcq",
     "tags": [
-      "Residual Deposit",
-      "Supergene Deposit",
-      "Ultramafic Rocks",
+      "Economic Geology",
+      "Supergene & Weathering",
+      "Laterite & Bauxite",
       "Ore Mineralogy"
     ],
     "q": "Under tropical and subtropical weathering conditions, rocks such as dunite and peridotite undergo laterization. Which one of the following silicate minerals is formed in such laterites?",
@@ -1266,9 +1285,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 106,
     "type": "mcq",
     "tags": [
-      "Coal",
-      "Fuel Geology",
-      "Physical Properties"
+      "Economic Geology",
+      "Coal Geology",
+      "Coal Rank & Petrography"
     ],
     "q": "Which one of the following statements regarding coal is not correct?",
     "options": {
@@ -1291,9 +1310,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 107,
     "type": "statement",
     "tags": [
-      "Petroleum",
-      "Fuel Geology",
-      "Reservoir & Trap"
+      "Economic Geology",
+      "Petroleum Geology",
+      "Reservoir & Cap Rock"
     ],
     "q": "Consider the following statements regarding petroleum reservoir and caprocks:",
     "statements": [
@@ -1336,10 +1355,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 108,
     "type": "match",
     "tags": [
-      "Indian Deposit",
-      "Industrial Minerals",
-      "Gold & Diamonds",
-      "Residual Deposit"
+      "Economic Geology",
+      "Indian Deposits",
+      "Indian Industrial Minerals",
+      "Laterite & Bauxite"
     ],
     "q": "Match List-I with List-II and select the correct answer using the code given below the Lists:",
     "list1Title": "List-I (Mineral deposit)",
@@ -1382,8 +1401,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 97,
     "type": "match",
     "tags": [
-      "Mineral Classification",
-      "Ore Mineralogy"
+      "Economic Geology",
+      "Ore Mineralogy",
+      "Mineral Classes"
     ],
     "q": "Match List-I with List-II and select the correct answer using the code given below the lists:",
     "list1Title": "List-I (Mineral)",
@@ -1426,10 +1446,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 98,
     "type": "assertion",
     "tags": [
-      "Magmatic Deposit",
+      "Economic Geology",
+      "Magmatic Deposits",
       "Chromite & PGE",
-      "Ultramafic Rocks",
-      "Granite Types"
+      "Rock-Ore Association"
     ],
     "q": "Consider the following statements:",
     "statements": [
@@ -1467,9 +1487,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 99,
     "type": "mcq",
     "tags": [
-      "Hydrothermal Deposit",
+      "Economic Geology",
       "Ore Textures",
-      "Vein Structures"
+      "Vein & Structural Controls",
+      "Hydrothermal Deposits"
     ],
     "q": "Mineralization within the open spaces of a breccia or any other fragmental rock, that produces a special pattern of symmetrical banding or crustification together with host rock fragments coated with layers of inward radiating crystals is called:",
     "options": {
@@ -1492,10 +1513,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 100,
     "type": "statement",
     "tags": [
-      "Ore Genesis",
-      "Magmatic Deposit",
-      "Hydrothermal Deposit",
-      "Residual Deposit"
+      "Economic Geology",
+      "Hydrothermal Deposits",
+      "Chromite & PGE",
+      "Laterite & Bauxite"
     ],
     "q": "Consider the following statements regarding genesis of mineral deposits:",
     "statements": [
@@ -1538,9 +1559,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 101,
     "type": "statement",
     "tags": [
-      "Hydrothermal Deposit",
-      "Geochemistry",
-      "Ore Genesis"
+      "Economic Geology",
+      "Hydrothermal Deposits",
+      "Ore Fluids & Fumaroles",
+      "Geochemistry"
     ],
     "q": "Hydrothermal processes rarely yield $\\text{Ni}$ and $\\text{V}$ ore deposits. Which of the following statement(s) is/are the correct explanation for this?",
     "statements": [
@@ -1578,10 +1600,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 102,
     "type": "mcq",
     "tags": [
-      "Hydrothermal Deposit",
-      "Stratabound & Stratiform",
-      "Base Metals",
-      "Sedimentary Deposit"
+      "Economic Geology",
+      "Hydrothermal Deposits",
+      "VMS & SEDEX",
+      "Stratiform & Stratabound"
     ],
     "q": "Which one of the following types of ore deposits is formed by hydrothermal process, but without any direct link to igneous activity?",
     "options": {
@@ -1604,9 +1626,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 103,
     "type": "match",
     "tags": [
+      "Economic Geology",
       "Ore Mineralogy",
-      "Base Metals",
-      "Sn-W-Li-REE"
+      "Mineral Classes"
     ],
     "q": "Match List-I with List-II and select the correct answer using the code given below the lists:",
     "list1Title": "List-I (Mineral)",
@@ -1649,9 +1671,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 104,
     "type": "mcq",
     "tags": [
-      "Placer Deposit",
-      "Physical Properties",
-      "Gold & Diamonds"
+      "Economic Geology",
+      "Sedimentary Deposits",
+      "Placer Deposits",
+      "Ore Mineralogy"
     ],
     "q": "Assume that a stream is carrying identical size of detrital grains of chromite, magnetite, diamond and garnet. After repeated reworking of sediments in a clastic sedimentary environment, which one of the following minerals will have the largest grain size?",
     "options": {
@@ -1674,8 +1697,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 105,
     "type": "assertion",
     "tags": [
-      "Sedimentary Deposit",
-      "Iron & Manganese",
+      "Economic Geology",
+      "Sedimentary Deposits",
+      "Manganese Deposits",
       "Geochemistry"
     ],
     "q": "Consider the following statements with reference to formation of sedimentary $\\text{Fe}$ and $\\text{Mn}$ deposits:",
@@ -1714,8 +1738,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 106,
     "type": "mcq",
     "tags": [
-      "Coal",
-      "Fuel Geology"
+      "Economic Geology",
+      "Coal Geology",
+      "Coal Rank & Petrography"
     ],
     "q": "Finely divided plant residue composed of resistant plant products is called:",
     "options": {
@@ -1738,8 +1763,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 107,
     "type": "assertion",
     "tags": [
-      "Petroleum",
-      "Fuel Geology",
+      "Economic Geology",
+      "Petroleum Geology",
+      "Kerogen & Maturation",
       "Geochemistry"
     ],
     "q": "Consider the following statements regarding petroleum generation:",
@@ -1778,8 +1804,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 108,
     "type": "match",
     "tags": [
-      "Indian Deposit",
-      "Industrial Minerals",
+      "Economic Geology",
+      "Indian Deposits",
+      "Indian Industrial Minerals",
       "Phosphorite"
     ],
     "q": "Match List-I with List-II and select the correct answer using the code given below the lists:",
@@ -1823,9 +1850,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 97,
     "type": "mcq",
     "tags": [
-      "Hydrothermal Deposit",
-      "Vein Structures",
-      "Ore Textures"
+      "Economic Geology",
+      "Deposit Morphology",
+      "Vein & Structural Controls",
+      "Hydrothermal Deposits"
     ],
     "q": "Veins filling regularly spaced, short, transverse fractures roughly parallel to each other are called:",
     "options": {
@@ -1848,9 +1876,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 98,
     "type": "mcq",
     "tags": [
-      "Magmatic Deposit",
-      "Ultramafic Rocks",
-      "Base Metals"
+      "Economic Geology",
+      "Magmatic Deposits",
+      "Ni-Cu Sulphides",
+      "Rock-Ore Association"
     ],
     "q": "Which one of the following ores can be found in Komatiitic flows of Archaean greenstone belts?",
     "options": {
@@ -1873,10 +1902,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 99,
     "type": "match",
     "tags": [
-      "Magmatic Deposit",
-      "Carbonatite",
-      "Gold & Diamonds",
-      "Sn-W-Li-REE"
+      "Economic Geology",
+      "Magmatic Deposits",
+      "Rock-Ore Association",
+      "REE & Carbonatite"
     ],
     "q": "Match the List-I with List-II and select the correct answer using the code given below the lists:",
     "list1Title": "List-I (Rock)",
@@ -1919,7 +1948,8 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 100,
     "type": "statement",
     "tags": [
-      "Magmatic Deposit",
+      "Economic Geology",
+      "Magmatic Deposits",
       "Chromite & PGE",
       "Ore Mineralogy"
     ],
@@ -1964,9 +1994,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 101,
     "type": "mcq",
     "tags": [
-      "Sedimentary Deposit",
-      "Iron & Manganese",
-      "Volcanic Deposit"
+      "Economic Geology",
+      "Sedimentary Deposits",
+      "BIF & Ironstones"
     ],
     "q": "The variety of Banded Iron Formation (BIF) present in Archaean greenstone belts with greywacke–volcanic association is known as:",
     "options": {
@@ -1989,9 +2019,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 102,
     "type": "mcq",
     "tags": [
-      "Supergene Deposit",
-      "Alteration",
-      "Ore Genesis"
+      "Economic Geology",
+      "Supergene & Weathering",
+      "Gossan & Enrichment"
     ],
     "q": "Which one of the following statements regarding supergene enrichment process is not correct?",
     "options": {
@@ -2014,8 +2044,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 103,
     "type": "mcq",
     "tags": [
-      "Hydrothermal Deposit",
-      "Ore Genesis"
+      "Economic Geology",
+      "Hydrothermal Deposits",
+      "Lindgren Classification"
     ],
     "q": "Which one of the following indicates the temperature range (in $^\\circ\\text{C}$) of the formation of mesothermal deposits as defined by Lindgren?",
     "options": {
@@ -2038,9 +2069,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 104,
     "type": "statement",
     "tags": [
-      "Residual Deposit",
-      "Supergene Deposit",
-      "Ore Genesis"
+      "Economic Geology",
+      "Supergene & Weathering",
+      "Laterite & Bauxite"
     ],
     "q": "Consider the following statements regarding lateritic deposits:",
     "statements": [
@@ -2078,9 +2109,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 105,
     "type": "statement",
     "tags": [
-      "Petroleum",
-      "Fuel Geology",
-      "Thermodynamics"
+      "Economic Geology",
+      "Petroleum Geology",
+      "Gas Hydrates"
     ],
     "q": "Consider the following statements regarding gas hydrates:",
     "statements": [
@@ -2118,9 +2149,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 106,
     "type": "mcq",
     "tags": [
-      "Coal",
-      "Fuel Geology",
-      "Metamorphism"
+      "Economic Geology",
+      "Coal Geology",
+      "Coal Rank & Petrography"
     ],
     "q": "The rank of coal depends upon which one of the following factors?",
     "options": {
@@ -2143,10 +2174,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 107,
     "type": "match",
     "tags": [
-      "Indian Deposit",
-      "Iron & Manganese",
-      "Chromite & PGE",
-      "Gold & Diamonds"
+      "Economic Geology",
+      "Indian Deposits",
+      "Indian Metallic Deposits",
+      "Chromite & PGE"
     ],
     "q": "Match the List-I with List-II and select the correct answer using the code given below the lists:",
     "list1Title": "List-I (Metal)",
@@ -2189,10 +2220,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 108,
     "type": "mcq",
     "tags": [
-      "Petroleum",
-      "Indian Deposit",
-      "Fuel Geology",
-      "Reservoir & Trap"
+      "Economic Geology",
+      "Petroleum Geology",
+      "Reservoir & Cap Rock",
+      "Indian Coal & Oil Basins"
     ],
     "q": "Which one of the following is the main reservoir rock of Mumbai Offshore Basin?",
     "options": {
@@ -2215,9 +2246,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 97,
     "type": "mcq",
     "tags": [
-      "Magmatic Deposit",
+      "Economic Geology",
+      "Magmatic Deposits",
       "Chromite & PGE",
-      "Layered Intrusion"
+      "Stratiform & Stratabound"
     ],
     "q": "Chromite deposits of Bushveld Complex, South Africa and Great Dyke of Zimbabwe are the examples of:",
     "options": {
@@ -2240,9 +2272,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 98,
     "type": "mcq",
     "tags": [
-      "Exsolution",
+      "Economic Geology",
       "Ore Textures",
-      "Solid Solution"
+      "Exsolution & Replacement",
+      "Ore Mineralogy"
     ],
     "q": "The process by which a new phase unmixes from a solid solution when it is cooled to a temperature below its solvus is known as:",
     "options": {
@@ -2265,10 +2298,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 99,
     "type": "mcq",
     "tags": [
-      "Hydrothermal Deposit",
-      "Tectonic Setting",
-      "Granite Types",
-      "Base Metals"
+      "Economic Geology",
+      "Hydrothermal Deposits",
+      "Porphyry & Epithermal",
+      "Tectonics & Metallogeny"
     ],
     "q": "Porphyry $\\text{Cu–Mo}$ deposits are associated with calc-alkaline or I-type magmas generated adjacent to:",
     "options": {
@@ -2291,10 +2324,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 100,
     "type": "mcq",
     "tags": [
-      "Hydrothermal Deposit",
-      "Ore Genesis",
-      "Iron & Manganese",
-      "Uranium"
+      "Economic Geology",
+      "Hydrothermal Deposits",
+      "Rock-Ore Association",
+      "Tectonics & Metallogeny"
     ],
     "q": "The Olympic Dam deposit of South Australia is an example of:",
     "options": {
@@ -2317,10 +2350,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 101,
     "type": "match",
     "tags": [
-      "Supergene Deposit",
-      "Alteration",
-      "Ore Mineralogy",
-      "Base Metals"
+      "Economic Geology",
+      "Supergene & Weathering",
+      "Gossan & Enrichment",
+      "Ore Mineralogy"
     ],
     "q": "Match List I with List II and select the correct answer using the code given below the lists:",
     "list1Title": "List I (Zone)",
@@ -2363,10 +2396,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 102,
     "type": "assertion",
     "tags": [
-      "Sedimentary Deposit",
-      "Iron & Manganese",
-      "Archaean",
-      "Proterozoic"
+      "Economic Geology",
+      "Sedimentary Deposits",
+      "BIF & Ironstones",
+      "Tectonics & Metallogeny"
     ],
     "q": "Consider the following statements regarding Banded Iron-Formation (BIF):",
     "statements": [
@@ -2404,9 +2437,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 103,
     "type": "statement",
     "tags": [
-      "Sedimentary Deposit",
-      "Iron & Manganese",
-      "Ore Genesis"
+      "Economic Geology",
+      "Sedimentary Deposits",
+      "BIF & Ironstones",
+      "Manganese Deposits"
     ],
     "q": "Consider the following statements regarding ore deposits formed in sedimentary environments:",
     "statements": [
@@ -2444,10 +2478,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 104,
     "type": "mcq",
     "tags": [
-      "Supergene Deposit",
-      "Alteration",
-      "Ore Mineralogy",
-      "Base Metals"
+      "Economic Geology",
+      "Supergene & Weathering",
+      "Gossan & Enrichment",
+      "Ore Mineralogy"
     ],
     "q": "In a supergene ore, presence of malachite, azurite and chrysocolla indicates:",
     "options": {
@@ -2470,9 +2504,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 105,
     "type": "statement",
     "tags": [
-      "Coal",
-      "Fuel Geology",
-      "Stratabound & Stratiform"
+      "Economic Geology",
+      "Coal Geology",
+      "Stratiform & Stratabound"
     ],
     "q": "Consider the following statements regarding types of coal seams:",
     "statements": [
@@ -2510,9 +2544,9 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 106,
     "type": "mcq",
     "tags": [
-      "Coal",
-      "Fuel Geology",
-      "Physical Properties"
+      "Economic Geology",
+      "Coal Geology",
+      "Coal Rank & Petrography"
     ],
     "q": "Coal that breaks with a splintery or conchoidal fracture, is lusterless, contains wind-blown spores and pollens and burns with a long flame is:",
     "options": {
@@ -2535,10 +2569,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 107,
     "type": "mcq",
     "tags": [
-      "Coal",
-      "Indian Deposit",
-      "Fuel Geology",
-      "Gondwana Supergroup"
+      "Economic Geology",
+      "Coal Geology",
+      "Indian Coal & Oil Basins",
+      "Indian Deposits"
     ],
     "q": "Which one of the following coal/lignite fields does NOT belong to Gondwana period?",
     "options": {
@@ -2561,10 +2595,10 @@ window.PYQ_DB.register('GSI', 'economic', [
     "no": 108,
     "type": "match",
     "tags": [
-      "Indian Deposit",
-      "Coal",
-      "Iron & Manganese",
-      "Base Metals"
+      "Economic Geology",
+      "Indian Deposits",
+      "Indian Metallic Deposits",
+      "Indian Coal & Oil Basins"
     ],
     "q": "Match List I with List II and select the correct answer using the code given below the lists:",
     "list1Title": "List I (Locality)",
