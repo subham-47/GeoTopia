@@ -1,20 +1,19 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# GeoTopia
 
-# Run and deploy your AI Studio app
+Interactive geology learning, 3D labs, and UPSC GSI PYQ studio.
 
-This contains everything you need to run your app locally.
-
-View your app in AI Studio: https://ai.studio/apps/2f35f8e1-28f7-498e-b314-c38b6abf347f
+- **Live App:** https://geotopia-earth.vercel.app
+- **Stack:** Vite, React, TypeScript, Tailwind CSS, Vercel
 
 ## Run Locally
 
-**Prerequisites:**  Node.js
+```bash
+npm install
+npm run dev
+```
 
+## Build & SEO Assets
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+- `public/sitemap.xml` — Indexed routes for Search Console
+- `public/robots.txt` — Crawler rules and sitemap reference
+- `public/googleb11bafa12b1da15c.html` — Google Search Console verification
