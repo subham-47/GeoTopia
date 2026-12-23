@@ -4,8 +4,7 @@
             #15803D (Forest Green), #BE123C (Crimson), #FFFFFF / #F4F7FB (Canvas)
    ========================================================================== */
 :root {
-  --bg: #F4F1E8;
-  --surface: #FFFFFF;
+  --surface: var(--surface-1);
   --surface-subtle: #FAF8F3;
   --navy: #071A2B;
   --navy-hover: #0D2842;
@@ -20,27 +19,44 @@
   --teal-border: #99F6E4;
   --gold: #8D6C2E;
   --gold-border: #DFC88E;
-
-  --border: #E2DDD0;
-  --border-strong: #C9C2B2;
-
-  --text: #071A2B;
   --text-body: #1C2B3A;
-  --text-muted: #52677A;
   --text-dim: #6C7D8E;
-
   --ok: #15803D;
   --ok-soft: #ECFDF5;
   --ok-border: #86EFAC;
-
   --bad: #BE123C;
   --bad-soft: #FFF1F2;
   --bad-border: #FDA4AF;
-
   --radius: 12px;
   --radius-sm: 8px;
   --shadow-sm: 0 1px 3px rgba(7, 26, 43, 0.06);
   --shadow-md: 0 8px 24px rgba(7, 26, 43, 0.12);
+}
+
+[data-theme="night"] {
+  --surface-subtle: var(--surface-2);
+  --navy: var(--navy-950);
+  --navy-hover: var(--navy-800);
+  --steel: var(--text-muted);
+  --ice: var(--surface-2);
+  --ice-border: var(--navy-700);
+  --cream: rgba(230, 198, 117, 0.12);
+  --cream-hover: rgba(230, 198, 117, 0.20);
+  --gold: var(--gold-400);
+  --gold-border: rgba(230, 198, 117, 0.35);
+  --teal: #2DD4BF;
+  --teal-soft: rgba(45, 212, 191, 0.12);
+  --teal-border: rgba(45, 212, 191, 0.40);
+  --text-body: #D6DEE7;
+  --text-dim: var(--text-faint);
+  --ok: var(--ok-fg);
+  --ok-soft: var(--ok-bg);
+  --ok-border: var(--ok-bd);
+  --bad: var(--no-fg);
+  --bad-soft: var(--no-bg);
+  --bad-border: var(--no-bd);
+  --shadow-sm: var(--shadow-1);
+  --shadow-md: var(--shadow-2);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }

@@ -45,7 +45,7 @@
   --bg:var(--cream-100);--bg-deep:var(--cream-200);
   --surface-1:var(--cream-50);--surface-2:var(--cream-50);--surface-3:var(--cream-50);
   --surface-sunken:var(--cream-200);
-  --border:rgba(11,34,54,.14);--border-strong:rgba(11,34,54,.28);--border-gold:rgba(127,87,9,.28);
+  --border:#E2DDD0;--border-strong:#C9C2B2;--border-gold:rgba(127,87,9,.28);
   --text:var(--ink-900);--text-muted:#3E4C5A;--text-faint:#5A6775;
   --accent-fill:var(--gold-400);--accent-fill-hover:#D9B75F;--accent-fill-press:var(--gold-500);
   --on-accent:var(--navy-900);--accent-text:var(--gold-700);
