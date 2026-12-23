@@ -174,6 +174,17 @@ html, body {
   font-size: 16px;
 }
 .topbar .gear-btn:hover { background: rgba(255, 255, 255, 0.25); color: #FFFFFF; border-color: #FFFFFF; }
+.topbar .theme-btn {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #FFFFFF;
+  width: 32px; height: 32px; padding: 0; border-radius: 999px;
+}
+.topbar .theme-btn:hover { background: rgba(255, 255, 255, 0.25); color: #FFFFFF; border-color: #FFFFFF; }
+.theme-btn svg { width: 17px; height: 17px; }
+.theme-btn .i-sun { display: none; }
+[data-theme="night"] .theme-btn .i-sun { display: block; }
+[data-theme="night"] .theme-btn .i-moon { display: none; }
 
 /* GEAR DROPDOWN MENU */
 .gear-wrap { position: relative; }

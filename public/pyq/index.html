@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#F4F1E8" />
   <title>GeoTopia — PYQ Studio</title>
   <link rel="icon" type="image/svg+xml" href="/geotopia-g6-favicon-navy.svg" />
   <link rel="shortcut icon" href="/favicon-g6-hybrid.ico" />
@@ -19,7 +20,7 @@
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/tokens.css" />
   <link rel="stylesheet" href="/buttons.css" />
-  <link rel="stylesheet" href="style.css?v=5.5" />
+  <link rel="stylesheet" href="style.css?v=5.6" />
 </head>
 <body>
   <!-- DAILY PROVERB SPLASH OVERLAY (Non-blocking, once per day, tap to dismiss) -->
@@ -103,6 +104,10 @@
         </div>
 
         <!-- SETTINGS GEAR MENU -->
+        <button class="icon-btn theme-btn" id="btnTheme" data-theme-toggle type="button" aria-label="Night mode" aria-pressed="false" title="Night / Paper mode">
+          <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
         <div class="gear-wrap">
           <button class="icon-btn gear-btn" id="btnGear" title="Settings & Data" aria-haspopup="true" aria-expanded="false">⚙</button>
           <div class="gear-menu hidden" id="gearMenu">
