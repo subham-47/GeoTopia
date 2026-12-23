@@ -1,0 +1,81 @@
+:root{
+  --navy-950:#040E18;--navy-900:#071A2B;--navy-850:#0A2136;--navy-800:#0E2A44;--navy-700:#143556;
+  --gold-300:#F0D690;--gold-400:#E6C675;--gold-500:#C9A24A;--gold-700:#7F5709;
+  --cream-50:#FFFFFF;--cream-100:#F4F1E8;--cream-200:#E9E4D6;
+  --ink-900:#0B2236;--ice-300:#9CC3E6;--ice-700:#1F5F99;
+
+  --font-display:'Outfit',system-ui,sans-serif;
+  --font-ui:'Outfit',system-ui,sans-serif;
+  --font-body:'Inter',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,monospace;
+  --font-indic:'Noto Sans','Noto Sans Devanagari','Noto Sans Oriya',sans-serif;
+
+  --text-xs:.75rem;--text-sm:.875rem;--text-base:1rem;--text-lg:1.125rem;
+  --text-xl:1.375rem;--text-2xl:1.75rem;--text-hero:clamp(2.4rem,6vw,4.5rem);
+
+  --s-1:.25rem;--s-2:.5rem;--s-3:.75rem;--s-4:1rem;--s-5:1.5rem;--s-6:2rem;--s-7:3rem;--s-8:4rem;
+  --r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+  --tap:44px;--rim-w:1.5px;
+
+  --dur-fast:120ms;--dur-base:200ms;--dur-slow:400ms;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+
+:root,[data-theme="night"]{
+  color-scheme:dark;
+  --bg:var(--navy-900);--bg-deep:var(--navy-950);
+  --surface-1:var(--navy-850);--surface-2:var(--navy-800);--surface-3:var(--navy-700);
+  --surface-sunken:var(--navy-950);
+  --border:rgba(244,241,232,.12);--border-strong:rgba(244,241,232,.22);--border-gold:rgba(230,198,117,.18);
+  --text:#F4F1E8;--text-muted:#A8BACB;--text-faint:#93A9BD;
+  --accent-fill:var(--gold-400);--accent-fill-hover:var(--gold-300);--accent-fill-press:var(--gold-500);
+  --on-accent:var(--navy-900);--accent-text:var(--gold-400);
+  --link:var(--ice-300);--focus:var(--gold-300);
+  --ok-fg:#34D399;--ok-bg:rgba(52,211,153,.14);--ok-bd:rgba(52,211,153,.45);
+  --no-fg:#FB8B8B;--no-bg:rgba(251,139,139,.14);--no-bd:rgba(251,139,139,.45);
+  --warn-fg:#F2C14E;--warn-bg:rgba(242,193,78,.14);--warn-bd:rgba(242,193,78,.45);
+  --info-fg:#8DC0EE;--info-bg:rgba(141,192,238,.14);--info-bd:rgba(141,192,238,.45);
+  --rim-1:#E6C675;--rim-2:#6FCBBE;--rim-3:#9B8BE0;--rim-4:#D69AB3;
+  --glow-gold:radial-gradient(ellipse at 50% 40%,rgba(230,198,117,.18),transparent 60%);
+  --shadow-1:0 1px 2px rgba(0,0,0,.4);--shadow-2:0 8px 24px rgba(0,0,0,.45);
+}
+
+[data-theme="paper"]{
+  color-scheme:light;
+  --bg:var(--cream-100);--bg-deep:var(--cream-200);
+  --surface-1:var(--cream-50);--surface-2:var(--cream-50);--surface-3:var(--cream-50);
+  --surface-sunken:var(--cream-200);
+  --border:rgba(11,34,54,.14);--border-strong:rgba(11,34,54,.28);--border-gold:rgba(127,87,9,.28);
+  --text:var(--ink-900);--text-muted:#3E4C5A;--text-faint:#5A6775;
+  --accent-fill:var(--gold-400);--accent-fill-hover:#D9B75F;--accent-fill-press:var(--gold-500);
+  --on-accent:var(--navy-900);--accent-text:var(--gold-700);
+  --link:var(--ice-700);--focus:var(--ink-900);
+  --ok-fg:#21633C;--ok-bg:#E4F2E8;--ok-bd:rgba(33,99,60,.45);
+  --no-fg:#A32F28;--no-bg:#FBE9E6;--no-bd:rgba(163,47,40,.45);
+  --warn-fg:#805500;--warn-bg:#FFF1D6;--warn-bd:rgba(128,85,0,.45);
+  --info-fg:#1F5F99;--info-bg:#E6EFF8;--info-bd:rgba(31,95,153,.45);
+  --rim-1:#9A6B0E;--rim-2:#0B7C70;--rim-3:#6D54D6;--rim-4:#B03468;
+  --glow-gold:radial-gradient(ellipse at 50% 40%,rgba(154,107,14,.12),transparent 60%);
+  --shadow-1:0 1px 2px rgba(11,34,54,.08);--shadow-2:0 8px 24px rgba(11,34,54,.12);
+}
+
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+
+.state-ok{color:var(--ok-fg);background:var(--ok-bg);border:1px solid var(--ok-bd)}
+.state-no{color:var(--no-fg);background:var(--no-bg);border:1px solid var(--no-bd)}
+.state-warn{color:var(--warn-fg);background:var(--warn-bg);border:1px solid var(--warn-bd)}
+.state-info{color:var(--info-fg);background:var(--info-bg);border:1px solid var(--info-bd)}
+
+.rim{display:inline-flex;padding:var(--rim-w);border-radius:var(--r-pill);
+  background:linear-gradient(110deg,var(--rim-1) 0%,var(--rim-2) 22%,var(--rim-3) 38%,var(--rim-4) 54%,var(--rim-1) 72%,var(--rim-1) 100%);
+  background-size:300% 100%;background-position:0 0}
+.rim>*{border:0;border-radius:inherit;background:var(--surface-1);color:var(--text);min-height:var(--tap)}
+.rim:hover,.rim:focus-within{animation:rim-pass 1.6s var(--ease) 1}
+.rim--intro{animation:rim-pass 2s var(--ease) .4s 1}
+@keyframes rim-pass{from{background-position:0 0}to{background-position:100% 0}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .rim,.rim--intro{animation:none}
+}
+@media (forced-colors:active){.rim{background:Highlight}}
