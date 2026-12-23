@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Blooming Golden Lotus" width="270" height="165" viewBox="-135 -135 270 165" style="flex:none;overflow:visible">
+  <style>
+    @keyframes lHaloIn { 0%,10%{transform:scale(.45);opacity:.25} 100%{transform:scale(1.16);opacity:.92} }
+    @keyframes lHaloBr { 0%,100%{transform:scale(1.14);opacity:.85} 50%{transform:scale(1.22);opacity:1} }
+    @keyframes lRaysIn { 0%,18%{opacity:0;transform:scale(.75)} 100%{opacity:.38;transform:scale(1.04)} }
+    @keyframes lStarsIn{ 0%,35%{opacity:0} 100%{opacity:.92} }
+    @keyframes lPetal  { 0%,8%{transform:rotate(0deg) scale(var(--s,1))} 100%{transform:rotate(var(--a)) scale(var(--s,1))} }
+    @keyframes lHeart  { 0%,12%{transform:scale(.86,1.06)} 100%{transform:scale(.76,.76)} }
+    @keyframes lGate   { 0%,72%{opacity:0} 100%{opacity:1} }
+    @keyframes lWave   { 0%{transform:scale(.22);opacity:0;stroke-width:1.3px} 14%{opacity:.74} 60%{opacity:.35;stroke-width:.65px} 100%{transform:scale(1.18);opacity:0;stroke-width:.2px} }
+    @keyframes lMote   { 0%{transform:translate(0,0) scale(.3);opacity:0} 22%{opacity:var(--op,.9)} 72%{opacity:calc(var(--op,.9)*.55)} 100%{transform:translate(var(--dx),var(--dy)) scale(1.05);opacity:0} }
+    @keyframes lBindu  { 0%,100%{transform:scale(1.04);opacity:.9} 50%{transform:scale(1.18);opacity:1} }
+
+    .lh { transform-origin:0 -42px; animation:lHaloIn 3.8s cubic-bezier(.25,1,.35,1) forwards, lHaloBr 6s ease-in-out 3.8s infinite }
+    .lr { transform-origin:0 -8px;  animation:lRaysIn 3.9s ease-out forwards }
+    .ls { animation:lStarsIn 4s ease-in-out forwards }
+    .lp { transform-origin:0 0; transform:rotate(0deg) scale(var(--s,1)); animation:lPetal 2.9s cubic-bezier(.22,1,.36,1) var(--d,0s) forwards }
+    .lc { transform-origin:0 0; transform:scale(.86,1.06); animation:lHeart 3.2s cubic-bezier(.22,1,.36,1) forwards }
+    .lw1{ transform-origin:0 9px; animation:lWave 6.6s cubic-bezier(.12,.78,.26,1) 0s infinite }
+    .lw2{ transform-origin:0 9px; animation:lWave 6.6s cubic-bezier(.12,.78,.26,1) 2.2s infinite }
+    .lw3{ transform-origin:0 9px; animation:lWave 6.6s cubic-bezier(.12,.78,.26,1) 4.4s infinite }
+    .lg { opacity:0; animation:lGate 3.8s ease-out forwards }
+    .lm { animation:lMote var(--dur,4.2s) cubic-bezier(.18,.65,.35,1) var(--md,0s) infinite }
+    .lb { transform-origin:0 -8px; animation:lBindu 4.5s ease-in-out 3.6s infinite }
+
+    @media (prefers-reduced-motion:reduce) {
+      .lh,.lr,.ls,.lp,.lc,.lw1,.lw2,.lw3,.lg,.lm,.lb { animation:none!important }
+      .lh { transform:scale(1.16);opacity:.92 }
+      .lr { opacity:.38;transform:scale(1.04) }
+      .ls,.lg { opacity:1 }
+      .lp { transform:rotate(var(--a)) scale(var(--s,1)) }
+      .lc { transform:scale(.76,.76) }
+      .lw1{ transform:scale(.55);opacity:.5 }
+      .lw2{ transform:scale(.88);opacity:.28 }
+      .lw3,.lm { opacity:0 }
+    }
+  </style>
+
+  <defs>
+    <linearGradient id="lotus-g1" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#6B480E" /><stop offset="55%" stop-color="#B8892C" /><stop offset="100%" stop-color="#E5BE67" /></linearGradient>
+    <linearGradient id="lotus-g2" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#966A19" /><stop offset="50%" stop-color="#DFB858" /><stop offset="100%" stop-color="#FFF0B8" /></linearGradient>
+    <linearGradient id="lotus-g3" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#C99B3B" /><stop offset="60%" stop-color="#F7DC88" /><stop offset="100%" stop-color="#FFFDF2" /></linearGradient>
+    <linearGradient id="lotus-g4" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#E6C065" /><stop offset="65%" stop-color="#FFF7D6" /><stop offset="100%" stop-color="#FFF" /></linearGradient>
+    <radialGradient id="lotus-aura" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FFF6CC" stop-opacity=".78" /><stop offset="38%" stop-color="#EBC66E" stop-opacity=".38" /><stop offset="72%" stop-color="#B8892C" stop-opacity=".14" /><stop offset="100%" stop-color="#B8892C" stop-opacity="0" /></radialGradient>
+    <filter id="lotus-lum" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="2.4" flood-color="#FFE699" flood-opacity=".42" /></filter>
+    <g id="lotus-petal">
+      <path d="M0 0C-21-16-26-52 0-86 26-52 21-16 0 0Z" stroke="#FFF6D6" stroke-width=".9" />
+      <path d="M0 0C-21-16-26-52 0-86Z" fill="#FFF" fill-opacity=".15" />
+      <path d="M0-6V-75" stroke="#FFFBE8" stroke-width=".7" stroke-opacity=".62" />
+    </g>
+  </defs>
+
+  <ellipse class="lh" cx="0" cy="-42" rx="108" ry="74" fill="url(#lotus-aura)" />
+  <g class="lr" stroke="#FFF1C2" stroke-width=".9">
+    <line x1="0" y1="-8" x2="0" y2="-102" transform="rotate(-75 0 -8)" />
+    <line x1="0" y1="-8" x2="0" y2="-102" transform="rotate(-50 0 -8)" />
+    <line x1="0" y1="-8" x2="0" y2="-102" transform="rotate(-25 0 -8)" />
+    <line x1="0" y1="-8" x2="0" y2="-102" />
+    <line x1="0" y1="-8" x2="0" y2="-102" transform="rotate(25 0 -8)" />
+    <line x1="0" y1="-8" x2="0" y2="-102" transform="rotate(50 0 -8)" />
+    <line x1="0" y1="-8" x2="0" y2="-102" transform="rotate(75 0 -8)" />
+  </g>
+
+  <g class="ls">
+    <path d="M-96-8A96 96 0 0 1 96-8" fill="none" stroke="#FFF1C2" stroke-width=".9" stroke-opacity=".42" stroke-dasharray="1.5 4.5" />
+    <path d="M0-4L2.6 0 0 4-2.6 0Z" transform="rotate(-75 0 -8) translate(0 -99)" fill="#FFF4CC" />
+    <path d="M0-4L2.6 0 0 4-2.6 0Z" transform="rotate(-50 0 -8) translate(0 -99)" fill="#FFF4CC" />
+    <path d="M0-4L2.6 0 0 4-2.6 0Z" transform="rotate(-25 0 -8) translate(0 -99)" fill="#FFF4CC" />
+    <path d="M0-5.5L3.4 0 0 5.5-3.4 0Z" transform="translate(0 -106)" fill="#FFF" />
+    <path d="M0-4L2.6 0 0 4-2.6 0Z" transform="rotate(25 0 -8) translate(0 -99)" fill="#FFF4CC" />
+    <path d="M0-4L2.6 0 0 4-2.6 0Z" transform="rotate(50 0 -8) translate(0 -99)" fill="#FFF4CC" />
+    <path d="M0-4L2.6 0 0 4-2.6 0Z" transform="rotate(75 0 -8) translate(0 -99)" fill="#FFF4CC" />
+  </g>
+
+  <ellipse cx="0" cy="9" rx="22" ry="3.4" fill="none" stroke="#FFF4CC" stroke-width=".7" stroke-opacity=".42" />
+  <ellipse class="lw1" cx="0" cy="9" rx="92" ry="14" fill="none" stroke="#FFF6D6" />
+  <ellipse class="lw2" cx="0" cy="9" rx="92" ry="14" fill="none" stroke="#EBC66E" />
+  <ellipse class="lw3" cx="0" cy="9" rx="92" ry="14" fill="none" stroke="#D4AF52" />
+
+  <g filter="url(#lotus-lum)">
+    <use href="#lotus-petal" class="lp" fill="url(#lotus-g1)" style="--a:-76deg;--s:.94;--d:0s" />
+    <use href="#lotus-petal" class="lp" fill="url(#lotus-g1)" style="--a:76deg;--s:.94;--d:0s" />
+    <use href="#lotus-petal" class="lp" fill="url(#lotus-g1)" style="--a:-52deg;--s:.97;--d:.18s" />
+    <use href="#lotus-petal" class="lp" fill="url(#lotus-g1)" style="--a:52deg;--s:.97;--d:.18s" />
+    <use href="#lotus-petal" class="lp" fill="url(#lotus-g1)" style="--a:-26deg;--s:.99;--d:.34s" />
+    <use href="#lotus-petal" class="lp" fill="url(#lotus-g1)" style="--a:26deg;--s:.99;--d:.34s" />
+
+    <use href="#lotus-petal" class="lp" fill="url(#lotus-g2)" style="--a:-62deg;--s:.86;--d:.50s" />
+    <use href="#lotus-petal" class="lp" fill="url(#lotus-g2)" style="--a:62deg;--s:.86;--d:.50s" />
+    <use href="#lotus-petal" class="lp" fill="url(#lotus-g2)" style="--a:-38deg;--s:.89;--d:.64s" />
+    <use href="#lotus-petal" class="lp" fill="url(#lotus-g2)" style="--a:38deg;--s:.89;--d:.64s" />
+    <use href="#lotus-petal" class="lp" fill="url(#lotus-g2)" style="--a:-14deg;--s:.91;--d:.78s" />
+    <use href="#lotus-petal" class="lp" fill="url(#lotus-g2)" style="--a:14deg;--s:.91;--d:.78s" />
+
+    <use href="#lotus-petal" class="lp" fill="url(#lotus-g3)" style="--a:-42deg;--s:.76;--d:.92s" />
+    <use href="#lotus-petal" class="lp" fill="url(#lotus-g3)" style="--a:42deg;--s:.76;--d:.92s" />
+    <use href="#lotus-petal" class="lp" fill="url(#lotus-g3)" style="--a:-18deg;--s:.79;--d:1.05s" />
+    <use href="#lotus-petal" class="lp" fill="url(#lotus-g3)" style="--a:18deg;--s:.79;--d:1.05s" />
+
+    <use href="#lotus-petal" class="lc" fill="url(#lotus-g4)" />
+  </g>
+
+  <g class="lg" fill="#FFF8DC">
+    <circle class="lm" cx="-2" cy="-64" r="1.4" style="--dx:-5px;--dy:-36px;--dur:4.2s;--md:0s;--op:.95" />
+    <circle class="lm" cx="3" cy="-68" r="1.25" style="--dx:6px;--dy:-34px;--dur:4.8s;--md:.7s;--op:.9" />
+    <circle class="lm" cx="0" cy="-60" r="1" style="--dx:-2px;--dy:-38px;--dur:3.9s;--md:1.4s;--op:.85" />
+    <circle class="lm" cx="-1" cy="-72" r="1.15" style="--dx:4px;--dy:-32px;--dur:5.2s;--md:2.1s;--op:.9" />
+    <circle class="lm" cx="-9" cy="-58" r="1.3" style="--dx:-11px;--dy:-32px;--dur:4.5s;--md:.4s;--op:.9" />
+    <circle class="lm" cx="10" cy="-59" r="1.3" style="--dx:12px;--dy:-31px;--dur:4.9s;--md:1.1s;--op:.9" />
+    <circle class="lm" cx="-6" cy="-52" r=".9" style="--dx:-8px;--dy:-35px;--dur:4.1s;--md:1.8s;--op:.82" />
+    <circle class="lm" cx="7" cy="-53" r=".9" style="--dx:9px;--dy:-34px;--dur:4.4s;--md:2.5s;--op:.82" />
+    <circle class="lm" cx="-16" cy="-50" r="1.1" style="--dx:-15px;--dy:-28px;--dur:5s;--md:.9s;--op:.85" />
+    <circle class="lm" cx="16" cy="-50" r="1.1" style="--dx:15px;--dy:-28px;--dur:4.6s;--md:1.6s;--op:.85" />
+  </g>
+
+  <g class="lb">
+    <circle cx="0" cy="-8" r="7.5" fill="none" stroke="#FFF6D6" stroke-width=".6" stroke-opacity=".55" />
+    <circle cx="0" cy="-8" r="5" fill="#FFF6D6" stroke="#FFE9A8" stroke-width="1" />
+    <circle cx="0" cy="-8" r="2" fill="#B8892C" />
+  </g>
+</svg>

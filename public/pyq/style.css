@@ -920,7 +920,7 @@ kbd {
   border-radius: 18px;
   border: 1.5px solid var(--pv-border);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 0 36px var(--pv-glow);
-  padding: 36px 32px 26px;
+  padding: 26px 32px 24px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -967,8 +967,8 @@ kbd {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 18px;
-  padding: 12px 10px;
+  gap: 12px;
+  padding: 6px 8px;
   width: 100%;
 }
 
@@ -977,6 +977,22 @@ kbd {
   color: var(--pv-border);
   letter-spacing: 0.2em;
   opacity: 0.9;
+}
+
+/* Animated Golden Lotus Header Mark */
+.proverb-lotus {
+  display: block;
+  width: clamp(148px, 44vw, 188px);
+  height: auto;
+  aspect-ratio: 270 / 165;
+  object-fit: contain;
+  margin: 0 auto -6px;
+  flex-shrink: 0;
+  pointer-events: none;
+  user-select: none;
+}
+.proverb-card[data-theme="ivory-white"] .proverb-lotus {
+  filter: brightness(0.55) sepia(0.5) saturate(2.1) contrast(1.1);
 }
 
 .proverb-script {
@@ -1046,7 +1062,10 @@ kbd {
     max-height: none;
     aspect-ratio: auto;
     border-radius: 18px;
-    padding: 40px 26px 28px;
+    padding: 30px 24px 26px;
+  }
+  .proverb-lotus {
+    width: clamp(160px, 50vw, 200px);
   }
 }
 /* ==========================================================================
