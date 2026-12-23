@@ -1,38 +1,85 @@
 <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Blooming Golden Lotus" width="270" height="165" viewBox="-135 -135 270 165" style="flex:none;overflow:visible">
   <style>
-    @keyframes lHaloIn { 0%,10%{transform:scale(.45);opacity:.25} 100%{transform:scale(1.16);opacity:.92} }
-    @keyframes lHaloBr { 0%,100%{transform:scale(1.14);opacity:.85} 50%{transform:scale(1.22);opacity:1} }
-    @keyframes lRaysIn { 0%,18%{opacity:0;transform:scale(.75)} 100%{opacity:.38;transform:scale(1.04)} }
-    @keyframes lStarsIn{ 0%,35%{opacity:0} 100%{opacity:.92} }
-    @keyframes lPetal  { 0%,8%{transform:rotate(0deg) scale(var(--s,1))} 100%{transform:rotate(var(--a)) scale(var(--s,1))} }
-    @keyframes lHeart  { 0%,12%{transform:scale(.86,1.06)} 100%{transform:scale(.76,.76)} }
-    @keyframes lGate   { 0%,72%{opacity:0} 100%{opacity:1} }
-    @keyframes lWave   { 0%{transform:scale(.22);opacity:0;stroke-width:1.3px} 14%{opacity:.74} 60%{opacity:.35;stroke-width:.65px} 100%{transform:scale(1.18);opacity:0;stroke-width:.2px} }
-    @keyframes lMote   { 0%{transform:translate(0,0) scale(.3);opacity:0} 22%{opacity:var(--op,.9)} 72%{opacity:calc(var(--op,.9)*.55)} 100%{transform:translate(var(--dx),var(--dy)) scale(1.05);opacity:0} }
-    @keyframes lBindu  { 0%,100%{transform:scale(1.04);opacity:.9} 50%{transform:scale(1.18);opacity:1} }
+    @keyframes lHaloIn  { 0%, 14% { transform: scale(.45); opacity: .22; } 100% { transform: scale(1.16); opacity: .92; } }
+    @keyframes lHaloBr  { 0%, 100% { transform: scale(1.14); opacity: .85; } 50% { transform: scale(1.22); opacity: 1; } }
+    @keyframes lRaysIn  { 0%, 26% { opacity: 0; transform: scale(.72); } 100% { opacity: .38; transform: scale(1.04); } }
+    @keyframes lStarsIn { 0%, 44% { opacity: 0; } 100% { opacity: .92; } }
+    @keyframes lHeart   { 0%, 16% { transform: scale(.84, 1.06); } 100% { transform: scale(.76, .76); } }
+    @keyframes lGate    { 0%, 72% { opacity: 0; } 100% { opacity: 1; } }
+    @keyframes lWave    { 0% { transform: scale(.22); opacity: 0; stroke-width: 1.3px; } 14% { opacity: .74; } 60% { opacity: .35; stroke-width: .65px; } 100% { transform: scale(1.18); opacity: 0; stroke-width: .2px; } }
+    @keyframes lMote    { 0% { transform: translate(0, 0) scale(.3); opacity: 0; } 22% { opacity: var(--op, .9); } 72% { opacity: calc(var(--op, .9) * .55); } 100% { transform: translate(var(--dx), var(--dy)) scale(1.05); opacity: 0; } }
+    @keyframes lBindu   { 0%, 100% { transform: scale(1.04); opacity: .9; } 50% { transform: scale(1.18); opacity: 1; } }
 
-    .lh { transform-origin:0 -42px; animation:lHaloIn 3.8s cubic-bezier(.25,1,.35,1) forwards, lHaloBr 6s ease-in-out 3.8s infinite }
-    .lr { transform-origin:0 -8px;  animation:lRaysIn 3.9s ease-out forwards }
-    .ls { animation:lStarsIn 4s ease-in-out forwards }
-    .lp { transform-origin:0 0; transform:rotate(0deg) scale(var(--s,1)); animation:lPetal 2.9s cubic-bezier(.22,1,.36,1) var(--d,0s) forwards }
-    .lc { transform-origin:0 0; transform:scale(.86,1.06); animation:lHeart 3.2s cubic-bezier(.22,1,.36,1) forwards }
-    .lw1{ transform-origin:0 9px; animation:lWave 6.6s cubic-bezier(.12,.78,.26,1) 0s infinite }
-    .lw2{ transform-origin:0 9px; animation:lWave 6.6s cubic-bezier(.12,.78,.26,1) 2.2s infinite }
-    .lw3{ transform-origin:0 9px; animation:lWave 6.6s cubic-bezier(.12,.78,.26,1) 4.4s infinite }
-    .lg { opacity:0; animation:lGate 3.8s ease-out forwards }
-    .lm { animation:lMote var(--dur,4.2s) cubic-bezier(.18,.65,.35,1) var(--md,0s) infinite }
-    .lb { transform-origin:0 -8px; animation:lBindu 4.5s ease-in-out 3.6s infinite }
+    @keyframes open-p1l { 0%, 12% { transform: rotate(0deg) scale(0.94); } 100% { transform: rotate(-76deg) scale(0.94); } }
+    @keyframes open-p1r { 0%, 12% { transform: rotate(0deg) scale(0.94); } 100% { transform: rotate(76deg) scale(0.94); } }
+    @keyframes open-p2l { 0%, 12% { transform: rotate(0deg) scale(0.97); } 100% { transform: rotate(-52deg) scale(0.97); } }
+    @keyframes open-p2r { 0%, 12% { transform: rotate(0deg) scale(0.97); } 100% { transform: rotate(52deg) scale(0.97); } }
+    @keyframes open-p3l { 0%, 12% { transform: rotate(0deg) scale(0.99); } 100% { transform: rotate(-26deg) scale(0.99); } }
+    @keyframes open-p3r { 0%, 12% { transform: rotate(0deg) scale(0.99); } 100% { transform: rotate(26deg) scale(0.99); } }
+    @keyframes open-p4l { 0%, 12% { transform: rotate(0deg) scale(0.86); } 100% { transform: rotate(-62deg) scale(0.86); } }
+    @keyframes open-p4r { 0%, 12% { transform: rotate(0deg) scale(0.86); } 100% { transform: rotate(62deg) scale(0.86); } }
+    @keyframes open-p5l { 0%, 12% { transform: rotate(0deg) scale(0.89); } 100% { transform: rotate(-38deg) scale(0.89); } }
+    @keyframes open-p5r { 0%, 12% { transform: rotate(0deg) scale(0.89); } 100% { transform: rotate(38deg) scale(0.89); } }
+    @keyframes open-p6l { 0%, 12% { transform: rotate(0deg) scale(0.91); } 100% { transform: rotate(-14deg) scale(0.91); } }
+    @keyframes open-p6r { 0%, 12% { transform: rotate(0deg) scale(0.91); } 100% { transform: rotate(14deg) scale(0.91); } }
+    @keyframes open-p7l { 0%, 12% { transform: rotate(0deg) scale(0.76); } 100% { transform: rotate(-42deg) scale(0.76); } }
+    @keyframes open-p7r { 0%, 12% { transform: rotate(0deg) scale(0.76); } 100% { transform: rotate(42deg) scale(0.76); } }
+    @keyframes open-p8l { 0%, 12% { transform: rotate(0deg) scale(0.79); } 100% { transform: rotate(-18deg) scale(0.79); } }
+    @keyframes open-p8r { 0%, 12% { transform: rotate(0deg) scale(0.79); } 100% { transform: rotate(18deg) scale(0.79); } }
 
-    @media (prefers-reduced-motion:reduce) {
-      .lh,.lr,.ls,.lp,.lc,.lw1,.lw2,.lw3,.lg,.lm,.lb { animation:none!important }
-      .lh { transform:scale(1.16);opacity:.92 }
-      .lr { opacity:.38;transform:scale(1.04) }
-      .ls,.lg { opacity:1 }
-      .lp { transform:rotate(var(--a)) scale(var(--s,1)) }
-      .lc { transform:scale(.76,.76) }
-      .lw1{ transform:scale(.55);opacity:.5 }
-      .lw2{ transform:scale(.88);opacity:.28 }
-      .lw3,.lm { opacity:0 }
+    .lh  { transform-box: view-box; transform-origin: 0px -42px; animation: lHaloIn 6.6s cubic-bezier(.35,.05,.25,1) both, lHaloBr 6s ease-in-out 6.6s infinite; }
+    .lr  { transform-box: view-box; transform-origin: 0px -8px; animation: lRaysIn 6.8s ease-out both; }
+    .ls  { animation: lStarsIn 7.0s ease-in-out both; }
+    .lp  { transform-box: view-box; transform-origin: 0px 0px; will-change: transform; }
+    .p1l { transform: rotate(0deg) scale(0.94); animation: open-p1l 5.8s cubic-bezier(.35,.05,.25,1) 0.00s both; }
+    .p1r { transform: rotate(0deg) scale(0.94); animation: open-p1r 5.8s cubic-bezier(.35,.05,.25,1) 0.00s both; }
+    .p2l { transform: rotate(0deg) scale(0.97); animation: open-p2l 5.8s cubic-bezier(.35,.05,.25,1) 0.28s both; }
+    .p2r { transform: rotate(0deg) scale(0.97); animation: open-p2r 5.8s cubic-bezier(.35,.05,.25,1) 0.28s both; }
+    .p3l { transform: rotate(0deg) scale(0.99); animation: open-p3l 5.8s cubic-bezier(.35,.05,.25,1) 0.56s both; }
+    .p3r { transform: rotate(0deg) scale(0.99); animation: open-p3r 5.8s cubic-bezier(.35,.05,.25,1) 0.56s both; }
+    .p4l { transform: rotate(0deg) scale(0.86); animation: open-p4l 5.8s cubic-bezier(.35,.05,.25,1) 0.84s both; }
+    .p4r { transform: rotate(0deg) scale(0.86); animation: open-p4r 5.8s cubic-bezier(.35,.05,.25,1) 0.84s both; }
+    .p5l { transform: rotate(0deg) scale(0.89); animation: open-p5l 5.8s cubic-bezier(.35,.05,.25,1) 1.08s both; }
+    .p5r { transform: rotate(0deg) scale(0.89); animation: open-p5r 5.8s cubic-bezier(.35,.05,.25,1) 1.08s both; }
+    .p6l { transform: rotate(0deg) scale(0.91); animation: open-p6l 5.8s cubic-bezier(.35,.05,.25,1) 1.32s both; }
+    .p6r { transform: rotate(0deg) scale(0.91); animation: open-p6r 5.8s cubic-bezier(.35,.05,.25,1) 1.32s both; }
+    .p7l { transform: rotate(0deg) scale(0.76); animation: open-p7l 5.8s cubic-bezier(.35,.05,.25,1) 1.56s both; }
+    .p7r { transform: rotate(0deg) scale(0.76); animation: open-p7r 5.8s cubic-bezier(.35,.05,.25,1) 1.56s both; }
+    .p8l { transform: rotate(0deg) scale(0.79); animation: open-p8l 5.8s cubic-bezier(.35,.05,.25,1) 1.78s both; }
+    .p8r { transform: rotate(0deg) scale(0.79); animation: open-p8r 5.8s cubic-bezier(.35,.05,.25,1) 1.78s both; }
+    .lc  { transform-box: view-box; transform-origin: 0px 0px; transform: scale(.84, 1.06); animation: lHeart 6.2s cubic-bezier(.35,.05,.25,1) both; }
+    .lw1 { transform-box: view-box; transform-origin: 0px 9px; animation: lWave 6.6s cubic-bezier(.12,.78,.26,1) 0s infinite; }
+    .lw2 { transform-box: view-box; transform-origin: 0px 9px; animation: lWave 6.6s cubic-bezier(.12,.78,.26,1) 2.2s infinite; }
+    .lw3 { transform-box: view-box; transform-origin: 0px 9px; animation: lWave 6.6s cubic-bezier(.12,.78,.26,1) 4.4s infinite; }
+    .lg  { opacity: 0; animation: lGate 7.4s ease-out both; }
+    .lm  { animation: lMote var(--dur, 4.2s) cubic-bezier(.18,.65,.35,1) var(--md, 0s) infinite; }
+    .lb  { transform-box: view-box; transform-origin: 0px -8px; animation: lBindu 4.5s ease-in-out 6.6s infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .lh,.lr,.ls,.lp,.lc,.lw1,.lw2,.lw3,.lg,.lm,.lb { animation: none !important; }
+      .lh { transform: scale(1.16); opacity: .92; }
+      .lr { opacity: .38; transform: scale(1.04); }
+      .ls,.lg { opacity: 1; }
+      .p1l { transform: rotate(-76deg) scale(0.94); }
+      .p1r { transform: rotate(76deg) scale(0.94); }
+      .p2l { transform: rotate(-52deg) scale(0.97); }
+      .p2r { transform: rotate(52deg) scale(0.97); }
+      .p3l { transform: rotate(-26deg) scale(0.99); }
+      .p3r { transform: rotate(26deg) scale(0.99); }
+      .p4l { transform: rotate(-62deg) scale(0.86); }
+      .p4r { transform: rotate(62deg) scale(0.86); }
+      .p5l { transform: rotate(-38deg) scale(0.89); }
+      .p5r { transform: rotate(38deg) scale(0.89); }
+      .p6l { transform: rotate(-14deg) scale(0.91); }
+      .p6r { transform: rotate(14deg) scale(0.91); }
+      .p7l { transform: rotate(-42deg) scale(0.76); }
+      .p7r { transform: rotate(42deg) scale(0.76); }
+      .p8l { transform: rotate(-18deg) scale(0.79); }
+      .p8r { transform: rotate(18deg) scale(0.79); }
+      .lc { transform: scale(.76, .76); }
+      .lw1 { transform: scale(.55); opacity: .5; }
+      .lw2 { transform: scale(.88); opacity: .28; }
+      .lw3,.lm { opacity: 0; }
     }
   </style>
 
@@ -78,25 +125,22 @@
   <ellipse class="lw3" cx="0" cy="9" rx="92" ry="14" fill="none" stroke="#D4AF52" />
 
   <g filter="url(#lotus-lum)">
-    <use href="#lotus-petal" class="lp" fill="url(#lotus-g1)" style="--a:-76deg;--s:.94;--d:0s" />
-    <use href="#lotus-petal" class="lp" fill="url(#lotus-g1)" style="--a:76deg;--s:.94;--d:0s" />
-    <use href="#lotus-petal" class="lp" fill="url(#lotus-g1)" style="--a:-52deg;--s:.97;--d:.18s" />
-    <use href="#lotus-petal" class="lp" fill="url(#lotus-g1)" style="--a:52deg;--s:.97;--d:.18s" />
-    <use href="#lotus-petal" class="lp" fill="url(#lotus-g1)" style="--a:-26deg;--s:.99;--d:.34s" />
-    <use href="#lotus-petal" class="lp" fill="url(#lotus-g1)" style="--a:26deg;--s:.99;--d:.34s" />
-
-    <use href="#lotus-petal" class="lp" fill="url(#lotus-g2)" style="--a:-62deg;--s:.86;--d:.50s" />
-    <use href="#lotus-petal" class="lp" fill="url(#lotus-g2)" style="--a:62deg;--s:.86;--d:.50s" />
-    <use href="#lotus-petal" class="lp" fill="url(#lotus-g2)" style="--a:-38deg;--s:.89;--d:.64s" />
-    <use href="#lotus-petal" class="lp" fill="url(#lotus-g2)" style="--a:38deg;--s:.89;--d:.64s" />
-    <use href="#lotus-petal" class="lp" fill="url(#lotus-g2)" style="--a:-14deg;--s:.91;--d:.78s" />
-    <use href="#lotus-petal" class="lp" fill="url(#lotus-g2)" style="--a:14deg;--s:.91;--d:.78s" />
-
-    <use href="#lotus-petal" class="lp" fill="url(#lotus-g3)" style="--a:-42deg;--s:.76;--d:.92s" />
-    <use href="#lotus-petal" class="lp" fill="url(#lotus-g3)" style="--a:42deg;--s:.76;--d:.92s" />
-    <use href="#lotus-petal" class="lp" fill="url(#lotus-g3)" style="--a:-18deg;--s:.79;--d:1.05s" />
-    <use href="#lotus-petal" class="lp" fill="url(#lotus-g3)" style="--a:18deg;--s:.79;--d:1.05s" />
-
+    <use href="#lotus-petal" class="lp p1l" fill="url(#lotus-g1)" />
+    <use href="#lotus-petal" class="lp p1r" fill="url(#lotus-g1)" />
+    <use href="#lotus-petal" class="lp p2l" fill="url(#lotus-g1)" />
+    <use href="#lotus-petal" class="lp p2r" fill="url(#lotus-g1)" />
+    <use href="#lotus-petal" class="lp p3l" fill="url(#lotus-g1)" />
+    <use href="#lotus-petal" class="lp p3r" fill="url(#lotus-g1)" />
+    <use href="#lotus-petal" class="lp p4l" fill="url(#lotus-g2)" />
+    <use href="#lotus-petal" class="lp p4r" fill="url(#lotus-g2)" />
+    <use href="#lotus-petal" class="lp p5l" fill="url(#lotus-g2)" />
+    <use href="#lotus-petal" class="lp p5r" fill="url(#lotus-g2)" />
+    <use href="#lotus-petal" class="lp p6l" fill="url(#lotus-g2)" />
+    <use href="#lotus-petal" class="lp p6r" fill="url(#lotus-g2)" />
+    <use href="#lotus-petal" class="lp p7l" fill="url(#lotus-g3)" />
+    <use href="#lotus-petal" class="lp p7r" fill="url(#lotus-g3)" />
+    <use href="#lotus-petal" class="lp p8l" fill="url(#lotus-g3)" />
+    <use href="#lotus-petal" class="lp p8r" fill="url(#lotus-g3)" />
     <use href="#lotus-petal" class="lc" fill="url(#lotus-g4)" />
   </g>
 
