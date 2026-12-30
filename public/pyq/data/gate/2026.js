@@ -1462,7 +1462,8 @@ window.PYQ_DB.register("GATE", "2026", [
     section: "Part B1",
     marks: 2,
     type: "nat",
-    q: "The Fe-Mg exchange reaction between olivine and spinel is the following:\n\n$$\\text{Mg}_2\\text{SiO}_4 + 2\\text{FeAl}_2\\text{O}_4 \\leftrightarrow \\text{Fe}_2\\text{SiO}_4 + 2\\text{MgAl}_2\\text{O}_4$$\n(Forsterite) (Fe-spinel) (Fayalite) (Mg-spinel)\n\nAssuming ideal solid solutions, the temperature of equilibration between olivine and spinel using the following data is __________ $^\\circ$C (round off to nearest integer).\n\n[Assume that $\\Delta H_r^0$ and $\\Delta S_r^0$ are independent of P and T, and $K_d$ is independent of P]",
+    q: "The Fe-Mg exchange reaction between olivine and spinel is the following:\n\n$$\\underset{\\text{(Forsterite)}}{\\text{Mg}_2\\text{SiO}_4} + \\underset{\\text{(Fe-spinel)}}{2\\text{FeAl}_2\\text{O}_4} \\leftrightarrow \\underset{\\text{(Fayalite)}}{\\text{Fe}_2\\text{SiO}_4} + \\underset{\\text{(Mg-spinel)}}{2\\text{MgAl}_2\\text{O}_4}$$
+\n\nAssuming ideal solid solutions, the temperature of equilibration between olivine and spinel using the following data is __________ $^\\circ$C (round off to nearest integer).\n\n[Assume that $\\Delta H_r^0$ and $\\Delta S_r^0$ are independent of P and T, and $K_d$ is independent of P]",
     table: {
       headers: ["$\\Delta H_r^0$ (kJ/mol)", "$\\Delta S_r^0$ (J/mol·K)", "$K_d = \\left[\\frac{(X_{\\text{Fe}}^{\\text{Ol}})(X_{\\text{Mg}}^{\\text{Sp}})}{(X_{\\text{Mg}}^{\\text{Ol}})(X_{\\text{Fe}}^{\\text{Sp}})}\\right]^2$", "$R$ (J/mol·K)"],
       rows: [
