@@ -2,6 +2,20 @@
   "redirects": [
     { "source": "/index.html", "destination": "/", "permanent": true }
   ],
+  "headers": [
+    {
+      "source": "/pyq/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400" }
+      ]
+    },
+    {
+      "source": "/pyq/data/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=300" }
+      ]
+    }
+  ],
   "rewrites": [
     { "source": "/pyq", "destination": "/pyq/index.html" },
     { "source": "/pyq/", "destination": "/pyq/index.html" },

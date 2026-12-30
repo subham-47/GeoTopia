@@ -935,7 +935,43 @@
     `;
   }
 
+  const _prefetchedMedia = new Set();
+
+  function preloadNeighborMedia() {
+    const list = getFilteredQuestions();
+    const cur = getCurrentQuestion();
+    if (!list.length || !cur) return;
+    const idx = list.findIndex((item) => item.uid === cur.uid);
+    if (idx < 0) return;
+
+    [list[idx + 1], list[idx + 2], list[idx - 1]].forEach((q) => {
+      if (!q) return;
+      getMediaList(q).forEach((m) => {
+        if (!m || !m.src || _prefetchedMedia.has(m.src)) return;
+        _prefetchedMedia.add(m.src);
+        const img = new Image();
+        img.decoding = "async";
+        img.src = m.src;
+      });
+      if (q.options && typeof q.options === "object") {
+        Object.values(q.options).forEach((opt) => {
+          const src = opt && typeof opt === "object" ? opt.img : null;
+          if (!src || _prefetchedMedia.has(src)) return;
+          _prefetchedMedia.add(src);
+          const img = new Image();
+          img.decoding = "async";
+          img.src = src;
+        });
+      }
+    });
+  }
+
   function attachAllMediaHandlers() {
+    if ("requestIdleCallback" in window) {
+      requestIdleCallback(preloadNeighborMedia, { timeout: 600 });
+    } else {
+      setTimeout(preloadNeighborMedia, 200);
+    }
     els.questionCard.querySelectorAll(".zoomable-media-img").forEach((img) => {
       const wrap = img.closest(".media-img-wrap");
       const srcPath = wrap?.dataset.mediaSrc || img.getAttribute("src") || "";
