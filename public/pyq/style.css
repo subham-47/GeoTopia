@@ -2375,3 +2375,27 @@ html {
   font-size: 10.5px;
   color: var(--text-dim, #64748b);
 }
+
+/* Lucide Calculator -> X Morph Icon */
+.gcalc-morph-svg {
+  overflow: visible;
+  flex-shrink: 0;
+}
+
+.gcalc-morph-body {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  transform: scale(1);
+  opacity: 1;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.is-open .gcalc-morph-body {
+  transform: scale(0.65);
+  opacity: 0;
+}
+
+.gcalc-morph-x1,
+.gcalc-morph-x2 {
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}

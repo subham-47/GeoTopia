@@ -321,13 +321,64 @@
     natEl.focus();
   });
 
+    function getCalcMorphSVG(size = 18) {
+    return `
+      <svg
+        width="${size}"
+        height="${size}"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="gcalc-morph-svg"
+        aria-hidden="true"
+      >
+        <g class="gcalc-morph-body">
+          <rect x="4" y="2" width="16" height="20" rx="2" />
+          <line x1="8" y1="6" x2="16" y2="6" />
+          <line x1="16" y1="10" x2="16.01" y2="10" />
+          <line x1="8" y1="10" x2="8.01" y2="10" />
+          <line x1="16" y1="18" x2="16.01" y2="18" />
+          <line x1="8" y1="18" x2="8.01" y2="18" />
+        </g>
+        <line class="gcalc-morph-x1" x1="11.99" y1="14" x2="12.01" y2="14" />
+        <line class="gcalc-morph-x2" x1="11.99" y1="14" x2="12.01" y2="14" />
+      </svg>
+    `;
+  }
+
+  function syncCalcButtons() {
+    document.querySelectorAll("#btnGateCalc, .gcalc-nat-btn").forEach((btn) => {
+      btn.classList.toggle("active", state.open);
+      btn.classList.toggle("is-open", state.open);
+      btn.setAttribute("aria-pressed", String(state.open));
+      btn.setAttribute("aria-label", state.open ? "Close GATE Calculator" : "Open GATE Calculator");
+
+      const x1 = btn.querySelector(".gcalc-morph-x1");
+      const x2 = btn.querySelector(".gcalc-morph-x2");
+      if (x1 && x2) {
+        x1.setAttribute("x1", state.open ? "6" : "11.99");
+        x1.setAttribute("y1", state.open ? "6" : "14");
+        x1.setAttribute("x2", state.open ? "18" : "12.01");
+        x1.setAttribute("y2", state.open ? "18" : "14");
+
+        x2.setAttribute("x1", state.open ? "18" : "11.99");
+        x2.setAttribute("y1", state.open ? "6" : "14");
+        x2.setAttribute("x2", state.open ? "6" : "12.01");
+        x2.setAttribute("y2", state.open ? "18" : "14");
+      }
+    });
+  }
+
   function setOpen(flag) {
     state.open = Boolean(flag);
     modal.classList.toggle("hidden", !state.open);
-    const trig = document.getElementById("btnGateCalc");
-    if (trig) trig.classList.toggle("active", state.open);
+    syncCalcButtons();
     if (state.open) render();
   }
+
 
   document.getElementById("gcalcClose").addEventListener("click", () => setOpen(false));
 
@@ -339,7 +390,7 @@
     btn.id = "btnGateCalc";
     btn.className = "gcalc-dock-btn";
     btn.title = "GATE Scientific Calculator (Alt+C)";
-    btn.innerHTML = `<span aria-hidden="true">🧮</span><span>Calc</span>`;
+    btn.innerHTML = `${getCalcMorphSVG(17)}<span>Calc</span>`;
     btn.addEventListener("click", () => setOpen(!state.open));
     helpBtn.insertAdjacentElement("afterend", btn);
   }
@@ -352,8 +403,8 @@
     bar.className = "gcalc-nat-bar";
     bar.innerHTML = `
       <button type="button" class="gcalc-nat-btn" title="Open GATE Scientific Calculator (Alt+C)">
-        <span aria-hidden="true">🧮</span>
-        <span>Open Scientific Calculator</span>
+        ${getCalcMorphSVG(17)}
+        <span>Scientific Calculator</span>
         <kbd>Alt+C</kbd>
       </button>
     `;
