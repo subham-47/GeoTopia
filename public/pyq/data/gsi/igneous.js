@@ -1001,7 +1001,7 @@ window.PYQ_DB.register('GSI', 'igneous', [
     ],
     "promptTail": "Identify the correct code as per their $^{87}\\text{Sr}/^{86}\\text{Sr}$ and $^{143}\\text{Nd}/^{144}\\text{Nd}$ ratios shown in the diagram below.",
     "media": {
-      "src": "assets/gsi/2022_ign_47.png"
+      "src": "assets/gsi/2022_ign_47.webp"
     },
     "options": {
       "a": "A: 1, B: 2, C: 3, D: 4",
@@ -1547,7 +1547,7 @@ window.PYQ_DB.register('GSI', 'igneous', [
     ],
     "q": "Consider the following phase diagram: What will be the correct sequence of appearance of the minerals for the equilibrium crystallization of magma with the bulk composition marked by point 'A' in the diagram?",
     "media": {
-      "src": "assets/gsi/2024_ign_43.png"
+      "src": "assets/gsi/2024_ign_43.webp"
     },
     "options": {
       "a": "Anorthite $\\rightarrow$ Forsterite $\\rightarrow$ Diopside",
@@ -1650,7 +1650,7 @@ window.PYQ_DB.register('GSI', 'igneous', [
     ],
     "q": "Consider the following diagram related to Rayleigh fractionation showing the enrichment/depletion ($C_L$) of trace elements in a crystallizing magma relative to their concentrations in the original melt ($C_0$). Which one of the following statements is correct with respect to the above diagram?",
     "media": {
-      "src": "assets/gsi/2024_ign_47.png"
+      "src": "assets/gsi/2024_ign_47.webp"
     },
     "options": {
       "a": "Elements (1) and (2) are incompatible while elements (3) and (4) are compatible.",
@@ -1803,7 +1803,7 @@ window.PYQ_DB.register('GSI', 'igneous', [
     ],
     "q": "In the schematic block diagram of some intrusive bodies given below, identify the correctly matched pair:",
     "media": {
-      "src": "assets/gsi/2025_ign_41.png"
+      "src": "assets/gsi/2025_ign_41.webp"
     },
     "options": {
       "a": "1-stock, 2-batholith, 3-sill, 4-dyke, 5-radial dyke, 6-ring dyke",

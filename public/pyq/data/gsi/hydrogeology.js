@@ -622,7 +622,7 @@ window.PYQ_DB.register('GSI', 'hydrogeology', [
   options: { a: "From A to B", b: "From B to A", c: "Alternately between A and B", d: "No movement" },
   optionNotes: { a: "Wrong: heads are equal.", b: "Wrong: heads are equal.", c: "No alternating flow.", d: "Correct: head at A = $800-600=200\\text{ m}$; head at B = $300-100=200\\text{ m}$; no gradient, so no movement." },
   ans: "d",
-  media: { src: "assets/gsi/2025_hydro_115.png" },
+  media: { src: "assets/gsi/2025_hydro_115.webp" },
   summary: "Equal hydraulic heads at A and B give no groundwater movement."
 },
 {
@@ -788,7 +788,7 @@ window.PYQ_DB.register('GSI', 'hydrogeology', [
   options: { a: "$12\\text{ m}$", b: "$40\\text{ m}$", c: "$52\\text{ m}$", d: "$100\\text{ m}$" },
   optionNotes: { a: "Correct: the top 0–12 m is clay; the pit must reach the permeable sand below, so minimum depth is 12 m.", b: "40 m would reach the base of sand, deeper than minimum.", c: "Too deep.", d: "Too deep; reaches hard crystalline rocks." },
   ans: "a",
-  media: { src: "assets/gsi/2026_hydro_120.png" },
+  media: { src: "assets/gsi/2026_hydro_120.webp" },
   summary: "Minimum recharge-pit depth is 12 m to penetrate the clay and reach permeable sand."
 }
 ]);

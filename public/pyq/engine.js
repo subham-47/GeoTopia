@@ -880,6 +880,8 @@
                 src="${escapeHtml(m.src)}"
                 alt="${escapeHtml(m.alt)}"
                 class="media-img zoomable-media-img"
+                fetchpriority="high"
+                decoding="async"
                 data-caption="${escapeHtml(m.caption || (mediaList.length > 1 ? `Figure ${idx + 1}` : "Diagram"))}"
               />
               <span class="media-zoom-badge" aria-hidden="true">⤢ Zoom</span>
@@ -1224,7 +1226,7 @@
                 </div>
               </div>
               <div class="opt-img-wrap" data-media-src="${escapeHtml(opt.img)}">
-                <img src="${escapeHtml(opt.img)}" alt="${escapeHtml(opt.alt)}" class="opt-img" loading="lazy" />
+                <img src="${escapeHtml(opt.img)}" alt="${escapeHtml(opt.alt)}" class="opt-img" decoding="async" />
               </div>
               ${opt.text ? `<div class="opt-text opt-caption">${formatRichText(opt.text)}</div>` : ""}
               ${showNote ? `<div class="opt-note">${formatRichText(noteText)}</div>` : ""}

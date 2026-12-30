@@ -651,7 +651,7 @@ window.PYQ_DB.register('GSI', 'structural', [
     ],
     "q": "Match List-I (Attitude of structure) with List-II (Map symbol) and select the correct answer using the code given below the Lists:",
     "media": {
-      "src": "assets/gsi/2022_str_15.png"
+      "src": "assets/gsi/2022_str_15.webp"
     },
     "list1Title": "List-I (Attitude of Structure)",
     "list2Title": "List-II (Map Symbol)",
@@ -1409,7 +1409,7 @@ window.PYQ_DB.register('GSI', 'structural', [
     ],
     "q": "Consider the following geological section of a folded terrain and the corresponding statements (G = Archean Granite, A = Cambrian Arkose, S = Cambrian Shale, M = Miocene Mudstone, FS = Fine Sandstone):",
     "media": {
-      "src": "assets/gsi/2024_str_15.png"
+      "src": "assets/gsi/2024_str_15.webp"
     },
     "statements": [
       "The rock sequences contain a disconformity.",
@@ -1488,7 +1488,7 @@ window.PYQ_DB.register('GSI', 'structural', [
     ],
     "q": "Consider the following diagram of a fault and the corresponding statements:",
     "media": {
-      "src": "assets/gsi/2024_str_17.png"
+      "src": "assets/gsi/2024_str_17.webp"
     },
     "statements": [
       "The hanging wall has moved neither up nor down, but displaced horizontally relative to the foot wall in the fault.",
@@ -1933,7 +1933,7 @@ window.PYQ_DB.register('GSI', 'structural', [
     ],
     "q": "The following Mohr diagram for stress represents:",
     "media": {
-      "src": "assets/gsi/2025_str_19.png"
+      "src": "assets/gsi/2025_str_19.webp"
     },
     "options": {
       "a": "Hydrostatic state of stress",
@@ -2055,7 +2055,7 @@ window.PYQ_DB.register('GSI', 'structural', [
     ],
     "q": "Match List-I (Map symbol) with List-II (Explanation) and select the correct answer using the code given below the lists:",
     "media": {
-      "src": "assets/gsi/2025_str_22.png"
+      "src": "assets/gsi/2025_str_22.webp"
     },
     "list1Title": "List-I (Map Symbol)",
     "list2Title": "List-II (Explanation)",
@@ -2103,7 +2103,7 @@ window.PYQ_DB.register('GSI', 'structural', [
     ],
     "q": "Consider the following outcrop pattern of a superposed fold structure on the geological map and the corresponding statements:",
     "media": {
-      "src": "assets/gsi/2025_str_23.png"
+      "src": "assets/gsi/2025_str_23.webp"
     },
     "statements": [
       "The outcrop pattern may result from two co-axial folding events in the rocks.",
@@ -2156,7 +2156,7 @@ window.PYQ_DB.register('GSI', 'structural', [
     ],
     "q": "Consider the following diagram where the X–Y line and point P represent the axial plane and the axis of a fold respectively, on a stereonet overlay. Which of the statement(s) given below about the fold is/are correct?",
     "media": {
-      "src": "assets/gsi/2025_str_24.png"
+      "src": "assets/gsi/2025_str_24.webp"
     },
     "statements": [
       "It represents an antiformal fold.",
