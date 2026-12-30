@@ -110,6 +110,68 @@
 
     filterCardEl.insertBefore(filterSummaryBar, examRow);
     syncFilterDrawerState();
+
+      // 3. Replace native #statusFilter <select> with themed pill dropdown
+    if (els.statusFilter && !document.getElementById("statusDd")) {
+      els.statusFilter.classList.add("status-select-hidden");
+      const opts = [...els.statusFilter.options].map((o) => ({ value: o.value, label: o.textContent.trim() }));
+
+      const wrap = document.createElement("div");
+      wrap.id = "statusDd";
+      wrap.className = "status-dd";
+      wrap.innerHTML = `
+        <button type="button" class="status-dd-btn" aria-haspopup="listbox" aria-expanded="false">
+          <span class="status-dd-label">${escapeHtml(opts[0]?.label || "All")}</span>
+          <span class="status-dd-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="status-dd-menu hidden" role="listbox">
+          ${opts.map((o) => `
+            <button type="button" class="status-dd-item ${o.value === state.statusFilter ? "active" : ""}" data-status="${escapeHtml(o.value)}" role="option">
+              <span>${escapeHtml(o.label)}</span>
+              <span class="status-dd-check">${o.value === state.statusFilter ? "✓" : ""}</span>
+            </button>
+          `).join("")}
+        </div>
+      `;
+      els.statusFilter.insertAdjacentElement("afterend", wrap);
+
+      const btn = wrap.querySelector(".status-dd-btn");
+      const lbl = wrap.querySelector(".status-dd-label");
+      const menu = wrap.querySelector(".status-dd-menu");
+
+      const closeMenu = () => {
+        wrap.classList.remove("open");
+        menu.classList.add("hidden");
+        btn.setAttribute("aria-expanded", "false");
+      };
+
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = wrap.classList.toggle("open");
+        menu.classList.toggle("hidden", !isOpen);
+        btn.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      menu.addEventListener("click", (e) => {
+        const item = e.target.closest("[data-status]");
+        if (!item) return;
+        const val = item.dataset.status;
+        state.statusFilter = val;
+        els.statusFilter.value = val;
+        lbl.textContent = item.querySelector("span").textContent;
+        menu.querySelectorAll(".status-dd-item").forEach((el) => {
+          const on = el.dataset.status === val;
+          el.classList.toggle("active", on);
+          el.querySelector(".status-dd-check").textContent = on ? "✓" : "";
+        });
+        closeMenu();
+        renderAll();
+      });
+
+      document.addEventListener("click", (e) => { if (!wrap.contains(e.target)) closeMenu(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
+    }
+
   }
 
   function setFiltersOpen(open) {

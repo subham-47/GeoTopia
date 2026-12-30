@@ -1964,3 +1964,99 @@ html {
     padding: 10px 14px 9px;
   }
 }
+
+
+/* ==========================================================================
+   CUSTOM STATUS FILTER DROPDOWN (Replaces native OS <select> popup)
+   ========================================================================== */
+#statusFilter.status-select-hidden {
+  display: none !important;
+}
+
+.status-dd {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.status-dd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface, #ffffff);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.status-dd-btn:hover,
+.status-dd.open .status-dd-btn {
+  border-color: var(--navy, #0B1F5C);
+}
+
+.status-dd-caret {
+  font-size: 10px;
+  opacity: 0.7;
+  transition: transform 0.15s ease;
+}
+
+.status-dd.open .status-dd-caret {
+  transform: rotate(180deg);
+}
+
+.status-dd-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 152px;
+  padding: 5px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface, #ffffff);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.status-dd-menu.hidden {
+  display: none;
+}
+
+.status-dd-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.status-dd-item:hover {
+  background: var(--surface-subtle, #f1f5f9);
+}
+
+.status-dd-item.active {
+  background: var(--navy, #0B1F5C);
+  color: #ffffff;
+  font-weight: 600;
+}
