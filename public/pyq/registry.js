@@ -49,7 +49,7 @@ window.PYQ_REGISTRY = {
       fullName: "GATE Geology & Geophysics (GG)",
       storage: "byYear",
       yearFilePattern: "data/gate/{year}.js",
-      readyYears: [2025, 2026],
+      readyYears: [2024, 2025, 2026],
       // Official GATE: MCQ = +1/-1/3 or +2/-2/3 (auto-scaled by q.marks); MSQ & NAT = 0 negative
       scoring: {
         mcq:       { pos: 2.0, neg: -0.6667, negRatio: 1 / 3 },
