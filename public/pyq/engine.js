@@ -1,6 +1,8 @@
 // ============================================================================
-// GEO-PYQ STUDIO — CORE INTERACTIVE ENGINE (v5 — Multi-Exam Universal Engine)
+// GEO-PYQ STUDIO — CORE INTERACTIVE ENGINE (v5.1 — Universal + Option 3 By-Year)
 // Supports: UPSC GSI · GATE (GG) · IIT JAM (GG) · CSIR-NET (Earth Sciences)
+// Storage:  "bySubject" (1 file/subject, e.g. GSI) & "byYear" (1 file/year +
+//           virtual Subject filtering via Master Tag List `tags[0]`, e.g. GATE)
 // Formats:  MCQ · Dual-Key MCQ · MSQ · NAT (exact & multi-range) · Statement
 //           Assertion-Reason · 2/3-Col Match · Image/Hybrid Options · Multi-Fig
 //           Common-Data / Linked Passages · Data Tables · MTA / Dropped Keys
@@ -70,7 +72,7 @@
   };
 
   // ==========================================================================
-  // PERSISTENCE & DATA ACCESSORS
+  // PERSISTENCE & STORAGE-MODE HELPERS (bySubject vs byYear)
   // ==========================================================================
   function loadProgress() {
     try {
@@ -87,8 +89,37 @@
     catch (e) { console.warn("Could not save localStorage:", e); }
   }
 
-  function getExam() {
-    return window.PYQ_REGISTRY.exams.find((e) => e.id === state.examId) || window.PYQ_REGISTRY.exams[0];
+  function getExam(examId = state.examId) {
+    return window.PYQ_REGISTRY.exams.find((e) => e.id === examId) || window.PYQ_REGISTRY.exams[0];
+  }
+
+  function isByYearExam(exam = getExam()) {
+    return exam?.storage === "byYear";
+  }
+
+  function isYearReady(exam, yr) {
+    if (!isByYearExam(exam)) return true;
+    return Array.isArray(exam.readyYears) && exam.readyYears.includes(Number(yr));
+  }
+
+  function isExamReady(exam) {
+    if (isByYearExam(exam)) {
+      return Array.isArray(exam.readyYears) && exam.readyYears.length > 0;
+    }
+    return (exam.subjects || []).some((s) => s.ready);
+  }
+
+  function getYearFile(exam, yr) {
+    if (exam.yearFiles && exam.yearFiles[yr]) return exam.yearFiles[yr];
+    if (exam.yearFilePattern) return exam.yearFilePattern.replace("{year}", String(yr));
+    return `data/${exam.id.toLowerCase()}/${yr}.js`;
+  }
+
+  function getDefaultYearForExam(exam) {
+    if (isByYearExam(exam) && Array.isArray(exam.readyYears) && exam.readyYears.length) {
+      return [...exam.readyYears].sort((a, b) => b - a)[0];
+    }
+    return exam.years[0];
   }
 
   function getSubject() {
@@ -96,7 +127,28 @@
     return exam.subjects.find((s) => s.id === state.subjectId) || exam.subjects[0];
   }
 
+  function getYearQuestions(examId, yr) {
+    return window.PYQ_DB.get(examId, String(yr)) || [];
+  }
+
+  function matchesVirtualSubject(q, subj) {
+    if (!subj || subj.id === "all" || !subj.tag) return true;
+    const target = String(subj.tag).trim().toLowerCase();
+    const primary = String((Array.isArray(q.tags) ? q.tags[0] : "") || q.topic || "").trim().toLowerCase();
+    if (primary === target) return true;
+    if (subj.section && String(q.section || "").trim().toLowerCase() === String(subj.section).trim().toLowerCase()) {
+      return true;
+    }
+    return false;
+  }
+
   function getSubjectQuestions() {
+    const exam = getExam();
+    if (isByYearExam(exam)) {
+      const yearQs = getYearQuestions(state.examId, state.year);
+      const subj = getSubject();
+      return yearQs.filter((q) => matchesVirtualSubject(q, subj));
+    }
     return window.PYQ_DB.get(state.examId, state.subjectId) || [];
   }
 
@@ -119,13 +171,23 @@
     return String(ans).trim() !== "";
   }
 
+  function getAllQuestionTags(q) {
+    const primary = Array.isArray(q.tags) ? q.tags : [];
+    const secondary = Array.isArray(q.alsoTags) ? q.alsoTags.flat() : [];
+    return [...primary, ...secondary];
+  }
+
   function getFilteredQuestions() {
     if (state.activeTag) {
       return window.PYQ_DB.getAllLoaded()
-        .filter((q) => q.exam === state.examId && (q.tags || []).includes(state.activeTag))
+        .filter((q) => q.exam === state.examId && getAllQuestionTags(q).includes(state.activeTag))
         .sort((a, b) => a.year - b.year || a.no - b.no);
     }
-    const all = getSubjectQuestions().filter((q) => q.year === state.year);
+    const exam = getExam();
+    const all = isByYearExam(exam)
+      ? getSubjectQuestions()
+      : getSubjectQuestions().filter((q) => q.year === state.year);
+
     const filtered = all.filter((q) => {
       const p = state.progress[q.uid];
       const answered = hasAnswerValue(q, p?.answer);
@@ -171,8 +233,6 @@
       .replace(/"/g, "&quot;");
   }
 
-  // XSS-safe rich text: preserves KaTeX ($...$), converts \n -> <br>,
-  // and allows only attribute-free inline tags (sub, sup, b, i, em, strong, code, u, s, br).
   function formatRichText(str) {
     return escapeHtml(str)
       .replace(/&lt;(\/?)(sub|sup|b|i|em|strong|code|u|s)&gt;/gi, "<$1$2>")
@@ -226,37 +286,66 @@
     return { img: "", text: String(val ?? ""), alt: "" };
   }
 
-  function getShortSubjectLabel(examId, subjectId) {
+  function getShortSubjectLabel(examId, subjectId, q = null) {
     const exam = window.PYQ_REGISTRY.exams.find((e) => e.id === examId);
+    if (exam && isByYearExam(exam)) {
+      const raw = (q && Array.isArray(q.tags) && q.tags[0]) || (q && q.section) || "";
+      return raw ? raw.replace(/\s+(Geology|Petrology)$/i, "") : "";
+    }
     const subj = exam?.subjects.find((s) => s.id === subjectId);
     if (!subj) return subjectId;
     return subj.label.replace(/\s+(Geology|Petrology)$/i, "");
   }
 
   // ==========================================================================
-  // DYNAMIC SCRIPT LOADER
+  // DYNAMIC SCRIPT LOADER (Supports both bySubject and byYear)
   // ==========================================================================
-  function ensureSubjectLoaded(examId, subjectId) {
+  function loadScriptFile(filePath, checkFn) {
     return new Promise((resolve) => {
-      if (window.PYQ_DB.get(examId, subjectId)) return resolve(true);
-      const exam = window.PYQ_REGISTRY.exams.find((e) => e.id === examId);
-      const subj = exam?.subjects.find((s) => s.id === subjectId);
-      if (!subj || !subj.ready) return resolve(false);
-      if (state.loadedScripts.has(subj.file) || state.attemptedScripts.has(subj.file)) {
-        return resolve(Boolean(window.PYQ_DB.get(examId, subjectId)));
+      if (checkFn()) return resolve(true);
+      if (state.loadedScripts.has(filePath) || state.attemptedScripts.has(filePath)) {
+        return resolve(Boolean(checkFn()));
       }
-      state.attemptedScripts.add(subj.file);
+      state.attemptedScripts.add(filePath);
       const script = document.createElement("script");
-      script.src = subj.file;
-      script.onload = () => { state.loadedScripts.add(subj.file); resolve(Boolean(window.PYQ_DB.get(examId, subjectId))); };
+      script.src = filePath;
+      script.onload = () => { state.loadedScripts.add(filePath); resolve(Boolean(checkFn())); };
       script.onerror = () => resolve(false);
       document.body.appendChild(script);
     });
   }
 
+  function ensureYearLoaded(examId, yr) {
+    const exam = getExam(examId);
+    if (!exam || !isByYearExam(exam) || !isYearReady(exam, yr)) return Promise.resolve(false);
+    const file = getYearFile(exam, yr);
+    return loadScriptFile(file, () => Boolean(window.PYQ_DB.get(examId, String(yr))));
+  }
+
+  function ensureSubjectLoaded(examId, subjectId) {
+    const exam = getExam(examId);
+    if (!exam) return Promise.resolve(false);
+    if (isByYearExam(exam)) {
+      return ensureYearLoaded(examId, state.year);
+    }
+    if (window.PYQ_DB.get(examId, subjectId)) return Promise.resolve(true);
+    const subj = exam.subjects.find((s) => s.id === subjectId);
+    if (!subj || !subj.ready) return Promise.resolve(false);
+    return loadScriptFile(subj.file, () => Boolean(window.PYQ_DB.get(examId, subjectId)));
+  }
+
   async function ensureAllExamSubjectsLoaded(examId) {
-    const exam = window.PYQ_REGISTRY.exams.find((e) => e.id === examId);
+    const exam = getExam(examId);
     if (!exam) return;
+    if (isByYearExam(exam)) {
+      const pendingYears = (exam.readyYears || []).filter(
+        (yr) => !window.PYQ_DB.get(examId, String(yr)) && !state.attemptedScripts.has(getYearFile(exam, yr))
+      );
+      if (!pendingYears.length) return;
+      showToast(`Scanning all ${exam.label} years…`);
+      await Promise.all(pendingYears.map((yr) => ensureYearLoaded(examId, yr)));
+      return;
+    }
     const pending = exam.subjects.filter(
       (s) => s.ready && !window.PYQ_DB.get(examId, s.id) && !state.attemptedScripts.has(s.file)
     );
@@ -268,12 +357,12 @@
   function updateTagBanner(hits) {
     const span = els.tagBanner.querySelector("span");
     if (!span) return;
-    const subjNames = [...new Set(hits.map((q) => getShortSubjectLabel(q.exam, q.subject)))];
+    const subjNames = [...new Set(hits.map((q) => getShortSubjectLabel(q.exam, q.subject, q)).filter(Boolean))];
     const subjText = subjNames.length ? ` (${subjNames.join(", ")})` : "";
     span.innerHTML = `Concept Drill: <strong>#${escapeHtml(state.activeTag)}</strong> · ${hits.length} question${hits.length === 1 ? "" : "s"}${escapeHtml(subjText)}`;
   }
 
-  function switchYear(newYear) {
+  async function switchYear(newYear) {
     if (state.activeTag) {
       state.activeTag = null;
       els.tagBanner.classList.add("hidden");
@@ -282,14 +371,21 @@
     const prevNo = state.currentNo;
     const prevIdx = state.currentPosIdx;
 
-    state.year = newYear;
-    const nextList = getSubjectQuestions().filter((q) => q.year === newYear).sort((a, b) => a.no - b.no);
+    state.year = Number(newYear);
+    const exam = getExam();
+    if (isByYearExam(exam) && isYearReady(exam, state.year)) {
+      await ensureYearLoaded(state.examId, state.year);
+    }
+
+    const nextList = isByYearExam(exam)
+      ? getSubjectQuestions().sort((a, b) => a.no - b.no)
+      : getSubjectQuestions().filter((q) => q.year === state.year).sort((a, b) => a.no - b.no);
 
     if (nextList.length > 0) {
       if (state.jumpMode === "index") {
         const target = nextList[Math.min(prevIdx, nextList.length - 1)];
         state.currentNo = target.no;
-        if (target.no !== prevNo) showToast(`Slot #${prevIdx + 1} in ${newYear} → Q#${target.no}`);
+        if (target.no !== prevNo) showToast(`Slot #${prevIdx + 1} in ${state.year} → Q#${target.no}`);
       } else {
         const exact = nextList.find((q) => q.no === prevNo);
         if (exact) {
@@ -300,7 +396,7 @@
             return da !== db ? da - db : b.no - a.no;
           });
           state.currentNo = sortedByDist[0].no;
-          if (prevYear !== newYear) showToast(`#${prevNo} not in ${newYear} → jumped to nearest #${state.currentNo}`);
+          if (prevYear !== state.year) showToast(`#${prevNo} not in ${state.year} → jumped to nearest #${state.currentNo}`);
         }
       }
     }
@@ -390,8 +486,6 @@
       });
     }
 
-    // Single-choice MCQ / Statement / Assertion / Match-with-options
-    // Also supports dual-key official answers when q.ans is an array (e.g., ["a", "c"])
     const accepted = getCorrectOptionKeys(q);
     return accepted.includes(String(userAns).toLowerCase());
   }
@@ -429,38 +523,74 @@
   // ==========================================================================
   function renderBars() {
     const exam = getExam();
+    const byYear = isByYearExam(exam);
 
+    // 1. EXAM BAR
     els.examBar.innerHTML = window.PYQ_REGISTRY.exams
       .map((ex) => {
-        const readyCount = ex.subjects.filter((s) => s.ready).length;
-        const badge = readyCount === 0 ? ` <span class="pill-soon">Soon</span>` : "";
-        return `<button class="pill ${ex.id === state.examId ? "active" : ""} ${readyCount === 0 ? "muted-soon" : ""}" data-exam="${ex.id}">
+        const ready = isExamReady(ex);
+        const badge = !ready ? ` <span class="pill-soon">Soon</span>` : "";
+        return `<button class="pill ${ex.id === state.examId ? "active" : ""} ${!ready ? "muted-soon" : ""}" data-exam="${ex.id}">
           ${escapeHtml(ex.label)}${badge}
         </button>`;
       }).join("");
 
-    const subjQs = getSubjectQuestions();
-    els.yearBar.innerHTML = exam.years
-      .map((yr) => {
-        const count = subjQs.filter((q) => q.year === yr).length;
-        return `<button class="pill ${!state.activeTag && yr === state.year ? "active" : ""} ${count === 0 ? "muted-soon" : ""}" data-year="${yr}">
-          ${yr}${count > 0 ? ` <span class="pill-badge">${count}</span>` : ""}
-        </button>`;
-      }).join("");
+    // 2. YEAR BAR
+    if (byYear) {
+      els.yearBar.innerHTML = exam.years
+        .map((yr) => {
+          const ready = isYearReady(exam, yr);
+          const loadedQs = getYearQuestions(state.examId, yr);
+          const badge = loadedQs.length > 0
+            ? ` <span class="pill-badge">${loadedQs.length}</span>`
+            : ready
+              ? ` <span class="pill-badge">✓</span>`
+              : "";
+          return `<button class="pill ${!state.activeTag && yr === state.year ? "active" : ""} ${!ready ? "muted-soon" : ""}" data-year="${yr}">
+            ${yr}${badge}
+          </button>`;
+        }).join("");
+    } else {
+      const subjQs = getSubjectQuestions();
+      els.yearBar.innerHTML = exam.years
+        .map((yr) => {
+          const count = subjQs.filter((q) => q.year === yr).length;
+          return `<button class="pill ${!state.activeTag && yr === state.year ? "active" : ""} ${count === 0 ? "muted-soon" : ""}" data-year="${yr}">
+            ${yr}${count > 0 ? ` <span class="pill-badge">${count}</span>` : ""}
+          </button>`;
+        }).join("");
+    }
 
-    els.subjectBar.innerHTML = exam.subjects
-      .map((s) => {
-        const active = s.id === state.subjectId;
-        const badge = s.ready ? `<span class="pill-badge">✓</span>` : `<span class="pill-soon">Soon</span>`;
-        return `<button class="pill ${active ? "active" : ""} ${!s.ready ? "muted-soon" : ""}" data-subject="${s.id}">
-          ${escapeHtml(s.label)} ${badge}
-        </button>`;
-      }).join("");
+    // 3. SUBJECT BAR (Virtual Master-Tag Filter for byYear; File-Backed for bySubject)
+    if (byYear) {
+      const yearReady = isYearReady(exam, state.year);
+      const yearQs = getYearQuestions(state.examId, state.year);
+      els.subjectBar.innerHTML = exam.subjects
+        .map((s) => {
+          const active = s.id === state.subjectId;
+          const count = yearQs.filter((q) => matchesVirtualSubject(q, s)).length;
+          const badge = count > 0 ? ` <span class="pill-badge">${count}</span>` : "";
+          const muted = !yearReady || (yearQs.length > 0 && count === 0);
+          return `<button class="pill ${active ? "active" : ""} ${muted ? "muted-soon" : ""}" data-subject="${s.id}">
+            ${escapeHtml(s.label)}${badge}
+          </button>`;
+        }).join("");
+    } else {
+      els.subjectBar.innerHTML = exam.subjects
+        .map((s) => {
+          const active = s.id === state.subjectId;
+          const badge = s.ready ? `<span class="pill-badge">✓</span>` : `<span class="pill-soon">Soon</span>`;
+          return `<button class="pill ${active ? "active" : ""} ${!s.ready ? "muted-soon" : ""}" data-subject="${s.id}">
+            ${escapeHtml(s.label)} ${badge}
+          </button>`;
+        }).join("");
+    }
 
     const inTagDrill = Boolean(state.activeTag);
     els.yearBar.closest(".bar-row")?.classList.toggle("dimmed", inTagDrill);
     els.subjectBar.closest(".bar-row")?.classList.toggle("dimmed", inTagDrill);
 
+    // 4. QUESTION BAR + PROGRESS BAR
     const list = getFilteredQuestions();
     const cur = getCurrentQuestion();
     const qRow = els.questionBar.closest(".bar-row");
@@ -661,9 +791,27 @@
   function renderQuestion() {
     const subj = getSubject();
     const exam = getExam();
+    const byYear = isByYearExam(exam);
     const appShell = document.querySelector(".app-shell");
 
-    if (!subj.ready) {
+    if (byYear && !state.activeTag && !isYearReady(exam, state.year)) {
+      els.questionCard.classList.remove("has-media-split");
+      if (appShell) appShell.classList.remove("wide-split");
+      const readyText = (exam.readyYears || []).length
+        ? `Available year${exam.readyYears.length > 1 ? "s" : ""}: <strong>${exam.readyYears.join(", ")}</strong>.`
+        : "No years activated yet.";
+      els.questionCard.innerHTML = `
+        <div class="empty-state">
+          <h3>${escapeHtml(exam.label)} — ${state.year} (Coming Soon)</h3>
+          <p>Drop the year file into the repo and add <code>${state.year}</code> to <code>readyYears</code> in <code>registry.js</code> to activate it instantly. ${readyText}</p>
+          <div class="empty-code">Expected file: ${escapeHtml(getYearFile(exam, state.year))}</div>
+        </div>
+      `;
+      updateDockButtons(null);
+      return;
+    }
+
+    if (!byYear && !subj.ready) {
       els.questionCard.classList.remove("has-media-split");
       if (appShell) appShell.classList.remove("wide-split");
       els.questionCard.classList.toggle("tag-drill-card", Boolean(state.activeTag));
@@ -685,7 +833,9 @@
       els.questionCard.innerHTML = `
         <div class="empty-state">
           <h3>No questions in this view</h3>
-          <p>Try switching the filter back to <strong>All</strong> or selecting another year in the Year bar.</p>
+          <p>${byYear
+            ? `No questions in <strong>${escapeHtml(exam.label)} ${state.year}</strong> match <strong>${escapeHtml(subj.label)}</strong> or the active status filter. Switch back to <strong>All (Full Paper)</strong> or change the filter.`
+            : `Try switching the filter back to <strong>All</strong> or selecting another year in the Year bar.`}</p>
         </div>
       `;
       updateDockButtons(null);
@@ -972,6 +1122,8 @@
       (statementsHTML || optionsHTML || natHTML || matchHTML)
     );
 
+    const tagDrillSubj = state.activeTag ? getShortSubjectLabel(q.exam, q.subject, q) : "";
+
     els.questionCard.classList.toggle("has-media-split", useMediaSplit);
     els.questionCard.classList.toggle("tag-drill-card", Boolean(state.activeTag));
     if (appShell) appShell.classList.toggle("wide-split", useMediaSplit);
@@ -979,7 +1131,7 @@
     els.questionCard.innerHTML = `
       <div class="q-meta-row">
         <div class="q-id-group">
-          <span class="q-num-badge">${escapeHtml(q.exam)} ${q.year}${state.activeTag ? ` · ${escapeHtml(getShortSubjectLabel(q.exam, q.subject))}` : ""} · Q#${q.no}</span>
+          <span class="q-num-badge">${escapeHtml(q.exam)} ${q.year}${tagDrillSubj ? ` · ${escapeHtml(tagDrillSubj)}` : ""} · Q#${q.no}</span>
           <span class="q-type-badge">${typeLabel}</span>
           ${marksBadgeHTML}
           ${statusBadgeHTML}
@@ -1328,9 +1480,18 @@
     state.activeTag = null;
     els.tagBanner.classList.add("hidden");
     const exam = getExam();
-    state.subjectId = (exam.subjects.find((s) => s.ready) || exam.subjects[0]).id;
-    await ensureSubjectLoaded(state.examId, state.subjectId);
-    switchYear(exam.years[0]);
+    if (isByYearExam(exam)) {
+      state.subjectId = (exam.subjects.find((s) => s.id === "all") || exam.subjects[0]).id;
+      const targetYear = getDefaultYearForExam(exam);
+      state.year = targetYear;
+      state.currentNo = 1;
+      await ensureYearLoaded(state.examId, targetYear);
+      await switchYear(targetYear);
+    } else {
+      state.subjectId = (exam.subjects.find((s) => s.ready) || exam.subjects[0]).id;
+      await ensureSubjectLoaded(state.examId, state.subjectId);
+      await switchYear(getDefaultYearForExam(exam));
+    }
   });
 
   els.yearBar.addEventListener("click", (e) => {
@@ -1345,7 +1506,7 @@
     state.activeTag = null;
     els.tagBanner.classList.add("hidden");
     await ensureSubjectLoaded(state.examId, state.subjectId);
-    switchYear(state.year);
+    await switchYear(state.year);
   });
 
   els.questionBar.addEventListener("click", (e) => {
@@ -1442,7 +1603,7 @@
 
   els.btnReset.addEventListener("click", () => {
     els.gearMenu.classList.add("hidden");
-    if (!confirm("Reset all attempts and bookmarks for the current subject? This cannot be undone.")) return;
+    if (!confirm("Reset all attempts and bookmarks for the current view? This cannot be undone.")) return;
     getSubjectQuestions().forEach((q) => delete state.progress[q.uid]);
     state.testSubmitted = false;
     saveProgress();
