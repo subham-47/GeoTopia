@@ -2399,3 +2399,10 @@ html {
 .gcalc-morph-x2 {
   transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/* Bracketed reference / given-data notes inside question stems */
+.q-ref-note {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--text-dim, #475569);
+}
