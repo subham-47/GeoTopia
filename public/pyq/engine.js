@@ -311,6 +311,10 @@
     return exam.years[0];
   }
 
+  function getOrderedYears(exam) {
+    return [...(exam.years || [])].sort((a, b) => b - a);
+  }
+
   function getSubject() {
     const exam = getExam();
     return exam.subjects.find((s) => s.id === state.subjectId) || exam.subjects[0];
@@ -728,7 +732,7 @@
 
     // 2. YEAR BAR
     if (byYear) {
-      els.yearBar.innerHTML = exam.years
+      els.yearBar.innerHTML = getOrderedYears(exam)
         .map((yr) => {
           const ready = isYearReady(exam, yr);
           const loadedQs = getYearQuestions(state.examId, yr);
@@ -743,7 +747,7 @@
         }).join("");
     } else {
       const subjQs = getSubjectQuestions();
-      els.yearBar.innerHTML = exam.years
+      els.yearBar.innerHTML = getOrderedYears(exam)
         .map((yr) => {
           const count = subjQs.filter((q) => q.year === yr).length;
           return `<button class="pill ${!state.activeTag && yr === state.year ? "active" : ""} ${count === 0 ? "muted-soon" : ""}" data-year="${yr}">
@@ -995,7 +999,7 @@
     if (byYear && !state.activeTag && !isYearReady(exam, state.year)) {
       clearCardLayoutClasses();
       const readyText = (exam.readyYears || []).length
-        ? `Available year${exam.readyYears.length > 1 ? "s" : ""}: <strong>${exam.readyYears.join(", ")}</strong>.`
+        ? `Available year${exam.readyYears.length > 1 ? "s" : ""}: <strong>${[...exam.readyYears].sort((a, b) => b - a).join(", ")}</strong>.`
         : "No years activated yet.";
       els.questionCard.innerHTML = `
         <div class="empty-state">
@@ -1639,10 +1643,11 @@
       return null;
     } else {
       const subjQs = getSubjectQuestions();
-      const curYrIdx = exam.years.indexOf(state.year);
+      const orderedYears = getOrderedYears(exam);
+      const curYrIdx = orderedYears.indexOf(state.year);
       if (curYrIdx < 0) return null;
-      for (let i = curYrIdx + 1; i < exam.years.length; i++) {
-        const yr = exam.years[i];
+      for (let i = curYrIdx + 1; i < orderedYears.length; i++) {
+        const yr = orderedYears[i];
         if (subjQs.some((q) => q.year === yr)) {
           return { kind: "year", year: yr };
         }
@@ -1721,9 +1726,10 @@
 
   function stepYear(delta) {
     const exam = getExam();
-    const idx = exam.years.indexOf(state.year);
+    const orderedYears = getOrderedYears(exam);
+    const idx = orderedYears.indexOf(state.year);
     const nextIdx = idx + delta;
-    if (nextIdx >= 0 && nextIdx < exam.years.length) switchYear(exam.years[nextIdx]);
+    if (nextIdx >= 0 && nextIdx < orderedYears.length) switchYear(orderedYears[nextIdx]);
   }
 
   let touchStartX = 0, touchStartY = 0, touchActive = false;
