@@ -321,7 +321,43 @@
     natEl.focus();
   });
 
-    function getCalcMorphSVG(size = 18) {
+    // Inject self-contained morph CSS once (never breaks on style.css cache)
+  if (!document.getElementById("gcalcMorphStyles")) {
+    const st = document.createElement("style");
+    st.id = "gcalcMorphStyles";
+    st.textContent = `
+      .gcalc-morph-svg {
+        overflow: visible;
+        flex-shrink: 0;
+        display: block;
+      }
+      .gcalc-morph-body {
+        transform-box: view-box;
+        transform-origin: 12px 12px;
+        transform: scale(1);
+        opacity: 1;
+        transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      }
+      .gcalc-morph-cross {
+        transform-box: view-box;
+        transform-origin: 12px 12px;
+        transform: scale(0) rotate(-45deg);
+        opacity: 0;
+        transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+      }
+      .is-open .gcalc-morph-body {
+        transform: scale(0.6);
+        opacity: 0;
+      }
+      .is-open .gcalc-morph-cross {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+      }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function getCalcMorphSVG(size = 18) {
     return `
       <svg
         width="${size}"
@@ -329,7 +365,7 @@
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        stroke-width="2"
+        stroke-width="1.75"
         stroke-linecap="round"
         stroke-linejoin="round"
         class="gcalc-morph-svg"
@@ -338,13 +374,20 @@
         <g class="gcalc-morph-body">
           <rect x="4" y="2" width="16" height="20" rx="2" />
           <line x1="8" y1="6" x2="16" y2="6" />
-          <line x1="16" y1="10" x2="16.01" y2="10" />
           <line x1="8" y1="10" x2="8.01" y2="10" />
-          <line x1="16" y1="18" x2="16.01" y2="18" />
+          <line x1="12" y1="10" x2="12.01" y2="10" />
+          <line x1="16" y1="10" x2="16.01" y2="10" />
+          <line x1="8" y1="14" x2="8.01" y2="14" />
+          <line x1="12" y1="14" x2="12.01" y2="14" />
+          <line x1="16" y1="14" x2="16.01" y2="14" />
           <line x1="8" y1="18" x2="8.01" y2="18" />
+          <line x1="12" y1="18" x2="12.01" y2="18" />
+          <line x1="16" y1="18" x2="16.01" y2="18" />
         </g>
-        <line class="gcalc-morph-x1" x1="11.99" y1="14" x2="12.01" y2="14" />
-        <line class="gcalc-morph-x2" x1="11.99" y1="14" x2="12.01" y2="14" />
+        <g class="gcalc-morph-cross">
+          <line x1="6" y1="6" x2="18" y2="18" />
+          <line x1="18" y1="6" x2="6" y2="18" />
+        </g>
       </svg>
     `;
   }
@@ -355,20 +398,6 @@
       btn.classList.toggle("is-open", state.open);
       btn.setAttribute("aria-pressed", String(state.open));
       btn.setAttribute("aria-label", state.open ? "Close GATE Calculator" : "Open GATE Calculator");
-
-      const x1 = btn.querySelector(".gcalc-morph-x1");
-      const x2 = btn.querySelector(".gcalc-morph-x2");
-      if (x1 && x2) {
-        x1.setAttribute("x1", state.open ? "6" : "11.99");
-        x1.setAttribute("y1", state.open ? "6" : "14");
-        x1.setAttribute("x2", state.open ? "18" : "12.01");
-        x1.setAttribute("y2", state.open ? "18" : "14");
-
-        x2.setAttribute("x1", state.open ? "18" : "11.99");
-        x2.setAttribute("y1", state.open ? "6" : "14");
-        x2.setAttribute("x2", state.open ? "6" : "12.01");
-        x2.setAttribute("y2", state.open ? "18" : "14");
-      }
     });
   }
 
