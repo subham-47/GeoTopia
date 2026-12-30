@@ -9,6 +9,7 @@
 
 (() => {
   const STORAGE_KEY = "geopyq_studio_v1";
+  const SESSION_KEY = "geopyq_session_v1";
 
   const state = {
     examId: "GSI",
@@ -227,6 +228,54 @@
   function saveProgress() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress)); }
     catch (e) { console.warn("Could not save localStorage:", e); }
+  }
+
+  function loadSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved || typeof saved !== "object") return;
+
+      const exam = window.PYQ_REGISTRY.exams.find((e) => e.id === saved.examId);
+      if (!exam || !isExamReady(exam)) return;
+      state.examId = exam.id;
+
+      const subj = exam.subjects.find((s) => s.id === saved.subjectId);
+      if (subj && (isByYearExam(exam) || subj.ready)) {
+        state.subjectId = subj.id;
+      } else {
+        state.subjectId = (isByYearExam(exam)
+          ? (exam.subjects.find((s) => s.id === "all") || exam.subjects[0])
+          : (exam.subjects.find((s) => s.ready) || exam.subjects[0])).id;
+      }
+
+      const yr = Number(saved.year);
+      if (exam.years.includes(yr) && isYearReady(exam, yr)) {
+        state.year = yr;
+      } else {
+        state.year = getDefaultYearForExam(exam);
+      }
+
+      if (Number.isFinite(Number(saved.currentNo)) && Number(saved.currentNo) > 0) {
+        state.currentNo = Number(saved.currentNo);
+      }
+      if (saved.jumpMode === "nearest" || saved.jumpMode === "index") {
+        state.jumpMode = saved.jumpMode;
+      }
+    } catch (e) { console.warn("Could not read session:", e); }
+  }
+
+  function saveSession() {
+    try {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({
+        examId: state.examId,
+        subjectId: state.subjectId,
+        year: state.year,
+        currentNo: state.currentNo,
+        jumpMode: state.jumpMode,
+      }));
+    } catch (e) { console.warn("Could not save session:", e); }
   }
 
   function getExam(examId = state.examId) {
@@ -1628,6 +1677,7 @@
     renderBars();
     renderStats();
     renderQuestion();
+    saveSession();
   }
 
   // ==========================================================================
@@ -1998,7 +2048,11 @@
 
   async function init() {
     loadProgress();
+    loadSession();
     setupLayoutChrome();
+    if (els.jumpModeLabel) {
+      els.jumpModeLabel.textContent = state.jumpMode === "nearest" ? "Jump: Nearest #" : "Jump: Same Slot";
+    }
     await ensureSubjectLoaded(state.examId, state.subjectId);
     renderAll();
     showDailyProverb(false);
