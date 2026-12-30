@@ -1,4 +1,7 @@
 {
+  "redirects": [
+    { "source": "/index.html", "destination": "/", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/pyq", "destination": "/pyq/index.html" },
     { "source": "/pyq/", "destination": "/pyq/index.html" },
