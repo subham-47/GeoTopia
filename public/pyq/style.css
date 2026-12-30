@@ -1383,3 +1383,330 @@ kbd {
   grid-template-columns: 1fr;
   gap: 8px;
 }
+
+/* ==========================================================================
+   V5 MULTI-EXAM EXTENSIONS (Image Options · NAT · MSQ · Tables · Passages)
+   ========================================================================== */
+
+/* Metadata badges: Marks, Section, MTA / Dropped */
+.q-marks-badge,
+.q-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.q-marks-badge {
+  background: rgba(11, 31, 92, 0.08);
+  color: var(--navy, #0B1F5C);
+  border: 1px solid rgba(11, 31, 92, 0.18);
+}
+.q-status-badge.status-mta,
+.q-status-badge.status-dropped {
+  background: rgba(212, 175, 90, 0.18);
+  color: #8A5A00;
+  border: 1px solid rgba(184, 137, 44, 0.45);
+}
+.official-key-notice {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(212, 175, 90, 0.14);
+  border: 1px solid rgba(184, 137, 44, 0.42);
+  color: #6B4500;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.q-pill.st-mta {
+  background: rgba(212, 175, 90, 0.22);
+  border-color: #B8892C;
+  color: #7A5200;
+}
+
+/* 2x2 Image-Only & Hybrid Option Grid */
+.options-list.options-grid-2x2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.opt-card.has-opt-img {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  gap: 8px;
+}
+.opt-img-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.opt-head-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.opt-zoom-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid var(--border, #CBD5E1);
+  background: var(--surface, #FFFFFF);
+  color: var(--text, #1E293B);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.opt-zoom-btn:hover {
+  background: rgba(11, 31, 92, 0.08);
+  border-color: var(--navy, #0B1F5C);
+}
+.opt-img-wrap {
+  width: 100%;
+  min-height: 112px;
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 8px;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.opt-img {
+  display: block;
+  max-width: 100%;
+  max-height: 175px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.opt-caption {
+  font-size: 13px;
+  text-align: center;
+  padding: 2px 4px;
+}
+.opt-img-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 8px;
+  color: var(--text-dim, #64748B);
+  font-size: 11px;
+  text-align: center;
+  word-break: break-all;
+}
+.opt-img-ph-icon { font-size: 18px; opacity: 0.7; }
+
+/* MSQ Checkbox Indicator & Action Bar */
+.msq-hint-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: rgba(11, 31, 92, 0.06);
+  border: 1px solid rgba(11, 31, 92, 0.14);
+  font-size: 12.5px;
+  color: var(--text, #1E293B);
+}
+.msq-check-btn,
+.nat-check-btn {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: none;
+  background: var(--navy, #0B1F5C);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.12s ease;
+}
+.msq-check-btn:disabled,
+.nat-check-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.opt-card.is-msq .opt-key {
+  border-radius: 6px;
+}
+.opt-card.missed-correct {
+  border-style: dashed;
+}
+
+/* NAT Numerical Input Panel */
+.nat-panel {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border, #CBD5E1);
+  background: var(--surface, #F8FAFC);
+}
+.nat-panel.nat-correct {
+  border-color: #15803D;
+  background: rgba(22, 163, 74, 0.07);
+}
+.nat-panel.nat-wrong {
+  border-color: #B91C1C;
+  background: rgba(220, 38, 38, 0.06);
+}
+.nat-panel.nat-mta {
+  border-color: #B8892C;
+  background: rgba(212, 175, 90, 0.1);
+}
+.nat-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.nat-panel .nat-input {
+  flex: 1 1 180px;
+  min-width: 140px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border, #CBD5E1);
+  background: #FFFFFF;
+  color: #0F172A;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.nat-panel .nat-input:focus {
+  outline: none;
+  border-color: var(--navy, #0B1F5C);
+  box-shadow: 0 0 0 3px rgba(11, 31, 92, 0.12);
+}
+.nat-unit {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text, #334155);
+  white-space: nowrap;
+}
+.nat-helper {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-dim, #64748B);
+}
+.nat-result-bar {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(15, 23, 42, 0.15);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13.5px;
+}
+.nat-panel.nat-correct .nat-verdict { color: #15803D; font-weight: 700; }
+.nat-panel.nat-wrong .nat-verdict { color: #B91C1C; font-weight: 700; }
+.nat-panel.nat-mta .nat-verdict { color: #8A5A00; font-weight: 700; }
+
+/* Multi-Figure Stem Grid & Captions */
+.media-box.media-multi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.media-figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.media-caption {
+  font-size: 12px;
+  color: var(--text-dim, #64748B);
+  text-align: center;
+}
+
+/* Common-Data / Linked Passage Box */
+.passage-box {
+  margin-bottom: 14px;
+  border: 1px solid rgba(11, 31, 92, 0.2);
+  border-left: 3.5px solid var(--navy, #0B1F5C);
+  border-radius: 10px;
+  background: rgba(11, 31, 92, 0.035);
+  overflow: hidden;
+}
+.passage-header {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--navy, #0B1F5C);
+  cursor: pointer;
+}
+.passage-header::-webkit-details-marker { display: none; }
+.passage-body {
+  padding: 0 14px 12px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Geochemical / Stratigraphic Embedded Data Tables */
+.q-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 12px 0;
+  border: 1px solid var(--border, #CBD5E1);
+  border-radius: 9px;
+}
+.q-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: #FFFFFF;
+}
+.q-data-table caption {
+  padding: 7px 10px;
+  font-weight: 700;
+  text-align: left;
+  background: rgba(11, 31, 92, 0.05);
+  border-bottom: 1px solid var(--border, #CBD5E1);
+}
+.q-data-table th,
+.q-data-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  text-align: left;
+  white-space: nowrap;
+}
+.q-data-table th {
+  background: rgba(11, 31, 92, 0.06);
+  font-weight: 700;
+  color: var(--navy, #0B1F5C);
+}
+
+/* 3-Column Match (CSIR-NET Part C) */
+.match-grid.match-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .options-list.options-grid-2x2 {
+    gap: 8px;
+  }
+  .opt-img {
+    max-height: 135px;
+  }
+  .match-grid.match-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}

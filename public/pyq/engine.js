@@ -1,5 +1,9 @@
 // ============================================================================
-// GEO-PYQ STUDIO — CORE INTERACTIVE ENGINE (v4 — Mobile UX & Academic Navy)
+// GEO-PYQ STUDIO — CORE INTERACTIVE ENGINE (v5 — Multi-Exam Universal Engine)
+// Supports: UPSC GSI · GATE (GG) · IIT JAM (GG) · CSIR-NET (Earth Sciences)
+// Formats:  MCQ · Dual-Key MCQ · MSQ · NAT (exact & multi-range) · Statement
+//           Assertion-Reason · 2/3-Col Match · Image/Hybrid Options · Multi-Fig
+//           Common-Data / Linked Passages · Data Tables · MTA / Dropped Keys
 // ============================================================================
 
 (() => {
@@ -15,7 +19,7 @@
     testSubmitted: false,
     jumpMode: "nearest",      // 'nearest' | 'index'
     statusFilter: "all",      // 'all' | 'unattempted' | 'wrong' | 'bookmarked'
-    showAllOptNotes: false,   // default: Selected + Correct only; 1-click to show all 4
+    showAllOptNotes: false,   // default: Selected + Correct only; 1-click to show all
     activeTag: null,
     loadedScripts: new Set(),
     attemptedScripts: new Set(),
@@ -65,6 +69,9 @@
     btnLightboxClose: $("btnLightboxClose"),
   };
 
+  // ==========================================================================
+  // PERSISTENCE & DATA ACCESSORS
+  // ==========================================================================
   function loadProgress() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -93,6 +100,25 @@
     return window.PYQ_DB.get(state.examId, state.subjectId) || [];
   }
 
+  function getQuestionType(q) {
+    return String(q?.type || "mcq").toLowerCase();
+  }
+
+  function getQuestionStatus(q) {
+    return String(q?.status || "active").toLowerCase(); // 'active' | 'mta' | 'dropped'
+  }
+
+  function hasAnswerValue(q, ans) {
+    if (ans === undefined || ans === null) return false;
+    const type = getQuestionType(q);
+    if (type === "nat") return String(ans).trim() !== "";
+    if (type === "msq") return Array.isArray(ans) && ans.length > 0;
+    if (type === "match" && !q.options) {
+      return typeof ans === "object" && Object.values(ans).some((v) => String(v || "").trim() !== "");
+    }
+    return String(ans).trim() !== "";
+  }
+
   function getFilteredQuestions() {
     if (state.activeTag) {
       return window.PYQ_DB.getAllLoaded()
@@ -102,9 +128,10 @@
     const all = getSubjectQuestions().filter((q) => q.year === state.year);
     const filtered = all.filter((q) => {
       const p = state.progress[q.uid];
-      if (state.statusFilter === "unattempted") return !p || p.answer === undefined;
-      if (state.statusFilter === "wrong") return p && p.revealed && p.isCorrect === false;
-      if (state.statusFilter === "bookmarked") return p && p.bookmarked;
+      const answered = hasAnswerValue(q, p?.answer);
+      if (state.statusFilter === "unattempted") return !answered;
+      if (state.statusFilter === "wrong") return Boolean(p && p.revealed && p.isCorrect === false);
+      if (state.statusFilter === "bookmarked") return Boolean(p && p.bookmarked);
       return true;
     });
     return filtered.sort((a, b) => a.no - b.no);
@@ -125,6 +152,9 @@
     return found;
   }
 
+  // ==========================================================================
+  // FORMATTING, SANITIZATION & MEDIA NORMALIZATION
+  // ==========================================================================
   let toastTimer = null;
   function showToast(msg) {
     els.toast.textContent = msg;
@@ -141,6 +171,61 @@
       .replace(/"/g, "&quot;");
   }
 
+  // XSS-safe rich text: preserves KaTeX ($...$), converts \n -> <br>,
+  // and allows only attribute-free inline tags (sub, sup, b, i, em, strong, code, u, s, br).
+  function formatRichText(str) {
+    return escapeHtml(str)
+      .replace(/&lt;(\/?)(sub|sup|b|i|em|strong|code|u|s)&gt;/gi, "<$1$2>")
+      .replace(/&lt;br\s*\/?&gt;/gi, "<br>")
+      .replace(/\r?\n/g, "<br>");
+  }
+
+  function normalizeMediaItem(item, defaultAlt = "Question diagram") {
+    if (!item) return null;
+    if (typeof item === "string") return { src: item, alt: defaultAlt, caption: "" };
+    if (typeof item === "object" && (item.src || item.img)) {
+      return {
+        src: item.src || item.img,
+        alt: item.alt || item.caption || defaultAlt,
+        caption: item.caption || "",
+      };
+    }
+    return null;
+  }
+
+  function getMediaList(sourceObj, defaultAlt = "Question diagram") {
+    if (!sourceObj) return [];
+    const list = [];
+    if (Array.isArray(sourceObj.media)) {
+      sourceObj.media.forEach((m) => { const n = normalizeMediaItem(m, defaultAlt); if (n) list.push(n); });
+    } else if (sourceObj.media) {
+      const n = normalizeMediaItem(sourceObj.media, defaultAlt);
+      if (n) list.push(n);
+    }
+    if (Array.isArray(sourceObj.imgs)) {
+      sourceObj.imgs.forEach((m) => { const n = normalizeMediaItem(m, defaultAlt); if (n) list.push(n); });
+    }
+    if (sourceObj.img) {
+      const n = normalizeMediaItem(
+        { src: sourceObj.img, alt: sourceObj.imgAlt || defaultAlt, caption: sourceObj.imgCaption || "" },
+        defaultAlt
+      );
+      if (n) list.push(n);
+    }
+    return list;
+  }
+
+  function normalizeOption(val) {
+    if (val && typeof val === "object") {
+      return {
+        img: val.img || val.src || "",
+        text: val.text ?? val.label ?? "",
+        alt: val.alt || "Option diagram",
+      };
+    }
+    return { img: "", text: String(val ?? ""), alt: "" };
+  }
+
   function getShortSubjectLabel(examId, subjectId) {
     const exam = window.PYQ_REGISTRY.exams.find((e) => e.id === examId);
     const subj = exam?.subjects.find((s) => s.id === subjectId);
@@ -148,6 +233,9 @@
     return subj.label.replace(/\s+(Geology|Petrology)$/i, "");
   }
 
+  // ==========================================================================
+  // DYNAMIC SCRIPT LOADER
+  // ==========================================================================
   function ensureSubjectLoaded(examId, subjectId) {
     return new Promise((resolve) => {
       if (window.PYQ_DB.get(examId, subjectId)) return resolve(true);
@@ -219,18 +307,115 @@
     renderAll();
   }
 
+  // ==========================================================================
+  // UNIVERSAL EVALUATION & MULTI-EXAM SCORING
+  // ==========================================================================
+  function parseNatInput(raw) {
+    const cleaned = String(raw ?? "")
+      .trim()
+      .replace(/,/g, "")
+      .replace(/\u2212/g, "-");
+    if (cleaned === "" || !/^[-+]?(\d+(\.\d*)?|\.\d+)([eE][-+]?\d+)?$/.test(cleaned)) {
+      return NaN;
+    }
+    return Number(cleaned);
+  }
+
+  function getNatRanges(q) {
+    if (Array.isArray(q.answerRanges) && q.answerRanges.length) {
+      return q.answerRanges
+        .map((r) => (Array.isArray(r) ? [Number(r[0]), Number(r[1])] : [Number(r), Number(r)]))
+        .filter(([lo, hi]) => Number.isFinite(lo) && Number.isFinite(hi))
+        .map(([lo, hi]) => (lo <= hi ? [lo, hi] : [hi, lo]));
+    }
+    if (Array.isArray(q.ans)) {
+      if (q.ans.length && Array.isArray(q.ans[0])) {
+        return q.ans
+          .map((r) => [Number(r[0]), Number(r[1])])
+          .filter(([lo, hi]) => Number.isFinite(lo) && Number.isFinite(hi))
+          .map(([lo, hi]) => (lo <= hi ? [lo, hi] : [hi, lo]));
+      }
+      if (q.ans.length >= 2) {
+        const lo = Number(q.ans[0]), hi = Number(q.ans[1]);
+        if (Number.isFinite(lo) && Number.isFinite(hi)) return [lo <= hi ? [lo, hi] : [hi, lo]];
+      }
+    }
+    const single = Number(q.ans);
+    return Number.isFinite(single) ? [[single, single]] : [];
+  }
+
+  function formatNatAnswer(q) {
+    if (q.displayAns) return String(q.displayAns);
+    const ranges = getNatRanges(q);
+    if (!ranges.length) return String(q.ans ?? "—");
+    const core = ranges
+      .map(([lo, hi]) => (Math.abs(lo - hi) < 1e-12 ? `${lo}` : `${lo} to ${hi}`))
+      .join(" or ");
+    return q.unit ? `${core} ${q.unit}` : core;
+  }
+
+  function getCorrectOptionKeys(q) {
+    if (Array.isArray(q.ans)) return q.ans.map((k) => String(k).toLowerCase());
+    if (q.ans !== undefined && q.ans !== null) return [String(q.ans).toLowerCase()];
+    return [];
+  }
+
   function evaluateAnswer(q, userAns) {
-    if (userAns === undefined || userAns === null) return false;
-    if (q.type === "match" && !q.options) {
-      return Object.keys(q.ans).every((k) => String(userAns[k] || "") === String(q.ans[k]));
+    const status = getQuestionStatus(q);
+    if (status === "mta") return true;
+    if (status === "dropped") return null;
+
+    if (!hasAnswerValue(q, userAns)) return false;
+    const type = getQuestionType(q);
+
+    if (type === "match" && !q.options) {
+      return Object.keys(q.ans || {}).every(
+        (k) => String(userAns[k] || "").trim().toLowerCase() === String(q.ans[k]).trim().toLowerCase()
+      );
     }
-    if (q.type === "msq") return [...(userAns || [])].sort().join(",") === [...(q.ans || [])].sort().join(",");
-    if (q.type === "nat") {
-      const num = parseFloat(userAns);
+
+    if (type === "msq") {
+      const userSet = [...new Set((Array.isArray(userAns) ? userAns : []).map((k) => String(k).toLowerCase()))].sort();
+      const ansSet = [...new Set(getCorrectOptionKeys(q))].sort();
+      return ansSet.length > 0 && userSet.length === ansSet.length && userSet.every((v, i) => v === ansSet[i]);
+    }
+
+    if (type === "nat") {
+      const num = parseNatInput(userAns);
       if (Number.isNaN(num)) return false;
-      return Array.isArray(q.ans) ? (num >= q.ans[0] && num <= q.ans[1]) : Math.abs(num - Number(q.ans)) < 1e-6;
+      const ranges = getNatRanges(q);
+      return ranges.some(([lo, hi]) => {
+        const eps = Math.abs(lo - hi) < 1e-12 ? 1e-6 : 1e-9;
+        return num >= lo - eps && num <= hi + eps;
+      });
     }
-    return String(userAns).toLowerCase() === String(q.ans).toLowerCase();
+
+    // Single-choice MCQ / Statement / Assertion / Match-with-options
+    // Also supports dual-key official answers when q.ans is an array (e.g., ["a", "c"])
+    const accepted = getCorrectOptionKeys(q);
+    return accepted.includes(String(userAns).toLowerCase());
+  }
+
+  function getQuestionScoring(exam, q) {
+    const type = getQuestionType(q);
+    const secRule = q.section && exam.sectionScoring && exam.sectionScoring[q.section];
+    const typeRule = (exam.scoring && (exam.scoring[type] || exam.scoring.mcq)) || { pos: 2, neg: -0.6667 };
+    const base = secRule || typeRule;
+
+    const pos = typeof q.marks === "number" ? q.marks : base.pos;
+    let neg;
+    if (typeof q.neg === "number") {
+      neg = q.neg;
+    } else if (type === "msq" || type === "nat") {
+      neg = 0;
+    } else if (typeof base.negRatio === "number") {
+      neg = -(pos * Math.abs(base.negRatio));
+    } else if (typeof q.marks === "number" && base.pos > 0) {
+      neg = (base.neg / base.pos) * pos;
+    } else {
+      neg = base.neg;
+    }
+    return { pos, neg };
   }
 
   function isQuestionRevealed(q) {
@@ -239,11 +424,12 @@
     return Boolean(p && p.revealed);
   }
 
+  // ==========================================================================
+  // NAVIGATION BARS & SCORE STATS
+  // ==========================================================================
   function renderBars() {
     const exam = getExam();
-    //els.examFullTitle.textContent = exam.fullName;
 
-    // 1. EXAM BAR (Clean active exams; 'Soon' badge only for unpopulated exams)
     els.examBar.innerHTML = window.PYQ_REGISTRY.exams
       .map((ex) => {
         const readyCount = ex.subjects.filter((s) => s.ready).length;
@@ -253,7 +439,6 @@
         </button>`;
       }).join("");
 
-    // 2. YEAR BAR
     const subjQs = getSubjectQuestions();
     els.yearBar.innerHTML = exam.years
       .map((yr) => {
@@ -263,7 +448,6 @@
         </button>`;
       }).join("");
 
-    // 3. SUBJECT BAR (with 'Soon' label for unpopulated subjects)
     els.subjectBar.innerHTML = exam.subjects
       .map((s) => {
         const active = s.id === state.subjectId;
@@ -273,12 +457,10 @@
         </button>`;
       }).join("");
 
-    // Dim Year & Subject rows subtly while Concept Drill is active
     const inTagDrill = Boolean(state.activeTag);
     els.yearBar.closest(".bar-row")?.classList.toggle("dimmed", inTagDrill);
     els.subjectBar.closest(".bar-row")?.classList.toggle("dimmed", inTagDrill);
 
-    // 4. QUESTION BAR + PROGRESS BAR
     const list = getFilteredQuestions();
     const cur = getCurrentQuestion();
     const qRow = els.questionBar.closest(".bar-row");
@@ -300,9 +482,14 @@
       els.questionBar.innerHTML = list
         .map((q, idx) => {
           const p = state.progress[q.uid];
+          const status = getQuestionStatus(q);
+          const answered = hasAnswerValue(q, p?.answer);
+          const revealed = isQuestionRevealed(q);
           let st = "";
-          if (p && p.answer !== undefined) {
-            st = isQuestionRevealed(q) ? (p.isCorrect ? "st-correct" : "st-wrong") : "st-pending";
+          if (revealed && (status === "mta" || status === "dropped")) {
+            st = "st-mta";
+          } else if (answered) {
+            st = revealed ? (p.isCorrect ? "st-correct" : "st-wrong") : "st-pending";
           }
           const isCur = cur && cur.uid === q.uid;
           const bm = p && p.bookmarked ? "bookmarked" : "";
@@ -320,73 +507,167 @@
     const exam = getExam();
     const qs = getSubjectQuestions();
     let ok = 0, bad = 0, pts = 0;
+
     qs.forEach((q) => {
       const p = state.progress[q.uid];
-      if (!p || p.answer === undefined) return;
-      if (state.mode === "test" && !state.testSubmitted) return;
-      if (!p.revealed && state.mode === "practice") return;
-      const rule = exam.scoring[q.type] || exam.scoring.mcq || { pos: 2, neg: -0.6667 };
+      const status = getQuestionStatus(q);
+      const revealed = isQuestionRevealed(q);
+
+      if (status === "dropped") return;
+      if (status === "mta") {
+        if (!revealed) return;
+        const rule = getQuestionScoring(exam, q);
+        ok++;
+        pts += rule.pos;
+        return;
+      }
+
+      if (!hasAnswerValue(q, p?.answer)) return;
+      if (!revealed) return;
+      const rule = getQuestionScoring(exam, q);
       if (p.isCorrect) { ok++; pts += rule.pos; }
       else { bad++; pts += rule.neg; }
     });
+
     els.statCorrect.textContent = `${ok}✓`;
     els.statWrong.textContent = `${bad}✕`;
     els.statScore.textContent = `${pts.toFixed(2)} pts`;
   }
 
-  function renderMediaHTML(q) {
-    if (!q.media) return "";
-    const m = q.media;
+  // ==========================================================================
+  // MEDIA, TABLES & PASSAGE RENDERERS
+  // ==========================================================================
+  function openLightbox(src, caption = "Diagram", inverted = false) {
+    if (!src) return;
+    els.lightboxImg.src = src;
+    els.lightboxImg.className = inverted ? "inverted" : "";
+    els.lightboxCaption.textContent = caption;
+    els.lightbox.classList.remove("hidden");
+  }
+
+  function renderMediaGroupHTML(mediaList, boxId = "mediaBox") {
+    if (!mediaList.length) return "";
+    const multiCls = mediaList.length > 1 ? "media-multi-grid" : "";
     return `
-      <div class="media-box" id="mediaBox">
-        <div class="media-img-wrap" id="mediaImgWrap">
-          <img src="${escapeHtml(m.src)}" alt="Question diagram" class="media-img" id="qMediaImg" />
-          <span class="media-zoom-badge" aria-hidden="true">⤢ Zoom</span>
-        </div>
+      <div class="media-box ${multiCls}" id="${boxId}">
+        ${mediaList.map((m, idx) => `
+          <figure class="media-figure">
+            <div class="media-img-wrap" data-media-src="${escapeHtml(m.src)}">
+              <img
+                src="${escapeHtml(m.src)}"
+                alt="${escapeHtml(m.alt)}"
+                class="media-img zoomable-media-img"
+                data-caption="${escapeHtml(m.caption || (mediaList.length > 1 ? `Figure ${idx + 1}` : "Diagram"))}"
+              />
+              <span class="media-zoom-badge" aria-hidden="true">⤢ Zoom</span>
+            </div>
+            ${m.caption ? `<figcaption class="media-caption">${formatRichText(m.caption)}</figcaption>` : ""}
+          </figure>
+        `).join("")}
       </div>
     `;
   }
 
-  function attachMediaFallback(q) {
-    if (!q.media) return;
-    const img = document.getElementById("qMediaImg");
-    const wrap = document.getElementById("mediaImgWrap");
-    if (!img || !wrap) return;
+  function renderTableHTML(tbl) {
+    if (!tbl || !Array.isArray(tbl.rows)) return "";
+    const headers = Array.isArray(tbl.headers) ? tbl.headers : [];
+    return `
+      <div class="q-table-wrap">
+        <table class="q-data-table">
+          ${tbl.caption ? `<caption>${formatRichText(tbl.caption)}</caption>` : ""}
+          ${headers.length ? `<thead><tr>${headers.map((h) => `<th>${formatRichText(h)}</th>`).join("")}</tr></thead>` : ""}
+          <tbody>
+            ${tbl.rows.map((row) =>
+              `<tr>${(Array.isArray(row) ? row : []).map((cell) => `<td>${formatRichText(cell)}</td>`).join("")}</tr>`
+            ).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
 
-    const showPlaceholder = () => {
-      const tr = document.querySelector(".match-transcript");
-      if (tr) tr.open = true;
-      wrap.innerHTML = `
-        <div class="media-placeholder">
-          <div class="media-placeholder-icon">🖼</div>
-          <div class="media-placeholder-title">Diagram Image Holder</div>
-          <div class="media-placeholder-path">${escapeHtml(q.media.src)}</div>
-          <div class="media-placeholder-hint">
-            Crop the diagram from the PYQ PDF and save it at the exact path above inside your repo. Refresh the page and it will appear here automatically.
-          </div>
+  function renderPassageHTML(q) {
+    if (!q.passage) return "";
+    const p = typeof q.passage === "string" ? { text: q.passage } : q.passage;
+    const pMedia = getMediaList(p, "Shared passage diagram");
+    const title = p.title || (q.groupId ? "Common Data / Linked Context" : "Passage");
+    return `
+      <details class="passage-box" open>
+        <summary class="passage-header">
+          <span>${escapeHtml(title)}</span>
+          <span class="passage-caret" aria-hidden="true">▾</span>
+        </summary>
+        <div class="passage-body">
+          ${p.text ? `<div class="passage-text">${formatRichText(p.text)}</div>` : ""}
+          ${renderTableHTML(p.table)}
+          ${renderMediaGroupHTML(pMedia, "passageMediaBox")}
         </div>
-      `;
-    };
+      </details>
+    `;
+  }
 
-    img.addEventListener("error", showPlaceholder);
-    if (img.complete && img.naturalWidth === 0) showPlaceholder();
+  function attachAllMediaHandlers() {
+    els.questionCard.querySelectorAll(".zoomable-media-img").forEach((img) => {
+      const wrap = img.closest(".media-img-wrap");
+      const srcPath = wrap?.dataset.mediaSrc || img.getAttribute("src") || "";
 
-    img.addEventListener("click", () => {
-      if (img.naturalWidth === 0) return;
-      els.lightboxImg.src = img.src;
-      els.lightboxImg.className = img.classList.contains("inverted") ? "inverted" : "";
-      els.lightboxCaption.textContent = "Diagram";
-      els.lightbox.classList.remove("hidden");
+      const showPlaceholder = () => {
+        const tr = els.questionCard.querySelector(".match-transcript");
+        if (tr) tr.open = true;
+        if (!wrap) return;
+        wrap.innerHTML = `
+          <div class="media-placeholder">
+            <div class="media-placeholder-icon">🖼</div>
+            <div class="media-placeholder-title">Diagram Image Holder</div>
+            <div class="media-placeholder-path">${escapeHtml(srcPath)}</div>
+            <div class="media-placeholder-hint">
+              Crop the diagram from the PYQ PDF and save it at the exact path above inside your repo. Refresh the page and it will appear here automatically.
+            </div>
+          </div>
+        `;
+      };
+
+      img.addEventListener("error", showPlaceholder);
+      if (img.complete && img.naturalWidth === 0) showPlaceholder();
+
+      img.addEventListener("click", () => {
+        if (img.naturalWidth === 0) return;
+        openLightbox(img.src, img.dataset.caption || "Diagram", img.classList.contains("inverted"));
+      });
+    });
+
+    els.questionCard.querySelectorAll(".opt-img").forEach((img) => {
+      const wrap = img.closest(".opt-img-wrap");
+      const srcPath = wrap?.dataset.mediaSrc || img.getAttribute("src") || "";
+
+      const showOptPlaceholder = () => {
+        if (!wrap) return;
+        wrap.innerHTML = `
+          <div class="opt-img-placeholder">
+            <span class="opt-img-ph-icon">🖼</span>
+            <span class="opt-img-ph-path">${escapeHtml(srcPath)}</span>
+          </div>
+        `;
+      };
+
+      img.addEventListener("error", showOptPlaceholder);
+      if (img.complete && img.naturalWidth === 0) showOptPlaceholder();
     });
   }
 
+  // ==========================================================================
+  // QUESTION CARD RENDERER
+  // ==========================================================================
   function renderQuestion() {
     const subj = getSubject();
     const exam = getExam();
+    const appShell = document.querySelector(".app-shell");
 
     if (!subj.ready) {
+      els.questionCard.classList.remove("has-media-split");
+      if (appShell) appShell.classList.remove("wide-split");
       els.questionCard.classList.toggle("tag-drill-card", Boolean(state.activeTag));
-    els.questionCard.innerHTML = `
+      els.questionCard.innerHTML = `
         <div class="empty-state">
           <h3>${escapeHtml(exam.label)} — ${escapeHtml(subj.label)} (Coming Soon)</h3>
           <p>Drop your modular subject file into the repo and flip <code>ready: true</code> in <code>registry.js</code> to activate it instantly.</p>
@@ -400,7 +681,6 @@
     const q = getCurrentQuestion();
     if (!q) {
       els.questionCard.classList.remove("has-media-split");
-      const appShell = document.querySelector(".app-shell");
       if (appShell) appShell.classList.remove("wide-split");
       els.questionCard.innerHTML = `
         <div class="empty-state">
@@ -412,17 +692,42 @@
       return;
     }
 
+    const type = getQuestionType(q);
+    const status = getQuestionStatus(q);
     const prog = state.progress[q.uid] || {};
+    const answered = hasAnswerValue(q, prog.answer);
     const revealed = isQuestionRevealed(q);
+    const scoring = getQuestionScoring(exam, q);
+
     const typeLabel = {
       mcq: "Single Choice",
       statement: "Statement Code",
       assertion: "Statement 1 & 2",
       match: q.options ? "Match (Code)" : "Interactive Match",
-      msq: "Multiple Select",
+      msq: "Multiple Select (MSQ)",
       nat: "Numerical (NAT)",
-    }[q.type] || "MCQ";
+    }[type] || "MCQ";
 
+    const marksBadgeHTML = (typeof q.marks === "number" || q.section)
+      ? `<span class="q-marks-badge">${q.section ? `${escapeHtml(q.section)} · ` : ""}${scoring.pos}M${scoring.neg === 0 ? " · No −ve" : ""}</span>`
+      : "";
+
+    const statusBadgeHTML = status === "mta"
+      ? `<span class="q-status-badge status-mta">Official Key: Marks to All (MTA)</span>`
+      : status === "dropped"
+        ? `<span class="q-status-badge status-dropped">Official Key: Question Dropped</span>`
+        : "";
+
+    const statusNoticeHTML = (revealed && (status === "mta" || status === "dropped"))
+      ? `<div class="official-key-notice">
+          <strong>${status === "mta" ? "Marks to All (MTA):" : "Question Dropped:"}</strong>
+          ${escapeHtml(q.statusNote || (status === "mta"
+            ? "This question was awarded full marks to all candidates in the final official answer key."
+            : "This question was dropped in the final official answer key and is excluded from negative marking."))}
+        </div>`
+      : "";
+
+    // Statements
     let statementsHTML = "";
     if (q.statements && q.statements.length) {
       statementsHTML = `<div class="stmt-list">` + q.statements.map((st, idx) => {
@@ -431,51 +736,61 @@
         if (revealed && noteObj) {
           const cls = noteObj.truth ? "is-true" : "is-false";
           const prefix = noteObj.truth ? "✓ TRUE — " : "✕ FALSE — ";
-          noteHTML = `<div class="stmt-note ${cls}">${prefix}${escapeHtml(noteObj.reason)}</div>`;
+          noteHTML = `<div class="stmt-note ${cls}">${prefix}${formatRichText(noteObj.reason)}</div>`;
         }
         return `<div class="stmt-item">
           <div class="stmt-head">
-            <span class="stmt-idx">${q.type === "assertion" ? `S${idx + 1}.` : `${idx + 1}.`}</span>
-            <span>${escapeHtml(st)}</span>
+            <span class="stmt-idx">${type === "assertion" ? `S${idx + 1}.` : `${idx + 1}.`}</span>
+            <span>${formatRichText(st)}</span>
           </div>
           ${noteHTML}
         </div>`;
       }).join("") + `</div>`;
     }
 
+    // 2-Column or 3-Column Match
     let matchHTML = "";
     let pairNotesHTML = "";
+    const mediaList = getMediaList(q);
+
     if (q.list1 && q.list2) {
       const interactive = !q.options;
       const userMap = (prog.answer && typeof prog.answer === "object") ? prog.answer : {};
       const l1Keys = Object.keys(q.list1);
       const l2Keys = Object.keys(q.list2);
+      const l3Keys = q.list3 ? Object.keys(q.list3) : [];
+      const gridCls = l3Keys.length ? "match-grid match-grid-3" : "match-grid";
 
       const gridMarkup = `
-        <div class="match-grid">
+        <div class="${gridCls}">
           <div class="match-col">
             <div class="match-col-title">${escapeHtml(q.list1Title || "List-I")}</div>
             ${l1Keys.map((k) => {
               let selHTML = "";
               if (interactive) {
                 const val = userMap[k] || "";
-                const cls = revealed ? (String(val) === String(q.ans[k]) ? "ok" : "bad") : "";
-                selHTML = `<select class="match-select ${cls}" data-match-key="${k}" ${revealed && state.mode === "practice" ? "disabled" : ""}>
+                const cls = revealed ? (String(val).toLowerCase() === String(q.ans[k]).toLowerCase() ? "ok" : "bad") : "";
+                selHTML = `<select class="match-select ${cls}" data-match-key="${escapeHtml(k)}" ${revealed && state.mode === "practice" ? "disabled" : ""}>
                   <option value="">Match…</option>
-                  ${l2Keys.map((n) => `<option value="${n}" ${String(val) === String(n) ? "selected" : ""}>${n}</option>`).join("")}
+                  ${l2Keys.map((n) => `<option value="${escapeHtml(n)}" ${String(val) === String(n) ? "selected" : ""}>${escapeHtml(n)}</option>`).join("")}
                 </select>`;
               }
-              return `<div class="match-item"><span><strong>${k}.</strong> ${escapeHtml(q.list1[k])}</span>${selHTML}</div>`;
+              return `<div class="match-item"><span><strong>${escapeHtml(k)}.</strong> ${formatRichText(q.list1[k])}</span>${selHTML}</div>`;
             }).join("")}
           </div>
           <div class="match-col">
             <div class="match-col-title">${escapeHtml(q.list2Title || "List-II")}</div>
-            ${l2Keys.map((n) => `<div class="match-item"><span><strong>${n}.</strong> ${escapeHtml(q.list2[n])}</span></div>`).join("")}
+            ${l2Keys.map((n) => `<div class="match-item"><span><strong>${escapeHtml(n)}.</strong> ${formatRichText(q.list2[n])}</span></div>`).join("")}
           </div>
+          ${l3Keys.length ? `
+          <div class="match-col">
+            <div class="match-col-title">${escapeHtml(q.list3Title || "List-III")}</div>
+            ${l3Keys.map((m) => `<div class="match-item"><span><strong>${escapeHtml(m)}.</strong> ${formatRichText(q.list3[m])}</span></div>`).join("")}
+          </div>` : ""}
         </div>
       `;
 
-      if (q.media && q.options && q.diagramIncludesLists !== false) {
+      if (mediaList.length && q.options && q.diagramIncludesLists !== false) {
         matchHTML = `
           <details class="match-transcript">
             <summary class="match-transcript-toggle">
@@ -492,63 +807,143 @@
       if (revealed && q.pairNotes) {
         pairNotesHTML = `<div class="pair-notes">` +
           Object.entries(q.pairNotes).map(([k, txt]) =>
-            `<div class="pair-note"><strong>${k} → ${q.ans[k]}:</strong> ${escapeHtml(txt)}</div>`
+            `<div class="pair-note"><strong>${escapeHtml(k)} → ${escapeHtml(q.ans && typeof q.ans === "object" ? q.ans[k] : "")}:</strong> ${formatRichText(txt)}</div>`
           ).join("") +
         `</div>`;
       }
     }
 
+    // Options (Text, Image-only 2x2 Grid, Hybrid Image+Text, MCQ, Dual-Key MCQ, MSQ)
     let optionsHTML = "";
+    let hasOptionImages = false;
+
     if (q.options) {
       const optEntries = Object.entries(q.options);
-      const notesToggle = revealed ? `
-        <div class="options-header">
-          <span>Explanation</span>
-          <button class="mini-btn" id="btnToggleOptNotes">
-            ${state.showAllOptNotes ? "Show Selected + Correct Only" : "Show All 4 Options"}
-          </button>
-        </div>` : "";
+      const normalizedOpts = optEntries.map(([key, val]) => [key, normalizeOption(val)]);
+      hasOptionImages = normalizedOpts.some(([, opt]) => Boolean(opt.img));
+      const correctKeys = getCorrectOptionKeys(q);
+      const isMultiKeyMcq = type !== "msq" && correctKeys.length > 1;
+      const selectedArr = type === "msq" && Array.isArray(prog.answer)
+        ? prog.answer.map((k) => String(k).toLowerCase())
+        : [];
 
-      optionsHTML = notesToggle + `<div class="options-list">` + optEntries.map(([key, text]) => {
-        const isSelected = q.type === "msq"
-          ? Array.isArray(prog.answer) && prog.answer.includes(key)
-          : prog.answer === key;
-        const isCorrectKey = q.type === "msq"
-          ? Array.isArray(q.ans) && q.ans.includes(key)
-          : String(q.ans).toLowerCase() === key.toLowerCase();
+      const headerBar = revealed
+        ? `<div class="options-header">
+            <span>Explanation${isMultiKeyMcq ? ` · Official key accepts ${correctKeys.map((k) => k.toUpperCase()).join(" or ")}` : ""}</span>
+            <button type="button" class="mini-btn" id="btnToggleOptNotes">
+              ${state.showAllOptNotes ? "Show Selected + Correct Only" : `Show All ${optEntries.length} Options`}
+            </button>
+          </div>`
+        : type === "msq"
+          ? `<div class="msq-hint-bar">
+              <span>Select <strong>all</strong> correct options (no partial credit, no negative marking)</span>
+              ${state.mode === "practice" ? `<button type="button" class="msq-check-btn" id="btnCheckMsq" ${selectedArr.length ? "" : "disabled"}>Check Selection</button>` : ""}
+            </div>`
+          : "";
+
+      const listCls = `options-list${hasOptionImages ? " options-grid-2x2" : ""}${type === "msq" ? " is-msq-list" : ""}`;
+
+      optionsHTML = headerBar + `<div class="${listCls}">` + normalizedOpts.map(([key, opt]) => {
+        const keyLower = String(key).toLowerCase();
+        const isSelected = type === "msq"
+          ? selectedArr.includes(keyLower)
+          : (prog.answer !== undefined && prog.answer !== null && String(prog.answer).toLowerCase() === keyLower);
+        const isCorrectKey = status !== "dropped" && correctKeys.includes(keyLower);
 
         let cls = "", icon = "";
         if (revealed) {
-          if (isCorrectKey) { cls = "correct locked"; icon = "✓"; }
-          else if (isSelected) { cls = "wrong locked"; icon = "✕"; }
-          else { cls = "locked"; }
+          if (isCorrectKey) {
+            cls = isSelected ? "correct locked" : (type === "msq" ? "correct missed-correct locked" : "correct locked");
+            icon = isSelected ? "✓" : (type === "msq" ? "✓ Missed" : "✓");
+          } else if (isSelected) {
+            cls = "wrong locked";
+            icon = "✕";
+          } else {
+            cls = "locked";
+          }
         } else if (isSelected) {
           cls = "selected";
         }
 
-        const noteText = q.optionNotes && q.optionNotes[key];
+        const noteText = q.optionNotes && (q.optionNotes[key] ?? q.optionNotes[keyLower] ?? q.optionNotes[key.toUpperCase()]);
         const showNote = revealed && noteText && (state.showAllOptNotes || isSelected || isCorrectKey);
+        const msqCls = type === "msq" ? "is-msq" : "";
+        const imgCardCls = opt.img ? "has-opt-img" : "";
+
+        if (opt.img) {
+          return `
+            <div class="opt-card ${msqCls} ${imgCardCls} ${cls}" data-opt="${escapeHtml(key)}">
+              <div class="opt-img-head">
+                <div class="opt-key">${escapeHtml(key)}</div>
+                <div class="opt-head-right">
+                  ${icon ? `<div class="opt-status-icon">${icon}</div>` : ""}
+                  <button type="button" class="opt-zoom-btn" data-zoom-src="${escapeHtml(opt.img)}" data-zoom-caption="Option ${escapeHtml(key.toUpperCase())}" title="Zoom option diagram" aria-label="Zoom option ${escapeHtml(key.toUpperCase())} diagram">⤢</button>
+                </div>
+              </div>
+              <div class="opt-img-wrap" data-media-src="${escapeHtml(opt.img)}">
+                <img src="${escapeHtml(opt.img)}" alt="${escapeHtml(opt.alt)}" class="opt-img" loading="lazy" />
+              </div>
+              ${opt.text ? `<div class="opt-text opt-caption">${formatRichText(opt.text)}</div>` : ""}
+              ${showNote ? `<div class="opt-note">${formatRichText(noteText)}</div>` : ""}
+            </div>
+          `;
+        }
 
         return `
-          <div class="opt-card ${cls}" data-opt="${key}">
+          <div class="opt-card ${msqCls} ${cls}" data-opt="${escapeHtml(key)}">
             <div class="opt-main">
-              <div class="opt-key">${key}</div>
-              <div class="opt-text">${escapeHtml(text)}</div>
+              <div class="opt-key">${escapeHtml(key)}</div>
+              <div class="opt-text">${formatRichText(opt.text)}</div>
               ${icon ? `<div class="opt-status-icon">${icon}</div>` : ""}
             </div>
-            ${showNote ? `<div class="opt-note">${escapeHtml(noteText)}</div>` : ""}
+            ${showNote ? `<div class="opt-note">${formatRichText(noteText)}</div>` : ""}
           </div>
         `;
       }).join("") + `</div>`;
     }
 
+    // NAT (Numerical Answer Type)
     let natHTML = "";
-    if (q.type === "nat") {
+    if (type === "nat") {
       const val = prog.answer ?? "";
+      const natStateCls = revealed
+        ? (status === "mta" || status === "dropped"
+            ? "nat-mta"
+            : (!answered ? "nat-unattempted" : (prog.isCorrect ? "nat-correct" : "nat-wrong")))
+        : "";
+      const natVerdict = revealed
+        ? (status === "mta"
+            ? "★ Marks to All"
+            : status === "dropped"
+              ? "• Dropped"
+              : !answered
+                ? "Unattempted"
+                : prog.isCorrect ? "✓ Correct" : "✕ Incorrect")
+        : "";
+
       natHTML = `
-        <div class="nat-box">
-          <input type="number" step="any" class="nat-input" id="natInput" value="${escapeHtml(val)}" placeholder="Enter numerical value" ${revealed ? "disabled" : ""} />
-          ${revealed ? `<span class="q-num-badge">Answer: ${Array.isArray(q.ans) ? `${q.ans[0]} to ${q.ans[1]}` : q.ans}</span>` : ""}
+        <div class="nat-panel ${natStateCls}">
+          <div class="nat-row">
+            <input
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              spellcheck="false"
+              class="nat-input"
+              id="natInput"
+              value="${escapeHtml(val)}"
+              placeholder="Enter numerical value…"
+              ${revealed ? "disabled" : ""}
+            />
+            ${q.unit ? `<span class="nat-unit">${formatRichText(q.unit)}</span>` : ""}
+            ${(!revealed && state.mode === "practice") ? `<button type="button" class="nat-check-btn" id="btnCheckNat">Check</button>` : ""}
+          </div>
+          ${revealed ? `
+            <div class="nat-result-bar">
+              <span class="nat-verdict">${natVerdict}</span>
+              <span class="nat-official-key">Official Key: <strong>${formatRichText(formatNatAnswer(q))}</strong></span>
+            </div>
+          ` : `<div class="nat-helper">Type integer or decimal (negatives allowed, e.g. -5.4). ${state.mode === "practice" ? "Press Enter or click Check." : "Saved automatically for test submission."}</div>`}
         </div>
       `;
     }
@@ -556,43 +951,57 @@
     const summaryHTML = revealed && q.summary ? `
       <div class="summary-box">
         <div class="summary-title">Core Takeaway</div>
-        <div>${escapeHtml(q.summary)}</div>
+        <div>${formatRichText(q.summary)}</div>
       </div>
     ` : "";
 
-    // Show concept tags ONLY after answering/revealing so they never spoil the answer
     const tagsHTML = (revealed && q.tags && q.tags.length) ? `
       <div class="tags-row">
-        ${q.tags.map((t) => `<button class="tag-chip" data-tag="${escapeHtml(t)}">#${escapeHtml(t)}</button>`).join("")}
+        ${q.tags.map((t) => `<button type="button" class="tag-chip" data-tag="${escapeHtml(t)}">#${escapeHtml(t)}</button>`).join("")}
       </div>
     ` : "";
 
-    const useMediaSplit = Boolean(q.media && (statementsHTML || optionsHTML || natHTML || matchHTML));
+    const tableHTML = renderTableHTML(q.table);
+    const passageHTML = renderPassageHTML(q);
+    const mediaHTML = renderMediaGroupHTML(mediaList, "mediaBox");
+
+    const useMediaSplit = Boolean(
+      mediaList.length === 1 &&
+      !hasOptionImages &&
+      q.mediaLayout !== "stack" &&
+      (statementsHTML || optionsHTML || natHTML || matchHTML)
+    );
+
     els.questionCard.classList.toggle("has-media-split", useMediaSplit);
-    const appShell = document.querySelector(".app-shell");
+    els.questionCard.classList.toggle("tag-drill-card", Boolean(state.activeTag));
     if (appShell) appShell.classList.toggle("wide-split", useMediaSplit);
+
     els.questionCard.innerHTML = `
       <div class="q-meta-row">
         <div class="q-id-group">
           <span class="q-num-badge">${escapeHtml(q.exam)} ${q.year}${state.activeTag ? ` · ${escapeHtml(getShortSubjectLabel(q.exam, q.subject))}` : ""} · Q#${q.no}</span>
           <span class="q-type-badge">${typeLabel}</span>
+          ${marksBadgeHTML}
+          ${statusBadgeHTML}
           ${q.note ? `<span class="q-note-badge">${escapeHtml(q.note)}</span>` : ""}
         </div>
         <div class="q-meta-actions">
-          <button class="mini-btn ${prog.bookmarked ? "active" : ""}" id="btnBookmark">
+          <button type="button" class="mini-btn ${prog.bookmarked ? "active" : ""}" id="btnBookmark">
             ${prog.bookmarked ? "★ Bookmarked" : "☆ Bookmark"}
           </button>
-          ${prog.answer !== undefined ? `<button class="mini-btn" id="btnClearQ">Clear</button>` : ""}
+          ${(answered || revealed) ? `<button type="button" class="mini-btn" id="btnClearQ">Clear</button>` : ""}
         </div>
       </div>
 
-      <div class="q-stem">${escapeHtml(q.q)}</div>
-      ${q.promptTail ? `<div class="q-prompt-tail">${escapeHtml(q.promptTail)}</div>` : ""}
+      ${passageHTML}
+      <div class="q-stem">${formatRichText(q.q)}</div>
+      ${tableHTML}
+      ${q.promptTail ? `<div class="q-prompt-tail">${formatRichText(q.promptTail)}</div>` : ""}
 
-      ${(q.media && (statementsHTML || optionsHTML || natHTML || matchHTML)) ? `
+      ${useMediaSplit ? `
         <div class="media-split-grid">
           <div class="media-split-left">
-            ${renderMediaHTML(q)}
+            ${mediaHTML}
             ${matchHTML}
           </div>
           <div class="media-split-right">
@@ -602,18 +1011,19 @@
           </div>
         </div>
       ` : `
-        ${renderMediaHTML(q)}
+        ${mediaHTML}
         ${statementsHTML}
         ${matchHTML}
         ${optionsHTML}
         ${natHTML}
       `}
+      ${statusNoticeHTML}
       ${pairNotesHTML}
       ${summaryHTML}
       ${tagsHTML}
     `;
 
-    attachMediaFallback(q);
+    attachAllMediaHandlers();
     bindQuestionEvents(q);
     updateDockButtons(q);
 
@@ -628,7 +1038,42 @@
     }
   }
 
+  // ==========================================================================
+  // QUESTION INTERACTION BINDINGS
+  // ==========================================================================
+  function submitCurrentQuestionCheck(q) {
+    const type = getQuestionType(q);
+    const p = state.progress[q.uid] || {};
+
+    if (type === "nat") {
+      const natEl = document.getElementById("natInput");
+      const raw = natEl ? natEl.value : (p.answer ?? "");
+      const cleaned = String(raw).trim();
+      if (cleaned !== "" && Number.isNaN(parseNatInput(cleaned))) {
+        showToast("Please enter a valid number (e.g. 16.97 or -5.4)");
+        natEl?.focus();
+        return;
+      }
+      if (cleaned === "") {
+        delete p.answer;
+        delete p.isCorrect;
+      } else {
+        p.answer = cleaned;
+        p.isCorrect = evaluateAnswer(q, cleaned);
+      }
+    } else if (hasAnswerValue(q, p.answer)) {
+      p.isCorrect = evaluateAnswer(q, p.answer);
+    }
+
+    p.revealed = true;
+    state.progress[q.uid] = p;
+    saveProgress();
+    renderAll();
+  }
+
   function bindQuestionEvents(q) {
+    const type = getQuestionType(q);
+
     const bm = document.getElementById("btnBookmark");
     if (bm) {
       bm.addEventListener("click", () => {
@@ -658,33 +1103,66 @@
       });
     }
 
+    els.questionCard.querySelectorAll(".opt-zoom-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const card = btn.closest(".opt-card");
+        const img = card?.querySelector(".opt-img");
+        const src = (img && img.naturalWidth > 0) ? img.src : btn.dataset.zoomSrc;
+        openLightbox(src, btn.dataset.zoomCaption || "Option Diagram", Boolean(img?.classList.contains("inverted")));
+      });
+    });
+
     els.questionCard.querySelectorAll(".opt-card").forEach((card) => {
       card.addEventListener("click", () => {
         if (isQuestionRevealed(q)) return;
         const opt = card.dataset.opt;
         const p = state.progress[q.uid] || {};
-        if (q.type === "msq") {
-          const arr = new Set(Array.isArray(p.answer) ? p.answer : []);
-          if (arr.has(opt)) arr.delete(opt); else arr.add(opt);
-          p.answer = [...arr];
+
+        if (type === "msq") {
+          const optLower = String(opt).toLowerCase();
+          const current = Array.isArray(p.answer) ? p.answer.map((k) => String(k).toLowerCase()) : [];
+          const set = new Set(current);
+          if (set.has(optLower)) set.delete(optLower); else set.add(optLower);
+          const nextArr = [...set];
+          if (nextArr.length) {
+            p.answer = nextArr;
+            p.isCorrect = evaluateAnswer(q, nextArr);
+          } else {
+            delete p.answer;
+            delete p.isCorrect;
+          }
         } else {
           p.answer = opt;
           p.isCorrect = evaluateAnswer(q, p.answer);
           if (state.mode === "practice") p.revealed = true;
         }
+
         state.progress[q.uid] = p;
         saveProgress();
         renderAll();
       });
     });
 
+    const btnCheckMsq = document.getElementById("btnCheckMsq");
+    if (btnCheckMsq) {
+      btnCheckMsq.addEventListener("click", () => submitCurrentQuestionCheck(q));
+    }
+
     els.questionCard.querySelectorAll(".match-select").forEach((sel) => {
       sel.addEventListener("change", () => {
         const p = state.progress[q.uid] || {};
         const map = (p.answer && typeof p.answer === "object") ? { ...p.answer } : {};
-        map[sel.dataset.matchKey] = sel.value;
-        p.answer = map;
-        p.isCorrect = evaluateAnswer(q, map);
+        if (sel.value === "") delete map[sel.dataset.matchKey];
+        else map[sel.dataset.matchKey] = sel.value;
+
+        if (hasAnswerValue(q, map)) {
+          p.answer = map;
+          p.isCorrect = evaluateAnswer(q, map);
+        } else {
+          delete p.answer;
+          delete p.isCorrect;
+        }
         state.progress[q.uid] = p;
         saveProgress();
         renderBars();
@@ -692,14 +1170,39 @@
     });
 
     const nat = document.getElementById("natInput");
+    const btnCheckNat = document.getElementById("btnCheckNat");
     if (nat) {
       nat.addEventListener("input", () => {
         const p = state.progress[q.uid] || {};
-        p.answer = nat.value;
-        p.isCorrect = evaluateAnswer(q, nat.value);
+        const cleaned = nat.value.trim();
+        if (cleaned === "") {
+          delete p.answer;
+          delete p.isCorrect;
+        } else {
+          p.answer = cleaned;
+          p.isCorrect = evaluateAnswer(q, cleaned);
+        }
         state.progress[q.uid] = p;
         saveProgress();
+        renderBars();
       });
+
+      nat.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (state.mode === "practice" && !isQuestionRevealed(q)) {
+            submitCurrentQuestionCheck(q);
+          } else {
+            nat.blur();
+            showToast("Answer saved");
+          }
+        } else if (e.key === "Escape") {
+          nat.blur();
+        }
+      });
+    }
+    if (btnCheckNat) {
+      btnCheckNat.addEventListener("click", () => submitCurrentQuestionCheck(q));
     }
 
     els.questionCard.querySelectorAll(".tag-chip").forEach((chip) => {
@@ -735,6 +1238,9 @@
     renderQuestion();
   }
 
+  // ==========================================================================
+  // NAVIGATION & GLOBAL EVENTS
+  // ==========================================================================
   function stepQuestion(delta) {
     const list = getFilteredQuestions();
     const cur = getCurrentQuestion();
@@ -755,11 +1261,10 @@
     if (nextIdx >= 0 && nextIdx < exam.years.length) switchYear(exam.years[nextIdx]);
   }
 
-  // Touch swipe gestures on question card ONLY (Left = Next, Right = Prev)
   let touchStartX = 0, touchStartY = 0, touchActive = false;
   els.questionCard.addEventListener("touchstart", (e) => {
     if (e.touches.length !== 1) { touchActive = false; return; }
-    if (e.target.closest("select, input, textarea")) { touchActive = false; return; }
+    if (e.target.closest("select, input, textarea, .q-table-wrap")) { touchActive = false; return; }
     touchStartX = e.touches[0].clientX;
     touchStartY = e.touches[0].clientY;
     touchActive = true;
@@ -776,7 +1281,6 @@
     }
   }, { passive: true });
 
-  // Horizontal mouse-wheel scroll
   document.querySelectorAll(".scroll-strip").forEach((strip) => {
     strip.addEventListener("wheel", (e) => {
       if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
@@ -786,7 +1290,6 @@
     }, { passive: false });
   });
 
-  // Gear Menu
   els.btnGear.addEventListener("click", (e) => {
     e.stopPropagation();
     const open = !els.gearMenu.classList.contains("hidden");
@@ -800,8 +1303,6 @@
     }
   });
 
-
-  // Daily Shloka / Proverb manual trigger & tap-to-dismiss
   const btnShowProverb = document.getElementById("btnShowProverb");
   if (btnShowProverb) {
     btnShowProverb.addEventListener("click", (e) => {
@@ -816,12 +1317,10 @@
     proverbOverlay.addEventListener("click", () => dismissProverbCard());
   }
 
-  // Help Modal
   els.btnHelp.addEventListener("click", () => els.helpModal.classList.remove("hidden"));
   els.btnHelpClose.addEventListener("click", () => els.helpModal.classList.add("hidden"));
   els.helpModal.addEventListener("click", (e) => { if (e.target === els.helpModal) els.helpModal.classList.add("hidden"); });
 
-  // Nav Bar Clicks
   els.examBar.addEventListener("click", async (e) => {
     const btn = e.target.closest("[data-exam]");
     if (!btn) return;
@@ -889,18 +1388,27 @@
     const q = getCurrentQuestion();
     if (!q) return;
     const p = state.progress[q.uid] || {};
-    p.revealed = !p.revealed;
-    if (p.revealed && p.answer !== undefined) p.isCorrect = evaluateAnswer(q, p.answer);
-    state.progress[q.uid] = p;
-    saveProgress();
-    renderAll();
+    if (p.revealed) {
+      p.revealed = false;
+      state.progress[q.uid] = p;
+      saveProgress();
+      renderAll();
+    } else {
+      submitCurrentQuestionCheck(q);
+    }
   });
 
   els.btnSubmitTest.addEventListener("click", () => {
     state.testSubmitted = true;
     getSubjectQuestions().forEach((q) => {
       const p = state.progress[q.uid];
-      if (p && p.answer !== undefined) { p.revealed = true; p.isCorrect = evaluateAnswer(q, p.answer); }
+      const status = getQuestionStatus(q);
+      if (status === "mta") {
+        state.progress[q.uid] = { ...(p || {}), revealed: true, isCorrect: true };
+      } else if (p && hasAnswerValue(q, p.answer)) {
+        p.revealed = true;
+        p.isCorrect = evaluateAnswer(q, p.answer);
+      }
     });
     saveProgress();
     showToast("Test submitted! Scores and explanations unlocked.");
@@ -947,14 +1455,18 @@
 
   document.addEventListener("keydown", (e) => {
     if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+    const keyLower = e.key.toLowerCase();
     if (e.key === "ArrowRight") stepQuestion(1);
     else if (e.key === "ArrowLeft") stepQuestion(-1);
     else if (e.key === "ArrowUp") { e.preventDefault(); stepYear(-1); }
     else if (e.key === "ArrowDown") { e.preventDefault(); stepYear(1); }
-    else if (e.key.toLowerCase() === "b") document.getElementById("btnBookmark")?.click();
+    else if (keyLower === "b") document.getElementById("btnBookmark")?.click();
     else if (e.key === " ") { e.preventDefault(); els.btnReveal.click(); }
-    else if (["a", "b", "c", "d"].includes(e.key.toLowerCase())) {
-      const card = els.questionCard.querySelector(`.opt-card[data-opt="${e.key.toLowerCase()}"]`);
+    else if (e.key === "Enter") {
+      const btnMsq = document.getElementById("btnCheckMsq");
+      if (btnMsq && !btnMsq.disabled) { e.preventDefault(); btnMsq.click(); }
+    } else if (["a", "b", "c", "d"].includes(keyLower)) {
+      const card = els.questionCard.querySelector(`.opt-card[data-opt="${keyLower}"], .opt-card[data-opt="${keyLower.toUpperCase()}"]`);
       if (card) card.click();
     } else if (e.key === "Escape") {
       els.lightbox.classList.add("hidden");
@@ -964,9 +1476,8 @@
     }
   });
 
-
   // ==========================================================================
-  // DAILY PROVERB SPLASH CARD (Once per day, 6s gentle fade, tap to dismiss)
+  // DAILY PROVERB SPLASH CARD (Once per day, tap to dismiss, fresh lotus replay)
   // ==========================================================================
   const PROVERB_META_KEY = "geopyq_daily_proverb_v1";
   const PROVERB_THEMES = ["royal-blue", "deep-red", "deep-teal", "ivory-white"];
@@ -991,6 +1502,13 @@
       overlay.classList.add("hidden");
       overlay.classList.remove("fading-out");
     }, 650);
+  }
+
+  function replayProverbLotus() {
+    const lotusImg = document.querySelector("#proverbCard .proverb-lotus");
+    if (!lotusImg) return;
+    const baseSrc = (lotusImg.getAttribute("src") || "").split("?")[0];
+    if (baseSrc) lotusImg.setAttribute("src", `${baseSrc}?v=3&t=${Date.now()}`);
   }
 
   function showDailyProverb(forceShow = false) {
@@ -1043,6 +1561,8 @@
     try {
       localStorage.setItem(PROVERB_META_KEY, JSON.stringify({ lastDate: today, index: idx }));
     } catch {}
+
+    replayProverbLotus();
 
     clearTimeout(proverbAutoTimer);
     clearTimeout(proverbHideTimer);
