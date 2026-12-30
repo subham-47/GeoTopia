@@ -343,6 +343,29 @@
     btn.addEventListener("click", () => setOpen(!state.open));
     helpBtn.insertAdjacentElement("afterend", btn);
   }
+    // Mount contextual Calculator button directly inside .nat-panel on NAT questions
+  function syncNatCalcButton() {
+    const natPanel = document.querySelector("#questionCard .nat-panel");
+    if (!natPanel || natPanel.querySelector(".gcalc-nat-btn")) return;
+
+    const bar = document.createElement("div");
+    bar.className = "gcalc-nat-bar";
+    bar.innerHTML = `
+      <button type="button" class="gcalc-nat-btn" title="Open GATE Scientific Calculator (Alt+C)">
+        <span aria-hidden="true">🧮</span>
+        <span>Open Scientific Calculator</span>
+        <kbd>Alt+C</kbd>
+      </button>
+    `;
+    bar.querySelector(".gcalc-nat-btn").addEventListener("click", () => setOpen(!state.open));
+    natPanel.appendChild(bar);
+  }
+
+  const qCard = document.getElementById("questionCard");
+  if (qCard) {
+    new MutationObserver(syncNatCalcButton).observe(qCard, { childList: true, subtree: true });
+    syncNatCalcButton();
+  }
 
   // Draggable header on desktop
   const handle = document.getElementById("gcalcDragHandle");
