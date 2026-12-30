@@ -1568,11 +1568,54 @@
     });
   }
 
+  function getNextBucketTarget() {
+    if (state.activeTag) return null;
+    const exam = getExam();
+    if (isByYearExam(exam)) {
+      if (state.subjectId === "all") return null;
+      const yearQs = getYearQuestions(state.examId, state.year);
+      const curIdx = exam.subjects.findIndex((s) => s.id === state.subjectId);
+      if (curIdx < 0) return null;
+      for (let i = curIdx + 1; i < exam.subjects.length; i++) {
+        const s = exam.subjects[i];
+        if (s.id === "all") continue;
+        if (yearQs.some((q) => matchesVirtualSubject(q, s))) {
+          return { kind: "subject", subject: s };
+        }
+      }
+      return null;
+    } else {
+      const subjQs = getSubjectQuestions();
+      const curYrIdx = exam.years.indexOf(state.year);
+      if (curYrIdx < 0) return null;
+      for (let i = curYrIdx + 1; i < exam.years.length; i++) {
+        const yr = exam.years[i];
+        if (subjQs.some((q) => q.year === yr)) {
+          return { kind: "year", year: yr };
+        }
+      }
+      return null;
+    }
+  }
+
   function updateDockButtons(q) {
     const list = getFilteredQuestions();
     const idx = q ? list.findIndex((item) => item.uid === q.uid) : -1;
+    const atEnd = idx >= 0 && idx >= list.length - 1;
+    const nextTarget = atEnd ? getNextBucketTarget() : null;
+
     els.btnPrev.disabled = idx <= 0;
-    els.btnNext.disabled = idx < 0 || idx >= list.length - 1;
+    els.btnNext.disabled = idx < 0 || (atEnd && !nextTarget);
+
+    if (nextTarget) {
+      const shortLbl = nextTarget.kind === "subject"
+        ? nextTarget.subject.label.replace(/\s+(Geology|Petrology|& Hazards|& GIS)$/i, "")
+        : String(nextTarget.year);
+      els.btnNext.textContent = `Next: ${shortLbl} →`;
+    } else {
+      els.btnNext.textContent = "Next →";
+    }
+
     els.btnReveal.classList.toggle("hidden", state.mode === "test");
     els.btnSubmitTest.classList.toggle("hidden", state.mode !== "test");
     if (q) {
@@ -1590,7 +1633,7 @@
   // ==========================================================================
   // NAVIGATION & GLOBAL EVENTS
   // ==========================================================================
-  function stepQuestion(delta) {
+  async function stepQuestion(delta) {
     const list = getFilteredQuestions();
     const cur = getCurrentQuestion();
     if (!cur || !list.length) return;
@@ -1601,6 +1644,24 @@
       state.currentPosIdx = nextIdx;
       state.currentNo = list[nextIdx].no;
       renderAll();
+      return;
+    }
+    if (delta > 0 && idx >= list.length - 1) {
+      const target = getNextBucketTarget();
+      if (!target) return;
+      if (state.filtersOpen) setFiltersOpen(false);
+      if (target.kind === "subject") {
+        state.subjectId = target.subject.id;
+        state.currentNo = 0;
+        state.currentPosIdx = 0;
+        showToast(`Next subject → ${target.subject.label}`);
+        renderAll();
+      } else if (target.kind === "year") {
+        state.currentNo = 0;
+        state.currentPosIdx = 0;
+        await switchYear(target.year);
+        showToast(`Next year → ${target.year}`);
+      }
     }
   }
 
