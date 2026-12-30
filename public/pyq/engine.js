@@ -427,7 +427,8 @@
       .replace(/&lt;(\/?)(sub|sup|b|i|em|strong|code|u|s)&gt;/gi, "<$1$2>")
       .replace(/&lt;br\s*\/?&gt;/gi, "<br>")
       .replace(/\r?\n/g, "<br>")
-      .replace(/(\[(?:Use|Given|Assume|Take|Note|Hint)(?:\s*:|\s+)[^\]]+\])/gi, '<span class="q-ref-note">$1</span>');
+      .replace(/(\[(?:Use|Given|Assume|Take|Note|Hint)(?:\s*:|\s+)[^\]]+\])/gi, '<span class="q-ref-note">$1</span>')
+      .replace(/\\,\^/g, "\\,{}^");
   }
 
   function normalizeMediaItem(item, defaultAlt = "Question diagram") {
