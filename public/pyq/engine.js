@@ -1,11 +1,10 @@
 // ============================================================================
-// GEO-PYQ STUDIO — CORE INTERACTIVE ENGINE (v5.1 — Universal + Option 3 By-Year)
+// GEO-PYQ STUDIO — CORE INTERACTIVE ENGINE (v5.2 — Fixed Shell + Collapsible Chrome)
 // Supports: UPSC GSI · GATE (GG) · IIT JAM (GG) · CSIR-NET (Earth Sciences)
 // Storage:  "bySubject" (1 file/subject, e.g. GSI) & "byYear" (1 file/year +
 //           virtual Subject filtering via Master Tag List `tags[0]`, e.g. GATE)
-// Formats:  MCQ · Dual-Key MCQ · MSQ · NAT (exact & multi-range) · Statement
-//           Assertion-Reason · 2/3-Col Match · Image/Hybrid Options · Multi-Fig
-//           Common-Data / Linked Passages · Data Tables · MTA / Dropped Keys
+// Layout:   Permanent fixed 1200px shell (zero horizontal jump), collapsible
+//           1-line filter breadcrumb, 75ch prose cap + right explanation rail
 // ============================================================================
 
 (() => {
@@ -22,6 +21,7 @@
     jumpMode: "nearest",      // 'nearest' | 'index'
     statusFilter: "all",      // 'all' | 'unattempted' | 'wrong' | 'bookmarked'
     showAllOptNotes: false,   // default: Selected + Correct only; 1-click to show all
+    filtersOpen: false,       // collapsible EXAM / YEAR / SUBJECT drawer
     activeTag: null,
     loadedScripts: new Set(),
     attemptedScripts: new Set(),
@@ -70,6 +70,84 @@
     btnLightboxInvert: $("btnLightboxInvert"),
     btnLightboxClose: $("btnLightboxClose"),
   };
+
+  let filterCardEl = null;
+  let filterSummaryBar = null;
+
+  // ==========================================================================
+  // CHROME INIT: COLLAPSIBLE FILTER BREADCRUMB + BOTTOM DOCK ALIGNMENT
+  // ==========================================================================
+  function setupLayoutChrome() {
+    // 1. Align bottom dock inner container to match fixed 1200px .app-shell
+    if (els.btnPrev && els.btnNext) {
+      let node = els.btnPrev.parentElement;
+      while (node && node !== document.body) {
+        if (node.contains(els.btnNext)) {
+          if (node.tagName !== "FOOTER" && getComputedStyle(node).maxWidth !== "none") {
+            node.classList.add("pyq-dock-aligned");
+          }
+          break;
+        }
+        node = node.parentElement;
+      }
+    }
+
+    // 2. Wire collapsible EXAM / YEAR / SUBJECT drawer above the QUESTIONS row
+    const examRow = els.examBar?.closest(".bar-row");
+    const yearRow = els.yearBar?.closest(".bar-row");
+    const subjRow = els.subjectBar?.closest(".bar-row");
+    if (!examRow || !yearRow || !subjRow) return;
+
+    [examRow, yearRow, subjRow].forEach((r) => r.classList.add("filter-collapsible-row"));
+    filterCardEl = examRow.parentElement;
+
+    filterSummaryBar = document.createElement("button");
+    filterSummaryBar.type = "button";
+    filterSummaryBar.id = "filterBreadcrumbBar";
+    filterSummaryBar.className = "filter-breadcrumb-bar";
+    filterSummaryBar.setAttribute("aria-expanded", "false");
+    filterSummaryBar.addEventListener("click", () => setFiltersOpen(!state.filtersOpen));
+
+    filterCardEl.insertBefore(filterSummaryBar, examRow);
+    syncFilterDrawerState();
+  }
+
+  function setFiltersOpen(open) {
+    state.filtersOpen = Boolean(open);
+    syncFilterDrawerState();
+    renderFilterBreadcrumb();
+  }
+
+  function syncFilterDrawerState() {
+    if (!filterCardEl) return;
+    filterCardEl.classList.toggle("filters-collapsed", !state.filtersOpen);
+    filterCardEl.classList.toggle("filters-expanded", state.filtersOpen);
+    if (filterSummaryBar) {
+      filterSummaryBar.setAttribute("aria-expanded", String(state.filtersOpen));
+    }
+  }
+
+  function renderFilterBreadcrumb() {
+    if (!filterSummaryBar) return;
+    const exam = getExam();
+    const subj = getSubject();
+    const count = getFilteredQuestions().length;
+    const yearPart = state.activeTag ? "All Years" : String(state.year);
+    const subjPart = state.activeTag ? `#${state.activeTag}` : (subj ? subj.label : "");
+    const actionLabel = state.filtersOpen ? "Done ▲" : "Change ▾";
+
+    filterSummaryBar.innerHTML = `
+      <span class="fb-trail">
+        <span class="fb-chip fb-exam">${escapeHtml(exam.label)}</span>
+        <span class="fb-sep" aria-hidden="true">›</span>
+        <span class="fb-chip fb-year">${escapeHtml(yearPart)}</span>
+        <span class="fb-sep" aria-hidden="true">›</span>
+        <span class="fb-chip fb-subj">${escapeHtml(subjPart)}</span>
+        <span class="fb-count">${count} Q${count === 1 ? "" : "s"}</span>
+      </span>
+      <span class="fb-toggle">${actionLabel}</span>
+    `;
+  }
 
   // ==========================================================================
   // PERSISTENCE & STORAGE-MODE HELPERS (bySubject vs byYear)
@@ -631,6 +709,8 @@
       const activePill = els.questionBar.querySelector(".q-pill.active");
       if (activePill) activePill.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
     }
+
+    renderFilterBreadcrumb();
   }
 
   function renderStats() {
@@ -788,15 +868,17 @@
   // ==========================================================================
   // QUESTION CARD RENDERER
   // ==========================================================================
+  function clearCardLayoutClasses() {
+    els.questionCard.classList.remove("has-media-split", "layout-text-rail", "layout-nat-split", "layout-full");
+  }
+
   function renderQuestion() {
     const subj = getSubject();
     const exam = getExam();
     const byYear = isByYearExam(exam);
-    const appShell = document.querySelector(".app-shell");
 
     if (byYear && !state.activeTag && !isYearReady(exam, state.year)) {
-      els.questionCard.classList.remove("has-media-split");
-      if (appShell) appShell.classList.remove("wide-split");
+      clearCardLayoutClasses();
       const readyText = (exam.readyYears || []).length
         ? `Available year${exam.readyYears.length > 1 ? "s" : ""}: <strong>${exam.readyYears.join(", ")}</strong>.`
         : "No years activated yet.";
@@ -812,8 +894,7 @@
     }
 
     if (!byYear && !subj.ready) {
-      els.questionCard.classList.remove("has-media-split");
-      if (appShell) appShell.classList.remove("wide-split");
+      clearCardLayoutClasses();
       els.questionCard.classList.toggle("tag-drill-card", Boolean(state.activeTag));
       els.questionCard.innerHTML = `
         <div class="empty-state">
@@ -828,8 +909,7 @@
 
     const q = getCurrentQuestion();
     if (!q) {
-      els.questionCard.classList.remove("has-media-split");
-      if (appShell) appShell.classList.remove("wide-split");
+      clearCardLayoutClasses();
       els.questionCard.innerHTML = `
         <div class="empty-state">
           <h3>No questions in this view</h3>
@@ -1114,6 +1194,11 @@
     const tableHTML = renderTableHTML(q.table);
     const passageHTML = renderPassageHTML(q);
     const mediaHTML = renderMediaGroupHTML(mediaList, "mediaBox");
+    const insightHTML = `${statusNoticeHTML}${pairNotesHTML}${summaryHTML}${tagsHTML}`;
+
+    // Determine internal layout mode (shell stays permanently locked at 1200px)
+    const hasMatchGrid = Boolean(q.list1 && q.list2);
+    const hasDataTable = Boolean(q.table && Array.isArray(q.table.rows));
 
     const useMediaSplit = Boolean(
       mediaList.length === 1 &&
@@ -1121,12 +1206,83 @@
       q.mediaLayout !== "stack" &&
       (statementsHTML || optionsHTML || natHTML || matchHTML)
     );
+    const useNatSplit = Boolean(!useMediaSplit && type === "nat" && !mediaList.length && !hasMatchGrid && !hasDataTable);
+    const useFullWidth = Boolean(!useMediaSplit && !useNatSplit && (hasOptionImages || hasMatchGrid || hasDataTable || mediaList.length > 1));
+    const useTextRail = Boolean(!useMediaSplit && !useNatSplit && !useFullWidth);
 
     const tagDrillSubj = state.activeTag ? getShortSubjectLabel(q.exam, q.subject, q) : "";
 
-    els.questionCard.classList.toggle("has-media-split", useMediaSplit);
+    clearCardLayoutClasses();
+    if (useMediaSplit) els.questionCard.classList.add("has-media-split");
+    else if (useNatSplit) els.questionCard.classList.add("layout-nat-split");
+    else if (useFullWidth) els.questionCard.classList.add("layout-full");
+    else if (useTextRail) els.questionCard.classList.add("layout-text-rail");
     els.questionCard.classList.toggle("tag-drill-card", Boolean(state.activeTag));
-    if (appShell) appShell.classList.toggle("wide-split", useMediaSplit);
+
+    let bodyHTML = "";
+    if (useMediaSplit) {
+      bodyHTML = `
+        ${passageHTML}
+        <div class="q-stem">${formatRichText(q.q)}</div>
+        ${tableHTML}
+        ${q.promptTail ? `<div class="q-prompt-tail">${formatRichText(q.promptTail)}</div>` : ""}
+        <div class="media-split-grid">
+          <div class="media-split-left">
+            ${mediaHTML}
+            ${matchHTML}
+          </div>
+          <div class="media-split-right">
+            ${statementsHTML}
+            ${optionsHTML}
+            ${natHTML}
+            ${insightHTML}
+          </div>
+        </div>
+      `;
+    } else if (useNatSplit) {
+      bodyHTML = `
+        <div class="card-two-col nat-two-col">
+          <div class="card-col-main">
+            ${passageHTML}
+            <div class="q-stem">${formatRichText(q.q)}</div>
+            ${q.promptTail ? `<div class="q-prompt-tail">${formatRichText(q.promptTail)}</div>` : ""}
+            ${statementsHTML}
+          </div>
+          <div class="card-col-rail">
+            ${natHTML}
+            ${insightHTML}
+          </div>
+        </div>
+      `;
+    } else if (useTextRail) {
+      bodyHTML = `
+        <div class="card-two-col text-rail-grid">
+          <div class="card-col-main">
+            ${passageHTML}
+            <div class="q-stem">${formatRichText(q.q)}</div>
+            ${q.promptTail ? `<div class="q-prompt-tail">${formatRichText(q.promptTail)}</div>` : ""}
+            ${statementsHTML}
+            ${optionsHTML}
+          </div>
+          <aside class="card-col-rail ${revealed ? "is-revealed" : "is-idle"}">
+            ${insightHTML}
+          </aside>
+        </div>
+      `;
+    } else {
+      bodyHTML = `
+        ${passageHTML}
+        <div class="q-stem">${formatRichText(q.q)}</div>
+        ${tableHTML}
+        ${q.promptTail ? `<div class="q-prompt-tail">${formatRichText(q.promptTail)}</div>` : ""}
+        ${mediaHTML}
+        ${statementsHTML}
+        ${matchHTML}
+        ${optionsHTML}
+        ${natHTML}
+        ${insightHTML}
+      `;
+    }
 
     els.questionCard.innerHTML = `
       <div class="q-meta-row">
@@ -1144,35 +1300,7 @@
           ${(answered || revealed) ? `<button type="button" class="mini-btn" id="btnClearQ">Clear</button>` : ""}
         </div>
       </div>
-
-      ${passageHTML}
-      <div class="q-stem">${formatRichText(q.q)}</div>
-      ${tableHTML}
-      ${q.promptTail ? `<div class="q-prompt-tail">${formatRichText(q.promptTail)}</div>` : ""}
-
-      ${useMediaSplit ? `
-        <div class="media-split-grid">
-          <div class="media-split-left">
-            ${mediaHTML}
-            ${matchHTML}
-          </div>
-          <div class="media-split-right">
-            ${statementsHTML}
-            ${optionsHTML}
-            ${natHTML}
-          </div>
-        </div>
-      ` : `
-        ${mediaHTML}
-        ${statementsHTML}
-        ${matchHTML}
-        ${optionsHTML}
-        ${natHTML}
-      `}
-      ${statusNoticeHTML}
-      ${pairNotesHTML}
-      ${summaryHTML}
-      ${tagsHTML}
+      ${bodyHTML}
     `;
 
     attachAllMediaHandlers();
@@ -1194,6 +1322,7 @@
   // QUESTION INTERACTION BINDINGS
   // ==========================================================================
   function submitCurrentQuestionCheck(q) {
+    if (state.filtersOpen) setFiltersOpen(false);
     const type = getQuestionType(q);
     const p = state.progress[q.uid] || {};
 
@@ -1268,6 +1397,7 @@
     els.questionCard.querySelectorAll(".opt-card").forEach((card) => {
       card.addEventListener("click", () => {
         if (isQuestionRevealed(q)) return;
+        if (state.filtersOpen) setFiltersOpen(false);
         const opt = card.dataset.opt;
         const p = state.progress[q.uid] || {};
 
@@ -1303,6 +1433,7 @@
 
     els.questionCard.querySelectorAll(".match-select").forEach((sel) => {
       sel.addEventListener("change", () => {
+        if (state.filtersOpen) setFiltersOpen(false);
         const p = state.progress[q.uid] || {};
         const map = (p.answer && typeof p.answer === "object") ? { ...p.answer } : {};
         if (sel.value === "") delete map[sel.dataset.matchKey];
@@ -1324,6 +1455,9 @@
     const nat = document.getElementById("natInput");
     const btnCheckNat = document.getElementById("btnCheckNat");
     if (nat) {
+      nat.addEventListener("focus", () => {
+        if (state.filtersOpen) setFiltersOpen(false);
+      });
       nat.addEventListener("input", () => {
         const p = state.progress[q.uid] || {};
         const cleaned = nat.value.trim();
@@ -1363,6 +1497,7 @@
         await ensureAllExamSubjectsLoaded(state.examId);
         state.activeTag = tag;
         state.currentPosIdx = 0;
+        if (state.filtersOpen) setFiltersOpen(false);
         const hits = getFilteredQuestions();
         updateTagBanner(hits);
         els.tagBanner.classList.remove("hidden");
@@ -1400,6 +1535,7 @@
     const idx = list.findIndex((q) => q.uid === cur.uid);
     const nextIdx = idx + delta;
     if (nextIdx >= 0 && nextIdx < list.length) {
+      if (state.filtersOpen) setFiltersOpen(false);
       state.currentPosIdx = nextIdx;
       state.currentNo = list[nextIdx].no;
       renderAll();
@@ -1506,12 +1642,14 @@
     state.activeTag = null;
     els.tagBanner.classList.add("hidden");
     await ensureSubjectLoaded(state.examId, state.subjectId);
+    setFiltersOpen(false);
     await switchYear(state.year);
   });
 
   els.questionBar.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-qno]");
     if (!btn) return;
+    if (state.filtersOpen) setFiltersOpen(false);
     state.currentNo = Number(btn.dataset.qno);
     state.currentPosIdx = Number(btn.dataset.qidx);
     renderAll();
@@ -1633,6 +1771,7 @@
       els.lightbox.classList.add("hidden");
       els.helpModal.classList.add("hidden");
       els.gearMenu.classList.add("hidden");
+      if (state.filtersOpen) setFiltersOpen(false);
       dismissProverbCard();
     }
   });
@@ -1736,6 +1875,7 @@
 
   async function init() {
     loadProgress();
+    setupLayoutChrome();
     await ensureSubjectLoaded(state.examId, state.subjectId);
     renderAll();
     showDailyProverb(false);

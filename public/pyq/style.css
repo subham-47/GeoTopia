@@ -1288,15 +1288,9 @@ kbd {
 }
 
 @media (min-width: 960px) {
-  /* Desktop-only widescreen expansion for diagram PYQs (mobile stays untouched) */
-  .app-shell.wide-split,
-  .app-shell:has(.has-media-split) {
-    max-width: min(1380px, 96vw);
-  }
-
   .media-split-grid {
     display: grid !important;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
     gap: 24px;
     align-items: start;
   }
@@ -1304,16 +1298,17 @@ kbd {
   /* Pin diagram on the left while comparing statements, options, or explanations */
   .media-split-left {
     position: sticky;
-    top: 84px;
+    top: 64px;
   }
 
   .media-split-left .media-img-wrap {
-    padding: 14px;
+    padding: 12px;
   }
 
   .media-split-left .media-img {
-    max-height: min(60vh, 500px);
+    max-height: min(54vh, 420px);
     width: auto;
+    object-fit: contain;
   }
 
   /* Keep statements + options compact vertically while preserving full text size */
@@ -1708,5 +1703,264 @@ kbd {
   }
   .match-grid.match-grid-3 {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   PHASE 1 — FIXED 1200PX SHELL, COLLAPSIBLE CHROME & RIGHT EXPLANATION RAIL
+   ========================================================================== */
+
+/* 1. Lock shell width + reserve scrollbar gutter (zero horizontal jumping) */
+html {
+  scrollbar-gutter: stable;
+}
+
+.app-shell {
+  max-width: min(1200px, 96vw) !important;
+  width: 100%;
+}
+
+.pyq-dock-aligned {
+  max-width: min(1200px, 96vw) !important;
+}
+
+/* 2. Permanently slim top header + tighter vertical spacing */
+.app-shell > header {
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+
+/* 3. Collapsible 1-line filter breadcrumb (EXAM › YEAR › SUBJECT · Change) */
+.filter-breadcrumb-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.filter-breadcrumb-bar:hover {
+  border-color: var(--steel, #334155);
+}
+
+.fb-trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fb-chip {
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.fb-exam {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--navy, #0B1F5C);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.fb-sep {
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.fb-count {
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.fb-toggle {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface, #ffffff);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.filters-collapsed .filter-collapsible-row {
+  display: none !important;
+}
+
+/* Soft edge fade on horizontal pill strips */
+.scroll-strip {
+  padding-inline: 10px;
+  margin-inline: -10px;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
+}
+
+/* 4. Sticky Q# + Bookmark bar & pinned right-edge Bookmark */
+.question-card .q-meta-row {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  background: var(--surface, #ffffff);
+  margin: -18px -22px 14px;
+  padding: 12px 22px 10px;
+  border-bottom: 1px solid var(--border);
+  border-radius: 14px 14px 0 0;
+}
+
+.q-meta-actions {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 8px;
+}
+
+#btnBookmark {
+  min-width: 112px;
+  justify-content: center;
+}
+
+/* 5. Readable prose measure (~75ch) + reserved right rail on desktop */
+.question-card .q-stem,
+.question-card .q-prompt-tail {
+  max-width: 76ch;
+}
+
+.card-two-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card-col-main,
+.card-col-rail {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card-col-rail.is-idle:empty {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .question-card {
+    padding: 18px 22px 22px;
+  }
+
+  .question-card .q-stem {
+    margin-bottom: 12px;
+  }
+
+  .options-list {
+    gap: 8px;
+  }
+
+  .opt-card {
+    padding: 10px 14px;
+  }
+
+  .card-two-col.text-rail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 720px) minmax(260px, 1fr);
+    gap: 26px;
+    align-items: start;
+  }
+
+  .card-two-col.nat-two-col {
+    display: grid;
+    grid-template-columns: minmax(0, 720px) minmax(300px, 1fr);
+    gap: 26px;
+    align-items: start;
+  }
+
+  /* Keep right rail reserved on desktop so left column NEVER shifts on Check */
+  .card-two-col .card-col-rail {
+    position: sticky;
+    top: 64px;
+  }
+
+  .card-col-rail.is-idle:empty {
+    display: block;
+    min-height: 1px;
+  }
+
+  .card-col-rail.is-revealed {
+    padding-left: 20px;
+    border-left: 1px solid var(--border);
+  }
+
+  .card-col-rail .summary-box,
+  .media-split-right .summary-box {
+    margin-top: 0;
+  }
+}
+
+/* 6. Theme-safe v5 panels (fixes glare/contrast in Dark Mode) */
+.nat-panel {
+  background: var(--surface-subtle, #f8fafc);
+  border-color: var(--border);
+}
+
+.nat-panel .nat-input {
+  background: var(--surface, #ffffff);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.nat-unit {
+  color: var(--text);
+}
+
+.nat-helper {
+  color: var(--text-dim);
+}
+
+.msq-hint-bar,
+.passage-box {
+  background: var(--surface-subtle);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.passage-header {
+  color: var(--text);
+}
+
+.q-data-table {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.q-data-table th {
+  background: var(--surface-subtle);
+  color: var(--text);
+}
+
+@media (max-width: 768px) {
+  .question-card .q-meta-row {
+    margin: -14px -14px 12px;
+    padding: 10px 14px 9px;
   }
 }
