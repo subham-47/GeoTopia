@@ -1,11 +1,11 @@
 import React from 'react';
-import { Menu, X } from 'lucide-react';
-import { Routes, Route, Link } from 'react-router-dom'
+import { Routes, Route, Link } from 'react-router-dom';
+import { motion } from 'motion/react';
+import { Menu, X, Mountain, Wind, Flame, Layers, Globe, Zap } from 'lucide-react';
+import { cn } from './lib/utils';
 import GlacierScene from './components/GlacierScene';
 import ContentOverlay from './components/ContentOverlay';
-import { motion } from 'motion/react';
-import { Mountain, Wind, Flame, Layers, Globe, Zap } from 'lucide-react';
-import { cn } from './lib/utils';
+import MobileNavDrawer from './components/MobileNavDrawer';
 import QuizTopics from './pages/QuizTopics';
 import QuizPage from './pages/QuizPage';
 import GlacierLabHub from './pages/GlacierLabHub';
@@ -14,15 +14,13 @@ import MineralDatabase from './pages/MineralDatabase';
 import VirtualMicroscope from './pages/VirtualMicroscope';
 import TimeScale from './pages/TimeScale';
 import PetrologyLab from './pages/PetrologyLab';
-import MobileNavDrawer from './components/MobileNavDrawer';
-
 
 const phases = [
   {
     id: 'ice',
     tag: 'I · Glacial',
     title: 'The Deep Ice',
-    desc: "Ice remembers. Layer by layer, glaciers record the climate of the past.",
+    desc: 'Ice remembers. Layer by layer, glaciers record the climate of the past.',
     stats: [
       { label: 'Max Depth', value: '-2,400m' },
       { label: 'Fresh Water', value: '68.7%' },
@@ -56,19 +54,11 @@ const phases = [
   },
 ];
 
-// ... (keep your phases array exactly as it is) ...
-
 function App() {
-  // 1. Glacier Phase State
   const [phase, setPhase] = React.useState(0);
-
-  // 2. Navigation State
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
-  
-  // 3. Search State
   const [isSearchOpen, setIsSearchOpen] = React.useState(false);
 
-  // 4. Search Escape Key Logic
   React.useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setIsSearchOpen(false);
@@ -80,12 +70,9 @@ function App() {
   return (
     <div className="relative bg-[#071A2B] text-[#F4F1E8] min-h-screen selection:bg-[#E6C675]/30">
       <GlacierScene onPhaseUpdate={setPhase} />
-{/* ... (Keep the rest of your HTML code exactly as it is below here) ... */}
 
       {/* --- TOP NAVIGATION BAR --- */}
-      {/* 🟢 CHANGED: "relative" is now "fixed top-0 left-0 w-full" */}
       <nav className="fixed top-0 left-0 w-full z-50 px-6 py-4 flex items-center justify-between border-b border-[#E6C675]/20 bg-[#071A2B]/85 backdrop-blur-md">
-        
         {/* Logo/Brand */}
         <Link to="/" className="flex items-center gap-3 group">
           <img
@@ -100,11 +87,13 @@ function App() {
 
         {/* Desktop Menu (Hidden on Mobile) */}
         <div className="hidden md:flex items-center gap-8">
-          <Link to="/" className="text-sm font-bold text-slate-300 hover:text-blue-400 transition-colors">Home</Link>
-          
+          <Link to="/" className="text-sm font-bold text-slate-300 hover:text-blue-400 transition-colors">
+            Home
+          </Link>
+
           {/* 1. Topic Library */}
           <div className="relative group">
-            <button 
+            <button
               onClick={() => {
                 const el = document.getElementById('topics');
                 el && window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 100, behavior: 'smooth' });
@@ -188,7 +177,7 @@ function App() {
           </div>
 
           {/* 3. Exam Corner */}
-          <button 
+          <button
             onClick={() => {
               const el = document.getElementById('exams');
               el && window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 100, behavior: 'smooth' });
@@ -230,13 +219,17 @@ function App() {
           </div>
         </div>
 
-        {/* Right Actions (Search, Quiz, Mobile Hamburger) */}
+        {/* Right Actions (Search, PYQ Studio, Mobile Hamburger) */}
         <div className="flex items-center gap-5">
-          <button 
+          <button
+            type="button"
+            aria-label="Open search"
             onClick={() => setIsSearchOpen(true)}
             className="w-9 h-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 hover:text-blue-400 hover:border-blue-500/50 transition-all"
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
           </button>
           <a
             href="/pyq/"
@@ -244,7 +237,7 @@ function App() {
           >
             PYQ Studio →
           </a>
-          
+
           {/* Hamburger Menu Icon */}
           <button
             type="button"
@@ -264,96 +257,40 @@ function App() {
         onClose={() => setIsMobileMenuOpen(false)}
         onOpenSearch={() => setIsSearchOpen(true)}
       />
-        <div className="p-6 pb-24">
-          
-          {/* Section 1: Topic Library */}
-          <div className="mb-8">
-            <div className="text-[11px] text-blue-500 uppercase tracking-widest mb-3 pb-2 border-b border-white/10 font-bold">
-              Topic Library
-            </div>
-            <div className="flex flex-col">
-              <Link to="/database" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 py-3 border-b border-white/5 text-slate-300 hover:text-blue-400 transition-colors">
-                <span className="text-lg">💎</span> Mineralogy
-              </Link>
-              <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 py-3 border-b border-white/5 text-slate-300 hover:text-blue-400 transition-colors">
-                <span className="text-lg">🪨</span> Petrology
-              </Link>
-              <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 py-3 border-b border-white/5 text-slate-300 hover:text-blue-400 transition-colors">
-                <span className="text-lg">🌋</span> Structural Geology
-              </Link>
-              <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 py-3 border-b border-white/5 text-slate-300 hover:text-blue-400 transition-colors">
-                <span className="text-lg">🗺️</span> Geomorphology
-              </Link>
-            </div>
-          </div>
-
-          {/* Section 2: Quick Links */}
-          <div className="mb-8">
-            <div className="text-[11px] text-blue-500 uppercase tracking-widest mb-3 pb-2 border-b border-white/10 font-bold">
-              Quick Links
-            </div>
-            <div className="flex flex-col">
-              <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 py-3 border-b border-white/5 text-slate-300 hover:text-blue-400 transition-colors">
-                <span className="text-lg">🏠</span> Home
-              </Link>
-              <Link to="/lab" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 py-3 border-b border-white/5 text-slate-300 hover:text-blue-400 transition-colors">
-                <span className="text-lg">🔬</span> GeoTopia Lab Hub
-              </Link>
-              <Link to="/timescale" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 py-3 border-b border-white/5 text-slate-300 hover:text-blue-400 transition-colors">
-                <span className="text-lg">🕰️</span> Time Scale
-              </Link>
-              <a href="/pyq/" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 py-3 border-b border-[#E6C675]/20 text-[#E6C675] font-semibold hover:text-[#f0d48b] transition-colors">
-                <span className="text-lg">🏛️</span> PYQ Studio
-              </a>
-              <Link to="/quiz" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 py-3 border-b border-white/5 text-slate-300 hover:text-blue-400 transition-colors">
-                <span className="text-lg">🧠</span> Practice Quiz
-              </Link>
-              <button 
-                onClick={() => { setIsMobileMenuOpen(false); setIsSearchOpen(true); }} 
-                className="flex items-center gap-3 py-3 border-b border-white/5 text-slate-300 hover:text-blue-400 transition-colors text-left"
-              >
-                <span className="text-lg">🔍</span> Search Database
-              </button>
-            </div>
-          </div>
-
-        </div>
-      </div>
 
       {/* --- SCROLLING CONTENT --- */}
       <div className="relative z-10">
-
         {/* 1. Evolution Section (The 3D Phases) */}
         <div id="evolution">
-          {phases.map((phase, i) => (
-            <section 
-              key={phase.id} 
+          {phases.map((item) => (
+            <section
+              key={item.id}
               className="h-screen flex items-center px-6 md:px-24 pointer-events-none"
             >
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0, x: -50 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.8, delay: 0.2 }}
                 className="max-w-xl p-8 md:p-12 bg-gradient-to-b from-slate-900/30 to-transparent backdrop-blur-md border border-white/10 rounded-3xl shadow-2xl"
               >
-                <span className={cn("font-mono text-[10px] uppercase tracking-[0.4em] mb-4 block", phase.color)}>
-                  {phase.tag}
+                <span className={cn('font-mono text-[10px] uppercase tracking-[0.4em] mb-4 block', item.color)}>
+                  {item.tag}
                 </span>
                 <h2 className="font-display text-5xl md:text-7xl font-black leading-tight mb-6">
-                  {phase.title.split(' ').map((word, idx) => (
-                    <span key={idx} className={idx === 1 ? phase.color : ""}>
+                  {item.title.split(' ').map((word, idx) => (
+                    <span key={idx} className={idx === 1 ? item.color : ''}>
                       {word}{' '}
                     </span>
                   ))}
                 </h2>
                 <p className="text-slate-400 text-sm md:text-base leading-relaxed mb-8">
-                  {phase.desc}
+                  {item.desc}
                 </p>
 
                 <div className="flex gap-12">
-                  {phase.stats.map((stat) => (
+                  {item.stats.map((stat) => (
                     <div key={stat.label}>
-                      <div className={cn("font-display text-2xl font-bold mb-1", phase.color)}>{stat.value}</div>
+                      <div className={cn('font-display text-2xl font-bold mb-1', item.color)}>{stat.value}</div>
                       <div className="font-mono text-[9px] uppercase tracking-widest text-slate-500">{stat.label}</div>
                     </div>
                   ))}
@@ -367,21 +304,21 @@ function App() {
         <section id="research" className="min-h-screen py-32 px-6 md:px-12 pointer-events-auto flex items-center">
           <div className="max-w-7xl mx-auto w-full">
             <div className="text-center mb-24">
-              <motion.span 
+              <motion.span
                 initial={{ opacity: 0 }}
                 whileInView={{ opacity: 1 }}
                 className="font-mono text-[10px] uppercase tracking-[0.5em] text-blue-500 mb-4 block"
               >
                 Scientific Capabilities
               </motion.span>
-              <motion.h2 
+              <motion.h2
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 className="font-display text-4xl md:text-6xl font-bold mb-6"
               >
                 Study geology <span className="text-blue-400">the visual way.</span>
               </motion.h2>
-              <motion.p 
+              <motion.p
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 }}
@@ -400,13 +337,13 @@ function App() {
                 { icon: Globe, title: 'Global Data Sync', desc: 'Seamless integration with international geological databases for collaborative research.' },
                 { icon: Flame, title: 'Thermal Analysis', desc: 'Infrared monitoring of geothermal hotspots and magma chamber dynamics.' },
               ].map((feature, i) => (
-                <motion.div 
-                initial={{ opacity: 0, x: -50 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.8, delay: 0.2 }}
-                key={i}
-                className="max-w-xl p-8 md:p-12 bg-slate-900/10 border border-white/10 rounded-3xl shadow-2xl transition-transform hover:-translate-y-2"
-              >
+                <motion.div
+                  initial={{ opacity: 0, x: -50 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.8, delay: 0.2 }}
+                  key={i}
+                  className="max-w-xl p-8 md:p-12 bg-slate-900/10 border border-white/10 rounded-3xl shadow-2xl transition-transform hover:-translate-y-2"
+                >
                   <div className="w-12 h-12 bg-blue-500/10 rounded-xl flex items-center justify-center mb-6">
                     <feature.icon className="w-6 h-6 text-blue-400" />
                   </div>
@@ -422,7 +359,6 @@ function App() {
         <div id="data">
           <ContentOverlay />
         </div>
-
       </div>
 
       {/* --- FIXED UI: SCROLL INDICATOR --- */}
@@ -435,10 +371,10 @@ function App() {
       {isSearchOpen && (
         <div className="fixed inset-0 z-[100] bg-[#071A2B]/95 backdrop-blur-xl flex flex-col items-center pt-32 px-6 animate-in fade-in duration-200">
           <div className="w-full max-w-2xl">
-
-            {/* The Input Box */}
             <div className="flex items-center gap-4 bg-slate-900/50 border border-white/10 rounded-2xl p-4 shadow-2xl">
-              <svg className="w-6 h-6 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+              <svg className="w-6 h-6 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
               <input
                 type="text"
                 autoFocus
@@ -446,6 +382,8 @@ function App() {
                 className="flex-1 bg-transparent border-none text-xl text-white outline-none placeholder:text-slate-600"
               />
               <button
+                type="button"
+                aria-label="Close search"
                 onClick={() => setIsSearchOpen(false)}
                 className="p-2 text-slate-400 hover:text-white transition-colors rounded-lg hover:bg-white/5"
               >
@@ -457,21 +395,28 @@ function App() {
               Press ESC to close
             </p>
 
-            {/* Quick Links / Popular Searches */}
             <div className="mt-12">
-               <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-4 border-b border-white/5 pb-2">Popular Searches</h4>
-               <div className="flex flex-wrap gap-2">
-                  <span className="px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg text-sm text-slate-300 cursor-pointer hover:bg-blue-500/20 hover:border-blue-500/50 hover:text-blue-400 transition-all">GATE 2026 Syllabus</span>
-                  <span className="px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg text-sm text-slate-300 cursor-pointer hover:bg-blue-500/20 hover:border-blue-500/50 hover:text-blue-400 transition-all">Quartz Properties</span>
-                  <span className="px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg text-sm text-slate-300 cursor-pointer hover:bg-blue-500/20 hover:border-blue-500/50 hover:text-blue-400 transition-all">Bowen's Reaction Series</span>
-                  <span className="px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg text-sm text-slate-300 cursor-pointer hover:bg-blue-500/20 hover:border-blue-500/50 hover:text-blue-400 transition-all">IIT JAM PYQs</span>
-               </div>
+              <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-4 border-b border-white/5 pb-2">
+                Popular Searches
+              </h4>
+              <div className="flex flex-wrap gap-2">
+                <span className="px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg text-sm text-slate-300 cursor-pointer hover:bg-blue-500/20 hover:border-blue-500/50 hover:text-blue-400 transition-all">
+                  GATE 2026 Syllabus
+                </span>
+                <span className="px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg text-sm text-slate-300 cursor-pointer hover:bg-blue-500/20 hover:border-blue-500/50 hover:text-blue-400 transition-all">
+                  Quartz Properties
+                </span>
+                <span className="px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg text-sm text-slate-300 cursor-pointer hover:bg-blue-500/20 hover:border-blue-500/50 hover:text-blue-400 transition-all">
+                  Bowen&apos;s Reaction Series
+                </span>
+                <span className="px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg text-sm text-slate-300 cursor-pointer hover:bg-blue-500/20 hover:border-blue-500/50 hover:text-blue-400 transition-all">
+                  IIT JAM PYQs
+                </span>
+              </div>
             </div>
-
           </div>
         </div>
       )}
-
     </div>
   );
 }
@@ -492,7 +437,7 @@ export default function Root() {
       <Route path="/lab/microscope" element={<VirtualMicroscope />} />
       <Route path="/lab/petrology" element={<PetrologyLab />} />
       <Route path="/lab/petrology/:toolId" element={<PetrologyLab />} />
-      <Route path="/timescale" element={<TimeScale />} /> 
+      <Route path="/timescale" element={<TimeScale />} />
     </Routes>
   );
 }
