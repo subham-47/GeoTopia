@@ -14,6 +14,7 @@ import MineralDatabase from './pages/MineralDatabase';
 import VirtualMicroscope from './pages/VirtualMicroscope';
 import TimeScale from './pages/TimeScale';
 import PetrologyLab from './pages/PetrologyLab';
+import MobileNavDrawer from './components/MobileNavDrawer';
 
 
 const phases = [
@@ -245,8 +246,11 @@ function App() {
           </a>
           
           {/* Hamburger Menu Icon */}
-          <button 
-            className="md:hidden text-slate-400 hover:text-white p-2"
+          <button
+            type="button"
+            aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={isMobileMenuOpen}
+            className="md:hidden text-slate-300 hover:text-white p-2"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           >
             {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -254,12 +258,12 @@ function App() {
         </div>
       </nav>
 
-      {/* --- MOBILE DRAWER (Slide from left) --- */}
-      <div 
-        className={`md:hidden fixed top-[70px] left-0 w-full h-[calc(100vh-70px)] bg-[#071A2B] z-40 overflow-y-auto transition-transform duration-300 ease-in-out border-t border-white/10 ${
-          isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
-      >
+      {/* --- MOBILE DRAWER --- */}
+      <MobileNavDrawer
+        isOpen={isMobileMenuOpen}
+        onClose={() => setIsMobileMenuOpen(false)}
+        onOpenSearch={() => setIsSearchOpen(true)}
+      />
         <div className="p-6 pb-24">
           
           {/* Section 1: Topic Library */}
