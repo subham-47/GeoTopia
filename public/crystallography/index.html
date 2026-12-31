@@ -18,6 +18,8 @@
 </noscript>
 <script src="/theme.js"></script>
 <link rel="stylesheet" href="/tokens.css" />
+<link rel="stylesheet" href="/feedback.css?v=1" />
+<script src="/feedback.js?v=1" defer></script>
 <style>
   :root {
     /* GeoTopia v5.0 Brand Palette — Dark Studio Mode */
@@ -2325,6 +2327,7 @@
     <div class="top-actions">
             <button class="btn" id="btnTheme" type="button" data-theme-toggle title="Toggle Night / Paper Mode"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span>Paper Mode</span></button>
       <button class="btn" id="btnOpenExport" title="Export 3D, Stereogram, or Poster PNG"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Export PNG</span></button>
+      <button class="btn" id="btnFlagCrystal" type="button" title="Spotted a mistake? Report this crystal view" aria-label="Report an issue"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20.5V4.5"/><path d="M5 4.5h11.5l-2 4.25 2 4.25H5"/></svg><span>Flag</span></button>
     </div>
   </header>
 
@@ -5113,6 +5116,37 @@
   document.getElementById('expPoster').onclick = exportFullPosterPNG;
   document.getElementById('btnPosterDirectExport').onclick = exportFullPosterPNG;
 
+  const btnFlagCrystal = document.getElementById('btnFlagCrystal');
+  if (btnFlagCrystal) {
+    btnFlagCrystal.onclick = () => {
+      if (!window.GeoFeedback) return;
+      const hm = state.pg?.hm || 'unknown';
+      const sys = state.pg?.system || '';
+      const ctxLabel = `Crystal Lab · ${hm}${sys ? ' (' + sys + ')' : ''} · ${state.mode}`;
+      window.GeoFeedback.open({
+        source: 'Crystal Lab',
+        title: 'Report a Crystal Lab issue',
+        qid: `CRYSTAL_${hm.replace(/[^A-Za-z0-9_-]/g, '_')}`,
+        subject: sys || 'Crystallography',
+        contextLabel: ctxLabel,
+        reportTypes: ['Diagram / visual bug', 'Wrong geology data', 'UI / layout issue', 'Suggestion'],
+        captureLabel: 'Capture 3D view',
+        captureFn: () => {
+          render3D(performance.now() * 0.001, false);
+          const out = document.createElement('canvas');
+          out.width = glCanvas.width;
+          out.height = glCanvas.height;
+          const ctx = out.getContext('2d');
+          ctx.drawImage(glCanvas, 0, 0, out.width, out.height);
+          ctx.drawImage(overlay2d, 0, 0, out.width, out.height);
+          return out.toDataURL('image/png');
+        },
+        successMessage: `Logged for Crystal Lab (${hm}). Thanks for helping keep GeoTopia accurate.`,
+        triggerEl: btnFlagCrystal,
+      });
+    };
+  }
+
 
 
   /* =========================================================================
@@ -5317,6 +5351,7 @@
 
   // Keyboard shortcuts: [ / ] cycle classes, Space animate, R reset camera
   window.addEventListener('keydown', e => {
+    if (window.GeoFeedback && window.GeoFeedback.isOpen()) return;
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
     if (state.mode !== 'studio') return;
     if (e.key === ']' || e.key === '[') {
