@@ -1981,14 +1981,7 @@
   els.btnLightboxInvert.addEventListener("click", () => els.lightboxImg.classList.toggle("inverted"));
 
   document.addEventListener("keydown", (e) => {
-    const flagModalEl = document.getElementById("flagModal");
-    if (flagModalEl && !flagModalEl.classList.contains("hidden")) {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        closeFlagModal();
-      }
-      return;
-    }
+    if (window.GeoFeedback && window.GeoFeedback.isOpen()) return;
     if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
     const keyLower = e.key.toLowerCase();
     if (e.key === "ArrowRight") stepQuestion(1);
@@ -2013,28 +2006,8 @@
   });
 
   // ==========================================================================
-  // REPORT / FLAG QUESTION MODAL (Google Apps Script -> GeoTopia Reports Sheet)
+  // REPORT / FLAG QUESTION MODAL (via shared /feedback.js + Red Marker)
   // ==========================================================================
-  const FLAG_ENDPOINT = "https://script.google.com/macros/s/AKfycbzquEqUXTurl4KLeg1AJkXuaNcho8_6bCGtUqF-ASeaEazRykVs02mNpRtZc_E6XHeh/exec";
-  const FLAG_COOLDOWN_MS = 15000;
-  let lastFlagSentAt = 0;
-  let flagActiveQ = null;
-  let flagTriggerEl = null;
-  let flagSelectedType = "Wrong answer key";
-
-  const flagModal = document.getElementById("flagModal");
-  const flagForm = document.getElementById("flagForm");
-  const flagContext = document.getElementById("flagContext");
-  const flagChips = document.getElementById("flagChips");
-  const flagMsg = document.getElementById("flagMsg");
-  const flagCounter = document.getElementById("flagCounter");
-  const flagContact = document.getElementById("flagContact");
-  const flagWebsite = document.getElementById("flagWebsite");
-  const flagError = document.getElementById("flagError");
-  const flagSubmit = document.getElementById("btnFlagSubmit");
-  const flagSuccess = document.getElementById("flagSuccess");
-  const flagSuccessText = document.getElementById("flagSuccessText");
-
   function formatPickedAnswer(ans) {
     if (ans === undefined || ans === null || ans === "") return "";
     if (Array.isArray(ans)) return ans.map((x) => String(x).toUpperCase()).join(", ");
@@ -2044,154 +2017,36 @@
     return String(ans);
   }
 
-  function updateFlagSubmitState() {
-    if (!flagMsg || !flagSubmit) return;
-    const len = flagMsg.value.length;
-    if (flagCounter) flagCounter.textContent = `${len} / 1000`;
-    flagSubmit.disabled = flagMsg.value.trim().length < 3;
-  }
-
-  function setFlagType(type) {
-    flagSelectedType = type;
-    if (!flagChips) return;
-    flagChips.querySelectorAll(".flag-chip").forEach((chip) => {
-      const active = chip.dataset.type === type;
-      chip.classList.toggle("active", active);
-      chip.setAttribute("aria-pressed", active ? "true" : "false");
-    });
-  }
-
   function openFlagModal(q, triggerEl) {
-    if (!flagModal || !q) return;
-    flagActiveQ = q;
-    flagTriggerEl = triggerEl || null;
-
+    if (!q || !window.GeoFeedback) return;
     const prog = state.progress[q.uid] || {};
     const subjLabel = getShortSubjectLabel(q.exam, q.subject, q) || q.subject || getSubject()?.label || "";
     const picked = formatPickedAnswer(prog.answer);
+    const diagImg = els.questionCard.querySelector(".media-img");
 
-    if (flagContext) {
-      flagContext.innerHTML = [
-        `<strong>${escapeHtml(q.exam)} ${escapeHtml(String(q.year))} · Q#${escapeHtml(String(q.no))}</strong>`,
-        subjLabel ? `<span>· ${escapeHtml(subjLabel)}</span>` : "",
-        picked ? `<span>· Picked: ${escapeHtml(picked)}</span>` : "",
-      ].filter(Boolean).join(" ");
-    }
+    const ctxParts = [
+      `${q.exam} ${q.year} · Q#${q.no}`,
+      subjLabel,
+      picked ? `Picked: ${picked}` : "",
+    ].filter(Boolean);
 
-    setFlagType("Wrong answer key");
-    if (flagMsg) flagMsg.value = "";
-    if (flagWebsite) flagWebsite.value = "";
-    if (flagError) { flagError.textContent = ""; flagError.classList.add("hidden"); }
-    if (flagForm) flagForm.classList.remove("hidden");
-    if (flagSuccess) flagSuccess.classList.add("hidden");
-    if (flagSubmit) flagSubmit.textContent = "Send report";
-    updateFlagSubmitState();
-
-    flagModal.classList.remove("hidden");
-    requestAnimationFrame(() => flagMsg?.focus());
-  }
-
-  function closeFlagModal() {
-    if (!flagModal) return;
-    flagModal.classList.add("hidden");
-    flagActiveQ = null;
-    if (flagTriggerEl && document.contains(flagTriggerEl)) {
-      flagTriggerEl.focus();
-    }
-    flagTriggerEl = null;
-  }
-
-  if (flagChips) {
-    flagChips.addEventListener("click", (e) => {
-      const chip = e.target.closest(".flag-chip");
-      if (chip && chip.dataset.type) setFlagType(chip.dataset.type);
-    });
-  }
-
-  if (flagMsg) {
-    flagMsg.addEventListener("input", () => {
-      if (flagError) flagError.classList.add("hidden");
-      updateFlagSubmitState();
-    });
-  }
-
-  document.getElementById("btnFlagClose")?.addEventListener("click", closeFlagModal);
-  document.getElementById("btnFlagCancel")?.addEventListener("click", closeFlagModal);
-  document.getElementById("btnFlagDone")?.addEventListener("click", closeFlagModal);
-  flagModal?.addEventListener("click", (e) => {
-    if (e.target === flagModal) closeFlagModal();
-  });
-
-  if (flagForm) {
-    flagForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!flagActiveQ || !flagMsg || !flagSubmit) return;
-
-      const message = flagMsg.value.trim();
-      if (message.length < 3) return;
-
-      const waitMs = FLAG_COOLDOWN_MS - (Date.now() - lastFlagSentAt);
-      if (waitMs > 0) {
-        if (flagError) {
-          flagError.textContent = `Please wait ${Math.ceil(waitMs / 1000)}s before sending another report.`;
-          flagError.classList.remove("hidden");
-        }
-        return;
-      }
-
-      const q = flagActiveQ;
-      const prog = state.progress[q.uid] || {};
-      const subjLabel = getShortSubjectLabel(q.exam, q.subject, q) || q.subject || getSubject()?.label || "";
-
-      const payload = {
-        reportType: flagSelectedType,
-        qid: q.uid || `${q.exam}_${q.year}_Q${q.no}`,
-        exam: q.exam || "",
-        year: String(q.year || ""),
-        qno: String(q.no || ""),
-        subject: subjLabel,
-        picked: formatPickedAnswer(prog.answer),
-        message,
-        contact: flagContact ? flagContact.value.trim() : "",
-        website: flagWebsite ? flagWebsite.value.trim() : "",
-        source: "PYQ Studio",
-        pageUrl: window.location.href,
-      };
-
-      flagSubmit.disabled = true;
-      flagSubmit.textContent = "Sending…";
-      if (flagError) flagError.classList.add("hidden");
-
-      try {
-        const res = await fetch(FLAG_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload),
-          redirect: "follow",
-        });
-
-        let data = { ok: res.ok };
-        try { data = await res.json(); } catch (_) {}
-
-        if (!res.ok || data.ok === false) {
-          throw new Error(data.error || "Could not send report. Please try again.");
-        }
-
-        lastFlagSentAt = Date.now();
-        if (flagSuccessText) {
-          flagSuccessText.textContent = `Logged for ${q.exam} ${q.year} Q#${q.no}. Thanks for helping keep GeoTopia accurate.`;
-        }
-        flagForm.classList.add("hidden");
-        flagSuccess?.classList.remove("hidden");
-        document.getElementById("btnFlagDone")?.focus();
-      } catch (err) {
-        if (flagError) {
-          flagError.textContent = err?.message || "Network error. Please try again.";
-          flagError.classList.remove("hidden");
-        }
-        flagSubmit.textContent = "Send report";
-        updateFlagSubmitState();
-      }
+    window.GeoFeedback.open({
+      source: "PYQ Studio",
+      title: "Spotted a mistake?",
+      qid: q.uid || `${q.exam}_${q.year}_Q${q.no}`,
+      exam: q.exam || "",
+      year: String(q.year || ""),
+      qno: String(q.no || ""),
+      subject: subjLabel,
+      picked,
+      contextLabel: ctxParts.join(" · "),
+      reportTypes: ["Wrong answer key", "Wrong explanation", "Typo or unclear", "Suggestion"],
+      captureLabel: "Mark question diagram",
+      captureFn: (diagImg && diagImg.complete && diagImg.naturalWidth > 0)
+        ? () => diagImg.currentSrc || diagImg.src
+        : null,
+      successMessage: `Logged for ${q.exam} ${q.year} Q#${q.no}. Thanks for helping keep GeoTopia accurate.`,
+      triggerEl,
     });
   }
 

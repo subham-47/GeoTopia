@@ -19,6 +19,11 @@ declare global {
       set: (mode: ThemeMode) => void;
       toggle: () => void;
     };
+    GeoFeedback?: {
+      open: (opts?: Record<string, unknown>) => void;
+      close: () => void;
+      isOpen: () => boolean;
+    };
   }
 }
 
@@ -367,6 +372,37 @@ export default function MobileNavDrawer({
     const baseClass = `relative overflow-hidden flex items-center gap-3.5 min-h-[44px] p-3.5 rounded-[var(--r-md)] border border-[var(--border)] ${
       active ? 'bg-[var(--surface-2)]' : 'bg-[var(--surface-1)]'
     }`;
+
+    if (item.status === 'live' && item.action === 'feedback') {
+      return (
+        <button
+          type="button"
+          onClick={() => {
+            onClose();
+            window.GeoFeedback?.open({
+              source: 'GeoTopia',
+              title: 'Send feedback',
+              qid: 'GENERAL',
+              contextLabel: `GeoTopia · ${pathname}`,
+              reportTypes: ['Bug or error', 'Wrong geology data', 'UI / layout issue', 'Suggestion'],
+              triggerEl: triggerRef?.current ?? undefined,
+            });
+          }}
+          className={`w-full text-left ${baseClass} hover:bg-[var(--surface-2)] transition-colors ${FOCUS_RING}`}
+        >
+          <Icon name={item.icon} className="w-5 h-5 text-[var(--text-muted)]" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-[15px] font-semibold text-[var(--text)] leading-snug">
+              {item.label}
+            </span>
+            <span className="block font-[family-name:var(--font-body)] text-[13px] text-[var(--text-muted)] leading-snug">
+              {item.description}
+            </span>
+          </span>
+          <Icon name="chevron-right" className="w-4 h-4 text-[var(--text-muted)]" />
+        </button>
+      );
+    }
 
     if (item.status === 'soon' || !item.href) {
       return (

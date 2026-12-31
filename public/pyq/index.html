@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="/tokens.css" />
   <link rel="stylesheet" href="/buttons.css" />
   <link rel="stylesheet" href="style.css?v=6.2" />
+  <link rel="stylesheet" href="/feedback.css?v=1" />
 </head>
 <body>
   <!-- DAILY PROVERB SPLASH OVERLAY (Non-blocking, once per day, tap to dismiss) -->
@@ -229,83 +230,6 @@
     </div>
   </div>
 
-  <!-- REPORT / FLAG QUESTION MODAL -->
-  <div class="modal hidden" id="flagModal" role="dialog" aria-modal="true" aria-labelledby="flagModalTitle">
-    <div class="modal-card flag-modal-card">
-      <div class="modal-head">
-        <span id="flagModalTitle">Spotted a mistake?</span>
-        <button type="button" class="mini-btn" id="btnFlagClose" aria-label="Close report dialog">Close ✕</button>
-      </div>
-
-      <form class="flag-body" id="flagForm" novalidate>
-        <div class="flag-context" id="flagContext"></div>
-
-        <fieldset class="flag-fieldset">
-          <legend class="flag-label">What looks wrong?</legend>
-          <div class="flag-chips" id="flagChips" role="radiogroup" aria-label="Report type">
-            <button type="button" class="flag-chip active" data-type="Wrong answer key" aria-pressed="true">Wrong answer key</button>
-            <button type="button" class="flag-chip" data-type="Wrong explanation" aria-pressed="false">Wrong explanation</button>
-            <button type="button" class="flag-chip" data-type="Typo or unclear" aria-pressed="false">Typo or unclear</button>
-            <button type="button" class="flag-chip" data-type="Suggestion" aria-pressed="false">Suggestion</button>
-          </div>
-        </fieldset>
-
-        <div class="flag-field">
-          <div class="flag-label-row">
-            <label class="flag-label" for="flagMsg">Details</label>
-            <span class="flag-counter" id="flagCounter">0 / 1000</span>
-          </div>
-          <textarea
-            id="flagMsg"
-            class="flag-textarea"
-            rows="4"
-            maxlength="1000"
-            placeholder="Describe the error, reference, or correct value..."
-            required
-          ></textarea>
-        </div>
-
-        <div class="flag-field">
-          <label class="flag-label" for="flagContact">Contact <span class="flag-opt">(optional)</span></label>
-          <input
-            id="flagContact"
-            type="text"
-            class="flag-input"
-            maxlength="120"
-            autocomplete="email"
-            placeholder="Email or handle if you'd like a reply"
-          />
-        </div>
-
-        <!-- Honeypot for bots -->
-        <div class="flag-hp" aria-hidden="true">
-          <label for="flagWebsite">Website</label>
-          <input id="flagWebsite" name="website" type="text" tabindex="-1" autocomplete="off" />
-        </div>
-
-        <p class="flag-note">
-          Only your message, optional contact, and this question's ID are sent — nothing is sent automatically.
-        </p>
-
-        <div class="flag-error hidden" id="flagError" role="alert"></div>
-
-        <div class="flag-actions">
-          <button type="button" class="mini-btn" id="btnFlagCancel">Cancel</button>
-          <button type="submit" class="flag-submit-btn" id="btnFlagSubmit" disabled>Send report</button>
-        </div>
-      </form>
-
-      <div class="flag-success hidden" id="flagSuccess">
-        <div class="flag-success-ico" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-        </div>
-        <h3>Report received</h3>
-        <p id="flagSuccessText">Thanks for helping improve GeoTopia. Your report is logged for review.</p>
-        <button type="button" class="flag-submit-btn" id="btnFlagDone">Done</button>
-      </div>
-    </div>
-  </div>
-
   <!-- DIAGRAM ZOOM LIGHTBOX -->
   <div class="lightbox hidden" id="lightbox">
     <div class="lightbox-inner">
@@ -324,7 +248,8 @@
 
   <script src="registry.js?v=5.7"></script>
   <script src="proverbs.js"></script>
-  <script src="engine.js?v=6.6"></script>
+  <script src="/feedback.js?v=1"></script>
+  <script src="engine.js?v=6.7"></script>
   <script src="gate-calc.js?v=4"></script>
 </body>
 </html>

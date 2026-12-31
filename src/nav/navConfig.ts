@@ -11,6 +11,7 @@ export interface NavItem {
   href: string | null;
   status: NavStatus;
   external: boolean;
+  action?: 'feedback';
   /** Optional identifier/year line rendered in JetBrains Mono */
   meta?: string;
 }
@@ -137,7 +138,8 @@ export const NAV_GROUPS: NavGroup[] = [
         description: 'Report an issue or suggest a topic',
         icon: 'feedback',
         href: null,
-        status: 'soon',
+        action: 'feedback',
+        status: 'live',
         external: false,
       },
       {
