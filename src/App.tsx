@@ -6,6 +6,7 @@ import { cn } from './lib/utils';
 import GlacierScene from './components/GlacierScene';
 import ContentOverlay from './components/ContentOverlay';
 import MobileNavDrawer from './components/MobileNavDrawer';
+import Logo from './components/Logo';
 import QuizTopics from './pages/QuizTopics';
 import QuizPage from './pages/QuizPage';
 import GlacierLabHub from './pages/GlacierLabHub';
@@ -58,6 +59,7 @@ function App() {
   const [phase, setPhase] = React.useState(0);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
   const [isSearchOpen, setIsSearchOpen] = React.useState(false);
+  const mobileTriggerRef = React.useRef<HTMLButtonElement>(null);
 
   React.useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
@@ -74,15 +76,8 @@ function App() {
       {/* --- TOP NAVIGATION BAR --- */}
       <nav className="fixed top-0 left-0 w-full z-50 px-6 py-4 flex items-center justify-between border-b border-[#E6C675]/20 bg-[#071A2B]/85 backdrop-blur-md">
         {/* Logo/Brand */}
-        <Link to="/" className="flex items-center gap-3 group">
-          <img
-            src="/geotopia-g6-mark-pyrite.svg"
-            alt="GeoTopia"
-            className="w-8 h-8 object-contain transition-transform duration-200 group-hover:scale-105"
-          />
-          <span className="font-display font-bold text-2xl text-[#F4F1E8] tracking-wide">
-            GeoTopia
-          </span>
+        <Link to="/" className="group inline-flex items-center">
+          <Logo size="lg" wordmarkClassName="text-[var(--cream-100)]" />
         </Link>
 
         {/* Desktop Menu (Hidden on Mobile) */}
@@ -240,10 +235,11 @@ function App() {
 
           {/* Hamburger Menu Icon */}
           <button
+            ref={mobileTriggerRef}
             type="button"
             aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={isMobileMenuOpen}
-            className="md:hidden text-slate-300 hover:text-white p-2"
+            className="md:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-slate-300 hover:text-white p-2"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           >
             {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -255,7 +251,7 @@ function App() {
       <MobileNavDrawer
         isOpen={isMobileMenuOpen}
         onClose={() => setIsMobileMenuOpen(false)}
-        onOpenSearch={() => setIsSearchOpen(true)}
+        triggerRef={mobileTriggerRef}
       />
 
       {/* --- SCROLLING CONTENT --- */}
