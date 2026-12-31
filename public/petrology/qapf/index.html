@@ -1,62 +1,45 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="paper">
+<html lang="en" data-theme="paper" data-default-theme="paper">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#F4F1E8" />
   <title>GeoTopia — Interactive QAPF Petrology Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap" />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap" />
+  </noscript>
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/tokens.css" />
+  <link rel="stylesheet" href="/buttons.css" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --bg-page: #f6f7f9;
-      --bg-surface: #ffffff;
-      --bg-subtle: #eef1f5;
-      --border-color: #d6dde6;
-      --text-primary: #0b1f3a;
-      --text-secondary: #4a5b73;
-      --text-muted: #6c7d94;
-      --accent: #1d4ed8;
-      --accent-soft: #e0ecff;
-      --svg-bg: #ffffff;
-      --svg-ink: #0b1f3a;
-      --svg-tick: #5b6b82;
-      --svg-stroke: #ffffff;
-      --danger-bg: #fef2f2;
-      --danger-border: #fca5a5;
-      --danger-text: #991b1b;
-      --warn-bg: #fffbeb;
-      --warn-border: #fcd34d;
-      --warn-text: #92400e;
-      --ok-bg: #ecfdf5;
-      --ok-border: #6ee7b7;
-      --ok-text: #065f46;
+      --bg-page: var(--bg);
+      --bg-surface: var(--surface-1);
+      --bg-subtle: var(--surface-sunken);
+      --border-color: var(--border);
+      --text-primary: var(--text);
+      --text-secondary: var(--text-muted);
+      --accent: var(--link);
+      --accent-soft: var(--info-bg);
+      --svg-bg: var(--surface-1);
+      --svg-ink: var(--text);
+      --svg-tick: var(--text-faint);
+      --svg-stroke: var(--surface-1);
+      --danger-bg: var(--no-bg);
+      --danger-border: var(--no-bd);
+      --danger-text: var(--no-fg);
+      --warn-border: var(--warn-bd);
+      --warn-text: var(--warn-fg);
+      --ok-border: var(--ok-bd);
+      --ok-text: var(--ok-fg);
     }
 
-    html[data-theme="dark"] {
-      --bg-page: #0b1120;
-      --bg-surface: #111827;
-      --bg-subtle: #1e293b;
-      --border-color: #334155;
-      --text-primary: #f1f5f9;
-      --text-secondary: #cbd5e1;
-      --text-muted: #94a3b8;
-      --accent: #60a5fa;
-      --accent-soft: #1e3a5f;
-      --svg-bg: #0f172a;
-      --svg-ink: #f1f5f9;
-      --svg-tick: #94a3b8;
-      --svg-stroke: #0f172a;
-      --danger-bg: #450a0a;
-      --danger-border: #991b1b;
-      --danger-text: #fecaca;
-      --warn-bg: #451a03;
-      --warn-border: #b45309;
-      --warn-text: #fde68a;
-      --ok-bg: #064e3b;
-      --ok-border: #059669;
-      --ok-text: #a7f3d0;
+    html[data-theme="night"] {
+      --bg-subtle: var(--surface-2);
     }
 
     * {
@@ -64,7 +47,7 @@
     }
 
     body {
-      font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: var(--font-body);
       background-color: var(--bg-page);
       color: var(--text-primary);
       margin: 0;
@@ -72,9 +55,21 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
+    h1, h2, h3 {
+      font-family: var(--font-display);
+    }
+
     .tabular-nums {
+      font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
     }
+
+    #btn-theme .t-sun,
+    #btn-theme .t-paper { display: none; }
+    html[data-theme="night"] #btn-theme .t-moon,
+    html[data-theme="night"] #btn-theme .t-night { display: none; }
+    html[data-theme="night"] #btn-theme .t-sun,
+    html[data-theme="night"] #btn-theme .t-paper { display: inline; }
 
     .surface {
       background-color: var(--bg-surface);
@@ -232,10 +227,11 @@
           <button id="btn-mode-volcanic" class="px-3 py-1.5 rounded-md transition-all" style="color: var(--text-secondary);" onclick="setRockMode('volcanic')">Volcanic</button>
         </div>
 
-        <!-- Paper / Dark Theme Toggle -->
-        <button id="btn-theme" onclick="toggleTheme()" class="chip-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-1.5" title="Toggle Paper / Dark Theme">
-          <span id="theme-icon">🌙</span>
-          <span id="theme-label" class="hidden sm:inline">Dark</span>
+        <!-- Paper / Night Theme Toggle -->
+        <button id="btn-theme" type="button" data-theme-toggle class="chip-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-1.5" aria-label="Toggle Night and Paper mode" title="Toggle Paper / Night mode">
+          <svg class="t-moon w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="t-sun w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <span class="hidden sm:inline"><span class="t-night">Night</span><span class="t-paper">Paper</span></span>
         </button>
       </div>
     </div>
@@ -1318,10 +1314,7 @@
     }
 
     function toggleTheme() {
-      state.theme = state.theme === 'paper' ? 'dark' : 'paper';
-      document.documentElement.setAttribute('data-theme', state.theme);
-      document.getElementById('theme-icon').textContent = state.theme === 'paper' ? '🌙' : '☀️';
-      document.getElementById('theme-label').textContent = state.theme === 'paper' ? 'Dark' : 'Paper';
+      if (window.GeoTheme) window.GeoTheme.toggle();
     }
 
     function toggleOverlay(name) {
