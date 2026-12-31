@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="night" data-default-theme="night">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071A2B" />
 <title>GeoTopia — 3D Crystallography &amp; Stereographic Projection Studio</title>
 <link rel="icon" type="image/svg+xml" href="/geotopia-g6-favicon-navy.svg" />
 <link rel="shortcut icon" href="/favicon-g6-hybrid.ico" />
@@ -11,7 +12,12 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" />
+<noscript>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" />
+</noscript>
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/tokens.css" />
 <style>
   :root {
     /* GeoTopia v5.0 Brand Palette — Dark Studio Mode */
@@ -39,7 +45,7 @@
     --badge-mirror: #10B981;
 
     --shadow: 0 12px 32px rgba(2, 10, 18, 0.52);
-    --font-display: "Playfair Display", Georgia, serif;
+    --font-display: "Outfit", system-ui, sans-serif;
     --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
@@ -2317,7 +2323,7 @@
     </div>
 
     <div class="top-actions">
-      <button class="btn" id="btnTheme" title="Toggle Midnight Navy / Paper Mode"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span>Paper Mode</span></button>
+            <button class="btn" id="btnTheme" type="button" data-theme-toggle title="Toggle Night / Paper Mode"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span>Paper Mode</span></button>
       <button class="btn" id="btnOpenExport" title="Export 3D, Stereogram, or Poster PNG"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Export PNG</span></button>
     </div>
   </header>
@@ -5067,16 +5073,29 @@
     selectPointGroup(quizState.target);
     switchMode('studio');
   };
-  document.getElementById('btnTheme').onclick = () => {
-    state.lightMode = !state.lightMode;
-    document.body.classList.toggle('light-mode', state.lightMode);
-    document.getElementById('btnTheme').innerHTML = state.lightMode ? '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span>Dark Navy</span>' : '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span>Paper Mode</span>';
+  function applyCrystalTheme(isLight, rerender = true) {
+    if (rerender && state.lightMode === isLight) return;
+    state.lightMode = isLight;
+    document.body.classList.toggle('light-mode', isLight);
+    const btn = document.getElementById('btnTheme');
+    if (btn) {
+      btn.innerHTML = isLight
+        ? '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span>Night Mode</span>'
+        : '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span>Paper Mode</span>';
+    }
+    const expChk = document.getElementById('expLightText');
+    if (expChk) expChk.checked = isLight;
+    if (!rerender) return;
     renderHeaderAndElements();
-    document.getElementById('expLightText').checked = state.lightMode;
     renderStereogram();
+    requestRender3D();
     if (state.mode === 'poster') renderPosterView();
     if (state.mode === 'quiz') renderQuizCanvas();
-  };
+  }
+
+  new MutationObserver(() => {
+    applyCrystalTheme(document.documentElement.getAttribute('data-theme') === 'paper', true);
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   document.getElementById('btnClearSelection').onclick = () => {
     state.selected = null; state.hovered = null; state.isolatedSlot = 0;
     renderHeaderAndElements(); updateTooltips(); renderStereogram(); requestRender3D();
@@ -5337,6 +5356,7 @@
   }
 
   // Initialize
+  applyCrystalTheme(document.documentElement.getAttribute('data-theme') === 'paper', false);
   renderSidebar();
   renderHeaderAndElements();
   renderStereogram();
