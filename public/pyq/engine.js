@@ -1452,6 +1452,10 @@
           <button type="button" class="mini-btn ${prog.bookmarked ? "active" : ""}" id="btnBookmark">
             ${prog.bookmarked ? "★ Bookmarked" : "☆ Bookmark"}
           </button>
+          <button type="button" class="mini-btn flag-btn" id="btnFlagQ" title="Spotted a mistake? Report this question" aria-label="Report a mistake in this question">
+            <svg class="mini-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20.5V4.5"/><path d="M5 4.5h11.5l-2 4.25 2 4.25H5"/></svg>
+            <span>Flag</span>
+          </button>
           ${(answered || revealed) ? `<button type="button" class="mini-btn" id="btnClearQ">Clear</button>` : ""}
         </div>
       </div>
@@ -1519,6 +1523,11 @@
         saveProgress();
         renderAll();
       });
+    }
+
+    const flagBtn = document.getElementById("btnFlagQ");
+    if (flagBtn) {
+      flagBtn.addEventListener("click", () => openFlagModal(q, flagBtn));
     }
 
     const clr = document.getElementById("btnClearQ");
@@ -1972,6 +1981,14 @@
   els.btnLightboxInvert.addEventListener("click", () => els.lightboxImg.classList.toggle("inverted"));
 
   document.addEventListener("keydown", (e) => {
+    const flagModalEl = document.getElementById("flagModal");
+    if (flagModalEl && !flagModalEl.classList.contains("hidden")) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeFlagModal();
+      }
+      return;
+    }
     if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
     const keyLower = e.key.toLowerCase();
     if (e.key === "ArrowRight") stepQuestion(1);
@@ -1994,6 +2011,189 @@
       dismissProverbCard();
     }
   });
+
+  // ==========================================================================
+  // REPORT / FLAG QUESTION MODAL (Google Apps Script -> GeoTopia Reports Sheet)
+  // ==========================================================================
+  const FLAG_ENDPOINT = "https://script.google.com/macros/s/AKfycbzquEqUXTurl4KLeg1AJkXuaNcho8_6bCGtUqF-ASeaEazRykVs02mNpRtZc_E6XHeh/exec";
+  const FLAG_COOLDOWN_MS = 15000;
+  let lastFlagSentAt = 0;
+  let flagActiveQ = null;
+  let flagTriggerEl = null;
+  let flagSelectedType = "Wrong answer key";
+
+  const flagModal = document.getElementById("flagModal");
+  const flagForm = document.getElementById("flagForm");
+  const flagContext = document.getElementById("flagContext");
+  const flagChips = document.getElementById("flagChips");
+  const flagMsg = document.getElementById("flagMsg");
+  const flagCounter = document.getElementById("flagCounter");
+  const flagContact = document.getElementById("flagContact");
+  const flagWebsite = document.getElementById("flagWebsite");
+  const flagError = document.getElementById("flagError");
+  const flagSubmit = document.getElementById("btnFlagSubmit");
+  const flagSuccess = document.getElementById("flagSuccess");
+  const flagSuccessText = document.getElementById("flagSuccessText");
+
+  function formatPickedAnswer(ans) {
+    if (ans === undefined || ans === null || ans === "") return "";
+    if (Array.isArray(ans)) return ans.map((x) => String(x).toUpperCase()).join(", ");
+    if (typeof ans === "object") {
+      return Object.entries(ans).map(([k, v]) => `${k}-${v}`).join(", ");
+    }
+    return String(ans);
+  }
+
+  function updateFlagSubmitState() {
+    if (!flagMsg || !flagSubmit) return;
+    const len = flagMsg.value.length;
+    if (flagCounter) flagCounter.textContent = `${len} / 1000`;
+    flagSubmit.disabled = flagMsg.value.trim().length < 3;
+  }
+
+  function setFlagType(type) {
+    flagSelectedType = type;
+    if (!flagChips) return;
+    flagChips.querySelectorAll(".flag-chip").forEach((chip) => {
+      const active = chip.dataset.type === type;
+      chip.classList.toggle("active", active);
+      chip.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  }
+
+  function openFlagModal(q, triggerEl) {
+    if (!flagModal || !q) return;
+    flagActiveQ = q;
+    flagTriggerEl = triggerEl || null;
+
+    const prog = state.progress[q.uid] || {};
+    const subjLabel = getShortSubjectLabel(q.exam, q.subject, q) || q.subject || getSubject()?.label || "";
+    const picked = formatPickedAnswer(prog.answer);
+
+    if (flagContext) {
+      flagContext.innerHTML = [
+        `<strong>${escapeHtml(q.exam)} ${escapeHtml(String(q.year))} · Q#${escapeHtml(String(q.no))}</strong>`,
+        subjLabel ? `<span>· ${escapeHtml(subjLabel)}</span>` : "",
+        picked ? `<span>· Picked: ${escapeHtml(picked)}</span>` : "",
+      ].filter(Boolean).join(" ");
+    }
+
+    setFlagType("Wrong answer key");
+    if (flagMsg) flagMsg.value = "";
+    if (flagWebsite) flagWebsite.value = "";
+    if (flagError) { flagError.textContent = ""; flagError.classList.add("hidden"); }
+    if (flagForm) flagForm.classList.remove("hidden");
+    if (flagSuccess) flagSuccess.classList.add("hidden");
+    if (flagSubmit) flagSubmit.textContent = "Send report";
+    updateFlagSubmitState();
+
+    flagModal.classList.remove("hidden");
+    requestAnimationFrame(() => flagMsg?.focus());
+  }
+
+  function closeFlagModal() {
+    if (!flagModal) return;
+    flagModal.classList.add("hidden");
+    flagActiveQ = null;
+    if (flagTriggerEl && document.contains(flagTriggerEl)) {
+      flagTriggerEl.focus();
+    }
+    flagTriggerEl = null;
+  }
+
+  if (flagChips) {
+    flagChips.addEventListener("click", (e) => {
+      const chip = e.target.closest(".flag-chip");
+      if (chip && chip.dataset.type) setFlagType(chip.dataset.type);
+    });
+  }
+
+  if (flagMsg) {
+    flagMsg.addEventListener("input", () => {
+      if (flagError) flagError.classList.add("hidden");
+      updateFlagSubmitState();
+    });
+  }
+
+  document.getElementById("btnFlagClose")?.addEventListener("click", closeFlagModal);
+  document.getElementById("btnFlagCancel")?.addEventListener("click", closeFlagModal);
+  document.getElementById("btnFlagDone")?.addEventListener("click", closeFlagModal);
+  flagModal?.addEventListener("click", (e) => {
+    if (e.target === flagModal) closeFlagModal();
+  });
+
+  if (flagForm) {
+    flagForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!flagActiveQ || !flagMsg || !flagSubmit) return;
+
+      const message = flagMsg.value.trim();
+      if (message.length < 3) return;
+
+      const waitMs = FLAG_COOLDOWN_MS - (Date.now() - lastFlagSentAt);
+      if (waitMs > 0) {
+        if (flagError) {
+          flagError.textContent = `Please wait ${Math.ceil(waitMs / 1000)}s before sending another report.`;
+          flagError.classList.remove("hidden");
+        }
+        return;
+      }
+
+      const q = flagActiveQ;
+      const prog = state.progress[q.uid] || {};
+      const subjLabel = getShortSubjectLabel(q.exam, q.subject, q) || q.subject || getSubject()?.label || "";
+
+      const payload = {
+        reportType: flagSelectedType,
+        qid: q.uid || `${q.exam}_${q.year}_Q${q.no}`,
+        exam: q.exam || "",
+        year: String(q.year || ""),
+        qno: String(q.no || ""),
+        subject: subjLabel,
+        picked: formatPickedAnswer(prog.answer),
+        message,
+        contact: flagContact ? flagContact.value.trim() : "",
+        website: flagWebsite ? flagWebsite.value.trim() : "",
+        source: "PYQ Studio",
+        pageUrl: window.location.href,
+      };
+
+      flagSubmit.disabled = true;
+      flagSubmit.textContent = "Sending…";
+      if (flagError) flagError.classList.add("hidden");
+
+      try {
+        const res = await fetch(FLAG_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload),
+          redirect: "follow",
+        });
+
+        let data = { ok: res.ok };
+        try { data = await res.json(); } catch (_) {}
+
+        if (!res.ok || data.ok === false) {
+          throw new Error(data.error || "Could not send report. Please try again.");
+        }
+
+        lastFlagSentAt = Date.now();
+        if (flagSuccessText) {
+          flagSuccessText.textContent = `Logged for ${q.exam} ${q.year} Q#${q.no}. Thanks for helping keep GeoTopia accurate.`;
+        }
+        flagForm.classList.add("hidden");
+        flagSuccess?.classList.remove("hidden");
+        document.getElementById("btnFlagDone")?.focus();
+      } catch (err) {
+        if (flagError) {
+          flagError.textContent = err?.message || "Network error. Please try again.";
+          flagError.classList.remove("hidden");
+        }
+        flagSubmit.textContent = "Send report";
+        updateFlagSubmitState();
+      }
+    });
+  }
 
   // ==========================================================================
   // DAILY PROVERB SPLASH CARD (Once per day, tap to dismiss, fresh lotus replay)
