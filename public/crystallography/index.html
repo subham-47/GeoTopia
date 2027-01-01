@@ -18,8 +18,8 @@
 </noscript>
 <script src="/theme.js"></script>
 <link rel="stylesheet" href="/tokens.css" />
-<link rel="stylesheet" href="/feedback.css?v=1" />
-<script src="/feedback.js?v=1" defer></script>
+<link rel="stylesheet" href="/feedback.css?v=4" />
+<script src="/feedback.js?v=3" defer></script>
 <style>
   :root {
     /* GeoTopia v5.0 Brand Palette — Dark Studio Mode */
@@ -5121,8 +5121,10 @@
     btnFlagCrystal.onclick = () => {
       if (!window.GeoFeedback) return;
       const hm = state.pg?.hm || 'unknown';
-      const sys = state.pg?.system || '';
-      const ctxLabel = `Crystal Lab · ${hm}${sys ? ' (' + sys + ')' : ''} · ${state.mode}`;
+      const sys = state.pg?.sys || state.pg?.system || '';
+      const theme = document.documentElement.getAttribute('data-theme') === 'paper' ? 'paper' : 'night';
+      const ctxLabel = `Crystal Lab · ${hm}${sys ? ' (' + sys + ')' : ''} · ${state.mode} · ${theme}`;
+
       window.GeoFeedback.open({
         source: 'Crystal Lab',
         title: 'Report a Crystal Lab issue',
@@ -5130,17 +5132,6 @@
         subject: sys || 'Crystallography',
         contextLabel: ctxLabel,
         reportTypes: ['Diagram / visual bug', 'Wrong geology data', 'UI / layout issue', 'Suggestion'],
-        captureLabel: 'Capture 3D view',
-        captureFn: () => {
-          render3D(performance.now() * 0.001, false);
-          const out = document.createElement('canvas');
-          out.width = glCanvas.width;
-          out.height = glCanvas.height;
-          const ctx = out.getContext('2d');
-          ctx.drawImage(glCanvas, 0, 0, out.width, out.height);
-          ctx.drawImage(overlay2d, 0, 0, out.width, out.height);
-          return out.toDataURL('image/png');
-        },
         successMessage: `Logged for Crystal Lab (${hm}). Thanks for helping keep GeoTopia accurate.`,
         triggerEl: btnFlagCrystal,
       });

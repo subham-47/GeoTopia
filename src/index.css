@@ -12,3 +12,43 @@
   background-color: var(--bg, #071A2B);
   color: var(--text, #F4F1E8);
 }
+
+@keyframes bento-crystal-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.bento-crystal-spin {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: bento-crystal-spin 24s linear infinite;
+}
+
+@keyframes bento-qapf-ping {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.45;
+  }
+  75%,
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+.bento-qapf-ping {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: bento-qapf-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bento-crystal-spin,
+  .bento-qapf-ping {
+    animation: none;
+  }
+}

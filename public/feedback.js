@@ -64,20 +64,15 @@
           <div class="gfb-img-box">
             <div class="gfb-label-row" style="margin-bottom:0">
               <span class="gfb-label">Image &amp; red marker <span class="gfb-opt">(optional)</span></span>
-              <span class="gfb-paste-hint">Upload or Ctrl+V paste</span>
+              <span class="gfb-paste-hint">PNG, JPG, or WebP</span>
             </div>
 
-            <div class="gfb-img-actions">
-              <button type="button" class="gfb-btn" id="gfbUploadBtn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5L5 20"/></svg>
-                <span>Attach image</span>
-              </button>
-              <button type="button" class="gfb-btn gfb-hidden" id="gfbCaptureBtn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
-                <span id="gfbCaptureLabel">Capture diagram</span>
-              </button>
-              <input type="file" id="gfbFileInput" accept="image/*" style="display:none" />
-            </div>
+            <button type="button" class="gfb-dropzone" id="gfbUploadBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5L5 20"/></svg>
+              <span class="gfb-dropzone-title">Click to upload or drop an image</span>
+              <span class="gfb-dropzone-sub">or press <kbd class="gfb-kbd">Ctrl+V</kbd> to paste a screenshot</span>
+            </button>
+            <input type="file" id="gfbFileInput" accept="image/*" style="display:none" />
 
             <div class="gfb-editor gfb-hidden" id="gfbEditor">
               <div class="gfb-editor-bar">
@@ -146,8 +141,6 @@
       successText: root.querySelector('#gfbSuccessText'),
       done: root.querySelector('#gfbDone'),
       uploadBtn: root.querySelector('#gfbUploadBtn'),
-      captureBtn: root.querySelector('#gfbCaptureBtn'),
-      captureLabel: root.querySelector('#gfbCaptureLabel'),
       fileInput: root.querySelector('#gfbFileInput'),
       editor: root.querySelector('#gfbEditor'),
       canvas: root.querySelector('#gfbCanvas'),
@@ -190,6 +183,7 @@
     drawing = false;
     if (els) {
       els.fileInput.value = '';
+      els.uploadBtn.classList.remove('gfb-hidden', 'is-dragover');
       els.editor.classList.add('gfb-hidden');
       updateMarkButtons();
     }
@@ -261,6 +255,8 @@
         baseImg = img;
         strokes = [];
         currentStroke = null;
+        els.uploadBtn.classList.add('gfb-hidden');
+        els.uploadBtn.classList.remove('is-dragover');
         els.editor.classList.remove('gfb-hidden');
         redrawCanvas();
         updateMarkButtons();
@@ -347,13 +343,6 @@
 
     renderChips(activeOpts.reportTypes);
 
-    if (typeof activeOpts.captureFn === 'function') {
-      els.captureLabel.textContent = activeOpts.captureLabel || 'Capture diagram';
-      els.captureBtn.classList.remove('gfb-hidden');
-    } else {
-      els.captureBtn.classList.add('gfb-hidden');
-    }
-
     els.msg.value = '';
     els.website.value = '';
     clearImage();
@@ -386,24 +375,22 @@
     });
 
     els.uploadBtn.addEventListener('click', () => els.fileInput.click());
+    els.uploadBtn.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      els.uploadBtn.classList.add('is-dragover');
+    });
+    els.uploadBtn.addEventListener('dragleave', () => {
+      els.uploadBtn.classList.remove('is-dragover');
+    });
+    els.uploadBtn.addEventListener('drop', (e) => {
+      e.preventDefault();
+      els.uploadBtn.classList.remove('is-dragover');
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) loadImageFile(file);
+    });
     els.fileInput.addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
       if (file) loadImageFile(file);
-    });
-
-    els.captureBtn.addEventListener('click', async () => {
-      if (!activeOpts || typeof activeOpts.captureFn !== 'function') return;
-      showError('');
-      els.captureBtn.disabled = true;
-      try {
-        const src = await activeOpts.captureFn();
-        if (!src) throw new Error('No diagram available to capture right now.');
-        await loadImageFromSrc(src);
-      } catch (err) {
-        showError(err && err.message ? err.message : 'Could not capture diagram.');
-      } finally {
-        els.captureBtn.disabled = false;
-      }
     });
 
     // Red-marker pointer drawing (touch + mouse + stylus)

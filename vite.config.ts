@@ -1,10 +1,38 @@
-import tailwindcss from '@tailwindcss/vite';
+﻿import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+const staticDirs = ['/pyq', '/crystallography', '/petrology/qapf'];
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    {
+      name: 'static-dir-index',
+      configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          if (!req.url) return next();
+          const [pathname, search] = req.url.split('?');
+          const query = search ? `?${search}` : '';
+
+          if (staticDirs.includes(pathname)) {
+            res.statusCode = 302;
+            res.setHeader('Location', `${pathname}/${query}`);
+            res.end();
+            return;
+          }
+
+          if (staticDirs.some((dir) => pathname === `${dir}/`)) {
+            req.url = `${pathname}index.html${query}`;
+          }
+
+          next();
+        });
+      },
+    },
+  ],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, '.'),

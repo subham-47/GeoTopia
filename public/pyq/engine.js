@@ -2022,7 +2022,6 @@
     const prog = state.progress[q.uid] || {};
     const subjLabel = getShortSubjectLabel(q.exam, q.subject, q) || q.subject || getSubject()?.label || "";
     const picked = formatPickedAnswer(prog.answer);
-    const diagImg = els.questionCard.querySelector(".media-img");
 
     const ctxParts = [
       `${q.exam} ${q.year} · Q#${q.no}`,
@@ -2041,10 +2040,6 @@
       picked,
       contextLabel: ctxParts.join(" · "),
       reportTypes: ["Wrong answer key", "Wrong explanation", "Typo or unclear", "Suggestion"],
-      captureLabel: "Mark question diagram",
-      captureFn: (diagImg && diagImg.complete && diagImg.naturalWidth > 0)
-        ? () => diagImg.currentSrc || diagImg.src
-        : null,
       successMessage: `Logged for ${q.exam} ${q.year} Q#${q.no}. Thanks for helping keep GeoTopia accurate.`,
       triggerEl,
     });

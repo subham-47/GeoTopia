@@ -1,7 +1,8 @@
 import React from 'react';
 import { Routes, Route, Link } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { Menu, X, Mountain, Wind, Flame, Layers, Globe, Zap } from 'lucide-react';
+import Lenis from 'lenis';
+import { Menu, X, Box, Layers, Clock, FlaskConical, ArrowRight, Check } from 'lucide-react';
 import { cn } from './lib/utils';
 import GlacierScene from './components/GlacierScene';
 import ContentOverlay from './components/ContentOverlay';
@@ -16,87 +17,127 @@ import VirtualMicroscope from './pages/VirtualMicroscope';
 import TimeScale from './pages/TimeScale';
 import PetrologyLab from './pages/PetrologyLab';
 
-const phases = [
-  {
-    id: 'ice',
-    tag: 'I · Glacial',
-    title: 'The Deep Ice',
-    desc: 'Ice remembers. Layer by layer, glaciers record the climate of the past.',
-    stats: [
-      { label: 'Max Depth', value: '-2,400m' },
-      { label: 'Fresh Water', value: '68.7%' },
-    ],
-    color: 'text-blue-400',
-    glow: 'shadow-blue-500/20',
-  },
-  {
-    id: 'mountain',
-    tag: 'II · Terrestrial',
-    title: 'Living Peaks',
-    desc: 'Mountains rise where tectonic plates collide, and they keep changing under uplift and erosion.',
-    stats: [
-      { label: 'Land Area', value: '24%' },
-      { label: 'Mount Everest', value: '8,849 m' },
-    ],
-    color: 'text-green-400',
-    glow: 'shadow-green-500/20',
-  },
-  {
-    id: 'volcano',
-    tag: 'III · Volcanic',
-    title: 'Primal Fury',
-    desc: 'Volcanoes build new crust, shape landscapes and release gases from deep inside the Earth.',
-    stats: [
-      { label: 'Lava Temp', value: 'Up to ~1,200°C' },
-      { label: 'Potentially Active', value: '~1,350' },
-    ],
-    color: 'text-orange-500',
-    glow: 'shadow-orange-500/20',
-  },
-];
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
 
 function App() {
-  const [phase, setPhase] = React.useState(0);
+  const [, setPhase] = React.useState(0);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
   const [isSearchOpen, setIsSearchOpen] = React.useState(false);
+  const [showScrollCue, setShowScrollCue] = React.useState(true);
+  const [heroOpacity, setHeroOpacity] = React.useState(1);
+  const [scrollProgress, setScrollProgress] = React.useState(0);
   const mobileTriggerRef = React.useRef<HTMLButtonElement>(null);
 
   React.useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setIsSearchOpen(false);
     };
+    const handleScroll = () => {
+      const y = window.scrollY;
+      setShowScrollCue(y <= 120);
+
+      // Hero scroll progress spans the pinned sticky track (0.00 -> 1.00 while sticky stays pinned):
+      const sc = document.getElementById('scroll-container');
+      const act1Height = sc ? Math.max(1, sc.offsetHeight) : Math.max(1, window.innerHeight * 4.8);
+      const maxPinScroll = Math.max(1, act1Height - window.innerHeight);
+      const t = Math.max(0, Math.min(1, y / maxPinScroll));
+      setScrollProgress(t);
+      const nextHeroOpacity = t <= 0.15 ? 1 : t >= 0.25 ? 0 : 1 - (t - 0.15) / 0.10;
+      setHeroOpacity(nextHeroOpacity);
+    };
+    handleScroll();
     window.addEventListener('keydown', handleEsc);
-    return () => window.removeEventListener('keydown', handleEsc);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let lenis: Lenis | null = null;
+    let lenisRafId = 0;
+
+    if (!prefersReducedMotion) {
+      lenis = new Lenis({
+        lerp: 0.085,
+        wheelMultiplier: 0.9,
+        smoothWheel: true,
+      });
+      lenis.on('scroll', handleScroll);
+
+      const onLenisRaf = (time: number) => {
+        if (!lenis) return;
+        lenis.raf(time);
+        lenisRafId = requestAnimationFrame(onLenisRaf);
+      };
+      lenisRafId = requestAnimationFrame(onLenisRaf);
+    }
+
+    return () => {
+      window.removeEventListener('keydown', handleEsc);
+      window.removeEventListener('scroll', handleScroll);
+      if (lenisRafId) cancelAnimationFrame(lenisRafId);
+      if (lenis) {
+        lenis.destroy();
+        lenis = null;
+      }
+    };
   }, []);
 
+  // Phase 2 Overlay (Himalayan Alpenglow Dawn: full opacity 1.0 across 0.32 -> 0.58)
+  const p2In = smoothstep(0.24, 0.32, scrollProgress);
+  const p2Out = 1.0 - smoothstep(0.58, 0.64, scrollProgress);
+  const p2Opacity = p2In * p2Out;
+  const p2Y = (1 - p2In) * 18 - (1 - p2Out) * 14;
+
+  // Phase 3 Overlay (Volcanic Dusk: full opacity 1.0 locked by 0.76 through 1.00 — never fades out)
+  const p3In = smoothstep(0.70, 0.76, scrollProgress);
+  const p3Opacity = p3In;
+  const p3Y = (1 - p3In) * 14;
+
+  // Vertical 3-dot chapter progress rail (stays visible through Phase 3 hold plateau)
+  const railOpacity = 1.0;
+  const activeChapter = scrollProgress < 0.25 ? 1 : scrollProgress < 0.52 ? 2 : 3;
+
   return (
-    <div className="relative bg-[#071A2B] text-[#F4F1E8] min-h-screen selection:bg-[#E6C675]/30">
+    <div
+      data-theme="night"
+      className="relative bg-[var(--bg)] text-[var(--text)] min-h-screen selection:bg-[#E6C675]/30"
+    >
       <GlacierScene onPhaseUpdate={setPhase} />
 
-      {/* --- TOP NAVIGATION BAR --- */}
-      <nav className="fixed top-0 left-0 w-full z-50 px-6 py-4 flex items-center justify-between border-b border-[#E6C675]/20 bg-[#071A2B]/85 backdrop-blur-md">
-        {/* Logo/Brand */}
-        <Link to="/" className="group inline-flex items-center">
-          <Logo size="lg" wordmarkClassName="text-[var(--cream-100)]" />
-        </Link>
+      {/* --- TOP NAVIGATION BAR (Natural Scroll, Container-Aligned) --- */}
+      <nav className="absolute top-0 inset-x-0 z-40 h-14 bg-transparent border-b border-transparent">
+        <div className="max-w-7xl mx-auto h-full px-6 flex items-center justify-between gap-6">
+          {/* Left Cluster: Logo + Desktop Nav Links */}
+          <div className="flex items-center gap-6 min-w-0">
+            <Link to="/" className="group inline-flex items-center shrink-0">
+              <Logo size="md" wordmarkClassName="text-[var(--text)]" />
+            </Link>
 
-        {/* Desktop Menu (Hidden on Mobile) */}
-        <div className="hidden md:flex items-center gap-8">
-          <Link to="/" className="text-sm font-bold text-slate-300 hover:text-blue-400 transition-colors">
-            Home
-          </Link>
+            {/* Desktop Menu (Hidden on Mobile) */}
+            <div className="hidden md:flex items-center gap-5">
+              <Link
+                to="/"
+                className="text-[13.5px] font-medium tracking-normal text-[var(--text-muted)] hover:text-[var(--text)] transition-colors whitespace-nowrap"
+              >
+                Home
+              </Link>
 
-          {/* 1. Topic Library */}
-          <div className="relative group">
-            <button
-              onClick={() => {
-                const el = document.getElementById('topics');
-                el && window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 100, behavior: 'smooth' });
-              }}
-              className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400 hover:text-blue-400 transition-colors py-4"
-            >
-              Topic Library <span className="text-[8px] opacity-50 group-hover:rotate-180 transition-transform">▼</span>
-            </button>
+              {/* 1. Topic Library */}
+              <div className="relative group">
+                <button
+                  onClick={() => {
+                    const el = document.getElementById('topics');
+                    el && window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 100, behavior: 'smooth' });
+                  }}
+                  className="flex items-center gap-1.5 h-14 text-[13.5px] font-medium tracking-normal text-[var(--text-muted)] hover:text-[var(--text)] transition-colors whitespace-nowrap"
+                >
+                  Topic Library <span className="text-[9px] opacity-60 group-hover:rotate-180 transition-transform">▼</span>
+                </button>
             <div className="absolute top-[100%] left-1/2 -translate-x-1/2 w-[600px] invisible opacity-0 translate-y-4 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 ease-out bg-slate-950 border border-white/10 rounded-xl p-6 shadow-[0_24px_80px_rgba(0,0,0,0.8)] grid grid-cols-2 gap-8 text-left normal-case tracking-normal">
               <div>
                 <h4 className="text-[10px] font-mono text-blue-500 uppercase tracking-widest mb-4 border-b border-white/10 pb-2">Foundational</h4>
@@ -141,8 +182,8 @@ function App() {
 
           {/* 2. Quiz Hub */}
           <div className="relative group">
-            <button className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400 hover:text-blue-400 transition-colors py-4">
-              Quiz Hub <span className="text-[8px] opacity-50 group-hover:rotate-180 transition-transform">▼</span>
+            <button className="flex items-center gap-1.5 h-14 text-[13.5px] font-medium tracking-normal text-[var(--text-muted)] hover:text-[var(--text)] transition-colors whitespace-nowrap">
+              Quiz Hub <span className="text-[9px] opacity-60 group-hover:rotate-180 transition-transform">▼</span>
             </button>
             <div className="absolute top-[100%] left-1/2 -translate-x-1/2 w-[240px] invisible opacity-0 translate-y-4 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 ease-out bg-slate-950 border border-white/10 rounded-xl p-4 shadow-[0_24px_80px_rgba(0,0,0,0.8)] space-y-2 text-left normal-case tracking-normal">
               <a href="/pyq/" className="hover:bg-[#E6C675]/10 p-3 rounded-lg cursor-pointer transition-colors flex items-center gap-3 border border-[#E6C675]/20">
@@ -177,15 +218,15 @@ function App() {
               const el = document.getElementById('exams');
               el && window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 100, behavior: 'smooth' });
             }}
-            className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400 hover:text-blue-400 transition-colors py-4"
+            className="h-14 flex items-center text-[13.5px] font-medium tracking-normal text-[var(--text-muted)] hover:text-[var(--text)] transition-colors whitespace-nowrap"
           >
             Exam Corner
           </button>
 
           {/* 4. GeoTopia Lab */}
           <div className="relative group">
-            <button className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400 hover:text-blue-400 transition-colors py-4">
-              GeoTopia Lab <span className="text-[8px] opacity-50 group-hover:rotate-180 transition-transform">▼</span>
+            <button className="flex items-center gap-1.5 h-14 text-[13.5px] font-medium tracking-normal text-[var(--text-muted)] hover:text-[var(--text)] transition-colors whitespace-nowrap">
+              GeoTopia Lab <span className="text-[9px] opacity-60 group-hover:rotate-180 transition-transform">▼</span>
             </button>
             <div className="absolute top-[100%] left-1/2 -translate-x-1/2 w-[260px] invisible opacity-0 translate-y-4 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 ease-out bg-slate-950 border border-white/10 rounded-xl p-4 shadow-[0_24px_80px_rgba(0,0,0,0.8)] space-y-2 text-left normal-case tracking-normal">
               <Link to="/lab" className="hover:bg-white/5 p-3 rounded-lg cursor-pointer transition-colors flex items-center gap-3">
@@ -213,14 +254,15 @@ function App() {
             </div>
           </div>
         </div>
+        </div>
 
         {/* Right Actions (Search, PYQ Studio, Mobile Hamburger) */}
-        <div className="flex items-center gap-5">
+        <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
             aria-label="Open search"
             onClick={() => setIsSearchOpen(true)}
-            className="w-9 h-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 hover:text-blue-400 hover:border-blue-500/50 transition-all"
+            className="w-8 h-8 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)] hover:border-white/[0.20] transition-colors"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -228,7 +270,7 @@ function App() {
           </button>
           <a
             href="/pyq/"
-            className="hidden md:flex items-center gap-2 px-5 py-2 bg-[#E6C675] text-[#071A2B] font-bold rounded-full text-[11px] font-mono uppercase tracking-widest hover:bg-[#f0d48b] transition-all shadow-[0_0_20px_rgba(230,198,117,0.25)]"
+            className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[var(--accent-fill)] text-[var(--on-accent)] font-semibold rounded-full text-xs tracking-normal hover:bg-[var(--accent-fill-hover)] transition-colors whitespace-nowrap"
           >
             PYQ Studio →
           </a>
@@ -245,6 +287,7 @@ function App() {
             {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
         </div>
+        </div>
       </nav>
 
       {/* --- MOBILE DRAWER --- */}
@@ -256,109 +299,548 @@ function App() {
 
       {/* --- SCROLLING CONTENT --- */}
       <div className="relative z-10">
-        {/* 1. Evolution Section (The 3D Phases) */}
-        <div id="evolution">
-          {phases.map((item) => (
-            <section
-              key={item.id}
-              className="h-screen flex items-center px-6 md:px-24 pointer-events-none"
+        {/* ACT 1: Minimal Floating Hero over unobstructed 3D scroll scene (480vh -> generous Phase 3 hold plateau) */}
+        <div id="scroll-container" className="relative h-[480vh]">
+          <section className="sticky top-0 h-screen flex items-center px-6 md:px-16 lg:px-24 pointer-events-none">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: heroOpacity, y: 0 }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+              className={cn(
+                'max-w-xl',
+                heroOpacity > 0.05 ? 'pointer-events-auto' : 'pointer-events-none'
+              )}
+              style={{ textShadow: '0 2px 24px rgba(4, 14, 24, 0.85)' }}
             >
-              <motion.div
-                initial={{ opacity: 0, x: -50 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.8, delay: 0.2 }}
-                className="max-w-xl p-8 md:p-12 bg-gradient-to-b from-slate-900/30 to-transparent backdrop-blur-md border border-white/10 rounded-3xl shadow-2xl"
-              >
-                <span className={cn('font-mono text-[10px] uppercase tracking-[0.4em] mb-4 block', item.color)}>
-                  {item.tag}
-                </span>
-                <h2 className="font-display text-5xl md:text-7xl font-black leading-tight mb-6">
-                  {item.title.split(' ').map((word, idx) => (
-                    <span key={idx} className={idx === 1 ? item.color : ''}>
-                      {word}{' '}
-                    </span>
-                  ))}
-                </h2>
-                <p className="text-slate-400 text-sm md:text-base leading-relaxed mb-8">
-                  {item.desc}
-                </p>
+              <h1 className="font-display text-5xl sm:text-6xl md:text-7xl font-black leading-[1.03] tracking-[-0.03em] text-[var(--text)] mb-5">
+                Study geology{' '}
+                <span className="text-[var(--accent-text)]">the visual way.</span>
+              </h1>
+              <p className="text-[var(--text-muted)] text-base md:text-lg leading-relaxed max-w-lg mb-8">
+                Interactive 3D crystal labs, IUGS petrology tools, and UPSC GSI / GATE PYQs.
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <a
+                  href="/pyq/"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[var(--accent-fill)] text-[var(--on-accent)] hover:bg-[var(--accent-fill-hover)] font-mono text-xs font-bold uppercase tracking-widest transition-all"
+                  style={{ textShadow: 'none' }}
+                >
+                  Open PYQ Studio <ArrowRight className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const el = document.getElementById('research');
+                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/25 bg-[rgba(7,26,43,0.35)] hover:bg-[rgba(14,42,68,0.65)] hover:border-white/40 text-[var(--text)] font-mono text-xs font-semibold uppercase tracking-widest transition-all backdrop-blur-sm"
+                  style={{ textShadow: 'none' }}
+                >
+                  Explore 3D Labs
+                </button>
+              </div>
+            </motion.div>
 
-                <div className="flex gap-12">
-                  {item.stats.map((stat) => (
-                    <div key={stat.label}>
-                      <div className={cn('font-display text-2xl font-bold mb-1', item.color)}>{stat.value}</div>
-                      <div className="font-mono text-[9px] uppercase tracking-widest text-slate-500">{stat.label}</div>
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-            </section>
-          ))}
+            {/* Phase 2 Overlay — Himalayan Alpenglow Dawn */}
+            <div
+              aria-hidden={p2Opacity < 0.05}
+              style={{
+                opacity: p2Opacity,
+                transform: `translate3d(0, ${p2Y.toFixed(2)}px, 0)`,
+              }}
+              className={cn(
+                'absolute top-[32%] md:top-[34%] left-[6%] md:left-[8%] max-w-lg z-30 will-change-transform [text-shadow:0_1px_16px_rgba(248,250,252,0.85)]',
+                p2Opacity < 0.05 ? 'pointer-events-none' : 'pointer-events-auto'
+              )}
+            >
+              <p className="text-xs uppercase tracking-[0.2em] font-semibold text-[#1D4ED8] mb-3">
+                02 · 3D INTERACTIVE LABS
+              </p>
+              <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight leading-[1.08] text-[#0F172A]">
+                See structures in <span className="text-[#1D4ED8]">three dimensions.</span>
+              </h2>
+              <p className="text-base md:text-lg mt-4 leading-relaxed max-w-md text-[#0F172A]">
+                Rotate crystal lattices, plot stereographic projections, and inspect geological cross-sections instead of memorizing flat diagrams.
+              </p>
+            </div>
+
+            {/* Phase 3 Overlay — Volcanic Dusk (centered cleanly inside sticky viewport, full brightness opacity 1.0) */}
+            <div
+              aria-hidden={p3Opacity < 0.05}
+              style={{
+                opacity: p3Opacity,
+                transform: `translate3d(0, calc(-50% + ${p3Y.toFixed(2)}px), 0)`,
+              }}
+              className={cn(
+                'absolute top-1/2 left-[6%] md:left-[8%] max-w-lg pt-6 pb-8 z-30 will-change-transform [text-shadow:0_2px_20px_rgba(7,26,43,0.72)]',
+                p3Opacity < 0.05 ? 'pointer-events-none' : 'pointer-events-auto'
+              )}
+            >
+              <p className="text-xs uppercase tracking-[0.2em] font-semibold text-[#FDBA74] mb-3">
+                03 · PETROLOGY &amp; PYQ STUDIO
+              </p>
+              <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight leading-[1.08] text-[#FFFFFF]">
+                From phase diagrams to <span className="text-[#F5C84C]">exam mastery.</span>
+              </h2>
+              <p className="text-base md:text-lg mt-4 leading-relaxed max-w-md text-[#CBD5E1] [text-shadow:0_2px_16px_rgba(7,26,43,0.85)]">
+                Trace live igneous crystallization paths and drill 10+ years of UPSC GSI, GATE, NET, and JAM questions in one workspace.
+              </p>
+              <a
+                href="/pyq/"
+                style={{ textShadow: 'none' }}
+                className={cn(
+                  'mt-6 inline-flex items-center gap-2 rounded-full bg-[#F5C84C] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#071A2B] shadow-lg hover:bg-[#FDE047] transition-colors',
+                  p3Opacity >= 0.05 ? 'pointer-events-auto' : 'pointer-events-none'
+                )}
+              >
+                Launch GeoPYQ Studio →
+              </a>
+            </div>
+
+            {/* Subtle Vertical Phase Progress Rail (Right Edge) */}
+            <div
+              aria-hidden="true"
+              style={{ opacity: railOpacity }}
+              className={cn(
+                'absolute right-6 top-1/2 -translate-y-1/2 hidden md:flex flex-col gap-3 z-20 pointer-events-none transition-all duration-300',
+                activeChapter >= 2 && 'bg-[#071A2B]/45 backdrop-blur-sm px-2 py-3 rounded-full'
+              )}
+            >
+              {[1, 2, 3].map((num) => {
+                const isActive = activeChapter === num;
+                return (
+                  <div key={num} className="flex items-center justify-end gap-2">
+                    <span
+                      className={cn(
+                        'font-mono text-[10px] tracking-[0.16em] transition-colors duration-300',
+                        isActive
+                          ? activeChapter === 3
+                            ? 'text-[#FDBA74] font-semibold'
+                            : 'text-[#F8FAFC] font-semibold'
+                          : 'text-white/45'
+                      )}
+                    >
+                      0{num}
+                    </span>
+                    <span
+                      className={cn(
+                        'rounded-full transition-all duration-300',
+                        isActive
+                          ? activeChapter === 3
+                            ? 'w-2 h-2 bg-[#FDBA74]'
+                            : 'w-2 h-2 bg-[#E6C675]'
+                          : 'w-1.5 h-1.5 bg-white/35'
+                      )}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </section>
         </div>
 
-        {/* 2. Research Section */}
-        <section id="research" className="min-h-screen py-32 px-6 md:px-12 pointer-events-auto flex items-center">
-          <div className="max-w-7xl mx-auto w-full">
-            <div className="text-center mb-24">
-              <motion.span
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                className="font-mono text-[10px] uppercase tracking-[0.5em] text-blue-500 mb-4 block"
-              >
-                Scientific Capabilities
-              </motion.span>
-              <motion.h2
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                className="font-display text-4xl md:text-6xl font-bold mb-6"
-              >
-                Study geology <span className="text-blue-400">the visual way.</span>
-              </motion.h2>
-              <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 }}
-                className="text-slate-400 max-w-2xl mx-auto"
-              >
-                Interactive 3D crystals, UPSC GSI PYQs explained option by option, and geological timelines.
-              </motion.p>
-            </div>
+        {/* ACT 2: Solid Night editorial canvas rising cleanly over the 3D stage */}
+        <div className="relative z-10">
+          {/* Smooth 140px top transition fade */}
+          <div
+            aria-hidden="true"
+            className="w-full h-[140px] pointer-events-none"
+            style={{ background: 'linear-gradient(to bottom, transparent 0%, #071A2B 140px)' }}
+          />
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {[
-                { icon: Wind, title: 'Crystallography 3D', desc: 'Rotate all 32 crystal classes and see the stereogram.' },
-                { icon: Layers, title: 'PYQ Studio', desc: 'UPSC GSI questions explained option by option, with more exams coming.' },
-                { icon: Zap, title: 'Time Scale', desc: 'An interactive geological timeline from the Hadean to the Holocene.' },
-                { icon: Mountain, title: 'Topographic Evolution', desc: 'Monitoring erosion and uplift patterns to predict future landscape transformations.' },
-                { icon: Globe, title: 'Global Data Sync', desc: 'Seamless integration with international geological databases for collaborative research.' },
-                { icon: Flame, title: 'Thermal Analysis', desc: 'Infrared monitoring of geothermal hotspots and magma chamber dynamics.' },
-              ].map((feature, i) => (
-                <motion.div
-                  initial={{ opacity: 0, x: -50 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.8, delay: 0.2 }}
-                  key={i}
-                  className="max-w-xl p-8 md:p-12 bg-slate-900/10 border border-white/10 rounded-3xl shadow-2xl transition-transform hover:-translate-y-2"
-                >
-                  <div className="w-12 h-12 bg-blue-500/10 rounded-xl flex items-center justify-center mb-6">
-                    <feature.icon className="w-6 h-6 text-blue-400" />
+          <div className="bg-[var(--bg)]">
+            {/* 4-Column Stripe-style Hairline Proof Strip */}
+            <section aria-label="Platform highlights" className="px-6 md:px-12">
+              <div className="max-w-6xl mx-auto border-y border-white/[0.08] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08]">
+                {[
+                  { value: '32', label: '3D Crystal Classes' },
+                  { value: 'UPSC GSI & GATE', label: 'PYQ Bank' },
+                  { value: 'IUGS', label: 'QAPF Classifier' },
+                  { value: '100%', label: 'Free & Interactive' },
+                ].map((stat) => (
+                  <div key={stat.label} className="py-6 sm:px-6 first:sm:pl-0 last:sm:pr-0">
+                    <div className="font-mono text-lg md:text-xl font-bold text-[var(--text)] tracking-[-0.02em]">
+                      {stat.value}
+                    </div>
+                    <div className="mt-1 text-xs font-mono uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                      {stat.label}
+                    </div>
                   </div>
-                  <h3 className="font-display text-xl font-bold mb-3">{feature.title}</h3>
-                  <p className="text-slate-400 text-sm leading-relaxed">{feature.desc}</p>
-                </motion.div>
-              ))}
+                ))}
+              </div>
+            </section>
+
+            {/* Capabilities — 4 Real Tools Bento Grid */}
+            <section id="research" className="py-24 px-6 md:px-12 pointer-events-auto">
+              <div className="max-w-6xl mx-auto w-full space-y-12">
+                <div className="max-w-2xl">
+                  <motion.span
+                    initial={{ opacity: 0 }}
+                    whileInView={{ opacity: 1 }}
+                    viewport={{ once: true }}
+                    className="font-mono text-[10px] uppercase tracking-[0.4em] text-[var(--accent-text)] mb-4 block"
+                  >
+                    Interactive Tools
+                  </motion.span>
+                  <motion.h2
+                    initial={{ opacity: 0, y: 16 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    className="font-display text-4xl md:text-5xl font-bold tracking-[-0.03em] leading-[1.08] text-[var(--text)] mb-4"
+                  >
+                    Built for <span className="text-[var(--accent-text)]">real geology study.</span>
+                  </motion.h2>
+                  <motion.p
+                    initial={{ opacity: 0, y: 16 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: 0.08 }}
+                    className="text-[var(--text-muted)] text-sm md:text-base leading-relaxed"
+                  >
+                    Every tool below is live, interactive, and built around standard earth science curricula.
+                  </motion.p>
+                </div>
+
+                {/* 12-column Bento Grid: 4 real clickable GeoTopia tools */}
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+                  {/* Top Row 1: PYQ Studio (7 cols) */}
+                  <motion.a
+                    href="/pyq/"
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.45 }}
+                    className="group md:col-span-7 p-6 md:p-7 rounded-2xl bg-[var(--surface-1)] hover:bg-[var(--surface-2)] border border-white/[0.08] hover:border-[var(--border-gold)] transition-colors flex flex-col justify-between"
+                  >
+                    <div>
+                      {/* Tactile MCQ Miniature */}
+                      <div
+                        aria-hidden="true"
+                        className="h-40 overflow-hidden relative rounded-xl bg-[var(--bg-deep)] border border-white/[0.06] p-4 flex flex-col justify-between mb-6"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full font-mono text-[10px] font-semibold bg-[var(--surface-1)] border border-[var(--border-gold)] text-[var(--accent-text)] transition-transform duration-300 ease-out group-hover:-translate-y-1 motion-reduce:transition-none">
+                            UPSC GSI · GATE
+                          </span>
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full font-mono text-[10px] bg-white/[0.04] border border-white/[0.08] text-[var(--text-muted)] transition-transform duration-300 delay-75 ease-out group-hover:-translate-y-1 motion-reduce:transition-none">
+                            Option-by-option
+                          </span>
+                        </div>
+
+                        <div className="space-y-1.5 my-2">
+                          <div className="h-2.5 w-4/5 rounded-full bg-white/[0.18]" />
+                          <div className="h-2 w-1/2 rounded-full bg-white/[0.08]" />
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <div className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-white/[0.06]">
+                            <span className="w-4 h-4 rounded text-[9px] font-mono font-bold flex items-center justify-center bg-white/[0.06] text-[var(--text-muted)]">A</span>
+                            <div className="h-1.5 w-2/5 rounded-full bg-white/[0.14]" />
+                          </div>
+                          <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-white/[0.06] transition-all duration-300 ease-out group-hover:border-emerald-400/50 group-hover:bg-emerald-400/10 motion-reduce:transition-none">
+                            <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                              <span className="w-4 h-4 rounded text-[9px] font-mono font-bold flex items-center justify-center bg-white/[0.06] text-[var(--text-muted)] transition-colors duration-300 group-hover:bg-emerald-400/20 group-hover:text-emerald-300">B</span>
+                              <div className="h-1.5 w-3/5 rounded-full bg-white/[0.18] transition-colors duration-300 group-hover:bg-emerald-300/70" />
+                            </div>
+                            <Check
+                              className="w-3.5 h-3.5 text-emerald-400 opacity-0 scale-75 transition-all duration-300 ease-out group-hover:opacity-100 group-hover:scale-100 motion-reduce:transition-none shrink-0"
+                              strokeWidth={2.5}
+                            />
+                          </div>
+                          <div className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-white/[0.06]">
+                            <span className="w-4 h-4 rounded text-[9px] font-mono font-bold flex items-center justify-center bg-white/[0.06] text-[var(--text-muted)]">C</span>
+                            <div className="h-1.5 w-1/3 rounded-full bg-white/[0.12]" />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-3 mb-2">
+                        <div className="flex items-center gap-2.5">
+                          <Layers className="w-4 h-4 text-[var(--accent-text)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                          <h3 className="font-display text-2xl font-bold tracking-[-0.03em] text-[var(--text)]">
+                            PYQ Studio
+                          </h3>
+                        </div>
+                        <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[var(--accent-text)]">
+                          Flagship
+                        </span>
+                      </div>
+                      <p className="text-sm text-[var(--text-muted)] leading-relaxed max-w-lg">
+                        UPSC GSI &amp; GATE GG previous year questions explained option by option, with diagrams, NAT/MSQ support, and instant review.
+                      </p>
+                    </div>
+                    <div className="mt-5 inline-flex items-center gap-2 font-mono text-xs font-semibold text-[var(--accent-text)] group-hover:translate-x-0.5 transition-transform">
+                      Launch PYQ Studio <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                    </div>
+                  </motion.a>
+
+                  {/* Top Row 2: Crystallography 3D (5 cols) */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.45, delay: 0.06 }}
+                    className="md:col-span-5"
+                  >
+                    <Link
+                      to="/lab/crystallography"
+                      className="group h-full p-6 md:p-7 rounded-2xl bg-[var(--surface-1)] hover:bg-[var(--surface-2)] border border-white/[0.08] hover:border-white/[0.20] transition-colors flex flex-col justify-between"
+                    >
+                      <div>
+                        {/* Rotating Stereonet + Wireframe Crystal Miniature */}
+                        <div
+                          aria-hidden="true"
+                          className="h-40 overflow-hidden relative rounded-xl bg-[var(--bg-deep)] border border-white/[0.06] flex items-center justify-center mb-6"
+                        >
+                          <span className="absolute top-2.5 left-3 font-mono text-[10px] text-[var(--text-faint)] tracking-[0.06em]">
+                            4/mmm · 32 classes
+                          </span>
+                          <svg
+                            viewBox="0 0 140 140"
+                            fill="none"
+                            className="w-32 h-32 transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none"
+                          >
+                            {/* Outer stereonet & Wulff arcs */}
+                            <circle cx="70" cy="70" r="54" stroke="rgba(244,241,232,0.16)" strokeWidth="1" />
+                            <ellipse cx="70" cy="70" rx="28" ry="54" stroke="rgba(244,241,232,0.09)" strokeWidth="0.9" />
+                            <ellipse cx="70" cy="70" rx="54" ry="26" stroke="rgba(244,241,232,0.09)" strokeWidth="0.9" />
+                            <line x1="16" y1="70" x2="124" y2="70" stroke="rgba(244,241,232,0.12)" strokeWidth="0.9" />
+                            <line x1="70" y1="16" x2="70" y2="124" stroke="rgba(244,241,232,0.12)" strokeWidth="0.9" />
+
+                            {/* Slow rotating crystal wireframe + symmetry poles */}
+                            <g className="bento-crystal-spin">
+                              <polygon
+                                points="70,34 101,52 101,88 70,106 39,88 39,52"
+                                stroke="rgba(168,186,203,0.48)"
+                                strokeWidth="1.25"
+                                className="transition-colors duration-300 group-hover:stroke-[rgba(244,241,232,0.78)]"
+                              />
+                              <line x1="70" y1="34" x2="70" y2="106" stroke="rgba(168,186,203,0.3)" strokeWidth="0.9" strokeDasharray="3 3" />
+                              <line x1="39" y1="52" x2="101" y2="88" stroke="rgba(168,186,203,0.3)" strokeWidth="0.9" strokeDasharray="3 3" />
+                              <line x1="101" y1="52" x2="39" y2="88" stroke="rgba(168,186,203,0.3)" strokeWidth="0.9" strokeDasharray="3 3" />
+                              <polygon
+                                points="70,48 89,70 70,92 51,70"
+                                stroke="rgba(230,198,117,0.45)"
+                                strokeWidth="1.1"
+                                className="transition-colors duration-300 group-hover:stroke-[#E6C675]"
+                              />
+                              {/* Gold symmetry pole markers */}
+                              <circle cx="70" cy="34" r="3" fill="var(--accent-text)" className="opacity-70 transition-opacity duration-300 group-hover:opacity-100" />
+                              <circle cx="70" cy="106" r="3" fill="var(--accent-text)" className="opacity-70 transition-opacity duration-300 group-hover:opacity-100" />
+                              <circle cx="39" cy="52" r="2.6" fill="var(--accent-text)" className="opacity-55 transition-opacity duration-300 group-hover:opacity-100" />
+                              <circle cx="101" cy="52" r="2.6" fill="var(--accent-text)" className="opacity-55 transition-opacity duration-300 group-hover:opacity-100" />
+                              <circle cx="39" cy="88" r="2.6" fill="var(--accent-text)" className="opacity-55 transition-opacity duration-300 group-hover:opacity-100" />
+                              <circle cx="101" cy="88" r="2.6" fill="var(--accent-text)" className="opacity-55 transition-opacity duration-300 group-hover:opacity-100" />
+                              <circle cx="70" cy="70" r="3.4" fill="var(--accent-text)" className="opacity-85 transition-opacity duration-300 group-hover:opacity-100" />
+                            </g>
+                          </svg>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-3 mb-2">
+                          <div className="flex items-center gap-2.5">
+                            <Box className="w-4 h-4 text-[var(--text)] group-hover:text-[var(--accent-text)] transition-colors shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                            <h3 className="font-display text-2xl font-bold tracking-[-0.03em] text-[var(--text)]">
+                              Crystallography 3D
+                            </h3>
+                          </div>
+                          <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                            3D Studio
+                          </span>
+                        </div>
+                        <p className="text-sm text-[var(--text-muted)] leading-relaxed">
+                          Rotate all 32 crystal classes, inspect symmetry elements, and project the live stereogram.
+                        </p>
+                      </div>
+                      <div className="mt-5 inline-flex items-center gap-2 font-mono text-xs font-semibold text-[var(--text)] group-hover:text-[var(--accent-text)] group-hover:translate-x-0.5 transition-all">
+                        Open Crystal Lab <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                      </div>
+                    </Link>
+                  </motion.div>
+
+                  {/* Bottom Row 1: Petrology & QAPF Lab (6 cols) */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.45, delay: 0.08 }}
+                    className="md:col-span-6"
+                  >
+                    <Link
+                      to="/lab/petrology/qapf"
+                      className="group h-full p-6 md:p-7 rounded-2xl bg-[var(--surface-1)] hover:bg-[var(--surface-2)] border border-white/[0.08] hover:border-white/[0.20] transition-colors flex flex-col justify-between"
+                    >
+                      <div>
+                        {/* IUGS QAPF Diamond Miniature */}
+                        <div
+                          aria-hidden="true"
+                          className="h-32 overflow-hidden relative rounded-xl bg-[var(--bg-deep)] border border-white/[0.06] flex items-center justify-between gap-4 px-5 mb-5"
+                        >
+                          <div className="relative w-28 h-28 shrink-0 flex items-center justify-center">
+                            <svg viewBox="0 0 120 120" fill="none" className="w-28 h-28">
+                              {/* Outer diamond */}
+                              <polygon points="60,12 106,60 60,108 14,60" stroke="rgba(244,241,232,0.34)" strokeWidth="1.2" />
+                              {/* Horizontal Q/F dividers */}
+                              <line x1="41.6" y1="31.2" x2="78.4" y2="31.2" stroke="rgba(244,241,232,0.16)" strokeWidth="0.9" />
+                              <line x1="23.2" y1="50.4" x2="96.8" y2="50.4" stroke="rgba(244,241,232,0.22)" strokeWidth="0.9" />
+                              <line x1="14" y1="60" x2="106" y2="60" stroke="rgba(244,241,232,0.24)" strokeWidth="1" />
+                              <line x1="23.2" y1="69.6" x2="96.8" y2="69.6" stroke="rgba(244,241,232,0.16)" strokeWidth="0.9" />
+                              <line x1="41.6" y1="88.8" x2="78.4" y2="88.8" stroke="rgba(244,241,232,0.14)" strokeWidth="0.9" />
+                              {/* Feldspar ratio rays */}
+                              <line x1="60" y1="12" x2="43" y2="60" stroke="rgba(244,241,232,0.15)" strokeWidth="0.9" />
+                              <line x1="60" y1="12" x2="60" y2="60" stroke="rgba(244,241,232,0.18)" strokeWidth="0.9" />
+                              <line x1="60" y1="12" x2="77" y2="60" stroke="rgba(244,241,232,0.15)" strokeWidth="0.9" />
+                              <line x1="60" y1="108" x2="43" y2="60" stroke="rgba(244,241,232,0.12)" strokeWidth="0.9" />
+                              <line x1="60" y1="108" x2="77" y2="60" stroke="rgba(244,241,232,0.12)" strokeWidth="0.9" />
+                              {/* Vertex labels */}
+                              <text x="60" y="9" textAnchor="middle" fill="var(--text-muted)" fontSize="8.5" fontFamily="JetBrains Mono, monospace" fontWeight="700">Q</text>
+                              <text x="7" y="63" textAnchor="middle" fill="var(--text-muted)" fontSize="8.5" fontFamily="JetBrains Mono, monospace" fontWeight="700">A</text>
+                              <text x="113" y="63" textAnchor="middle" fill="var(--text-muted)" fontSize="8.5" fontFamily="JetBrains Mono, monospace" fontWeight="700">P</text>
+                              <text x="60" y="118" textAnchor="middle" fill="var(--text-muted)" fontSize="8.5" fontFamily="JetBrains Mono, monospace" fontWeight="700">F</text>
+                              {/* Gliding gold plotting dot + centered pulse ring */}
+                              <g className="transition-transform duration-500 ease-out group-hover:translate-x-[15px] group-hover:translate-y-[4px] motion-reduce:transition-none">
+                                <circle cx="52" cy="40" r="6" fill="var(--accent-text)" className="bento-qapf-ping" />
+                                <circle cx="52" cy="40" r="7" fill="var(--accent-text)" opacity="0.18" />
+                                <circle cx="52" cy="40" r="3.4" fill="var(--accent-text)" stroke="var(--bg-deep)" strokeWidth="1" />
+                              </g>
+                            </svg>
+                          </div>
+
+                          <div className="flex flex-col items-end gap-2 min-w-0">
+                            <span className="inline-flex items-center px-2.5 py-1 rounded-md font-mono text-[11px] font-semibold bg-[var(--surface-1)] border border-[var(--border-gold)] text-[var(--accent-text)] whitespace-nowrap">
+                              Q 35 · A 45 · P 20
+                            </span>
+                            <span className="font-mono text-[10px] text-[var(--text-muted)] text-right">
+                              Granite · Field 3b
+                            </span>
+                            <span className="font-mono text-[10px] text-[var(--text-faint)] opacity-60 group-hover:opacity-100 transition-opacity duration-300 text-right">
+                              Hover to shift → 3b/4
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-3 mb-2">
+                          <div className="flex items-center gap-2.5">
+                            <FlaskConical className="w-4 h-4 text-[var(--text)] group-hover:text-[var(--accent-text)] transition-colors shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                            <h3 className="font-display text-xl md:text-2xl font-bold tracking-[-0.02em] text-[var(--text)]">
+                              Petrology &amp; QAPF Lab
+                            </h3>
+                          </div>
+                          <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[var(--text-muted)] whitespace-nowrap">
+                            IUGS Modal
+                          </span>
+                        </div>
+                        <p className="text-sm text-[var(--text-muted)] leading-relaxed">
+                          Interactive plutonic and volcanic QAPF classification following Streckeisen (1976) and Le Maitre et al. (2002).
+                        </p>
+                      </div>
+                      <div className="mt-5 inline-flex items-center gap-2 font-mono text-xs font-semibold text-[var(--text)] group-hover:text-[var(--accent-text)] group-hover:translate-x-0.5 transition-all">
+                        Open QAPF Lab <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                      </div>
+                    </Link>
+                  </motion.div>
+
+                  {/* Bottom Row 2: Geological Time Scale (6 cols) */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.45, delay: 0.12 }}
+                    className="md:col-span-6"
+                  >
+                    <Link
+                      to="/timescale"
+                      className="group h-full p-6 md:p-7 rounded-2xl bg-[var(--surface-1)] hover:bg-[var(--surface-2)] border border-white/[0.08] hover:border-white/[0.20] transition-colors flex flex-col justify-between"
+                    >
+                      <div>
+                        {/* Stratigraphic Timeline Bar Miniature */}
+                        <div
+                          aria-hidden="true"
+                          className="h-32 overflow-hidden relative rounded-xl bg-[var(--bg-deep)] border border-white/[0.06] flex flex-col justify-center gap-2 px-5 mb-5"
+                        >
+                          {/* Top marker row (fixed height for CLS = 0) */}
+                          <div className="relative h-5 w-full">
+                            <div className="absolute right-[4%] bottom-0 flex flex-col items-end opacity-0 translate-y-1 transition-all duration-500 ease-out group-hover:opacity-100 group-hover:translate-y-0 motion-reduce:transition-none">
+                              <span className="font-mono text-[10px] font-semibold text-[var(--accent-text)] whitespace-nowrap leading-none mb-1">
+                                66 Ma · K-Pg
+                              </span>
+                              <span className="w-px h-2 bg-[var(--accent-text)]/80" />
+                            </div>
+                          </div>
+
+                          {/* 4-segment stratigraphic bar */}
+                          <div className="relative h-10 w-full rounded-lg overflow-hidden border border-white/[0.08] flex">
+                            <div className="basis-[14%] group-hover:basis-[10%] transition-all duration-500 ease-out motion-reduce:transition-none bg-slate-700/75 border-r border-[var(--bg-deep)] flex items-center justify-center overflow-hidden px-1">
+                              <span className="font-mono text-[9.5px] text-slate-300/85 truncate">Hadean</span>
+                            </div>
+                            <div className="basis-[30%] group-hover:basis-[22%] transition-all duration-500 ease-out motion-reduce:transition-none bg-emerald-950/90 border-r border-[var(--bg-deep)] flex items-center justify-center overflow-hidden px-1">
+                              <span className="font-mono text-[9.5px] text-emerald-200/75 truncate">Archean</span>
+                            </div>
+                            <div className="basis-[40%] group-hover:basis-[28%] transition-all duration-500 ease-out motion-reduce:transition-none bg-cyan-950/90 border-r border-[var(--bg-deep)] flex items-center justify-center overflow-hidden px-1">
+                              <span className="font-mono text-[9.5px] text-cyan-200/80 truncate">Proterozoic</span>
+                            </div>
+                            <div className="relative basis-[16%] group-hover:basis-[40%] transition-all duration-500 ease-out motion-reduce:transition-none bg-[var(--accent-fill)]/20 group-hover:bg-[var(--accent-fill)]/32 flex items-center justify-center overflow-hidden px-1">
+                              <span className="font-mono text-[9.5px] font-semibold text-[var(--accent-text)] truncate">Phanerozoic</span>
+                              {/* Vertical K-Pg hairline marker inside Phanerozoic */}
+                              <span className="pointer-events-none absolute right-[12%] inset-y-0 w-px bg-[var(--accent-text)] opacity-0 transition-opacity duration-500 group-hover:opacity-100 motion-reduce:transition-none" />
+                            </div>
+                          </div>
+
+                          {/* Bottom axis labels */}
+                          <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-faint)]">
+                            <span>4.6 Ga</span>
+                            <span>541 Ma</span>
+                            <span>Present</span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-3 mb-2">
+                          <div className="flex items-center gap-2.5">
+                            <Clock className="w-4 h-4 text-[var(--text)] group-hover:text-[var(--accent-text)] transition-colors shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                            <h3 className="font-display text-xl md:text-2xl font-bold tracking-[-0.02em] text-[var(--text)]">
+                              Geological Time Scale
+                            </h3>
+                          </div>
+                          <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[var(--text-muted)] whitespace-nowrap">
+                            Stratigraphy
+                          </span>
+                        </div>
+                        <p className="text-sm text-[var(--text-muted)] leading-relaxed">
+                          Explore eons, eras, and periods from the Hadean to the Holocene with extinction events, fossils, and oxygen levels.
+                        </p>
+                      </div>
+                      <div className="mt-5 inline-flex items-center gap-2 font-mono text-xs font-semibold text-[var(--text)] group-hover:text-[var(--accent-text)] group-hover:translate-x-0.5 transition-all">
+                        Explore Timeline <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                      </div>
+                    </Link>
+                  </motion.div>
+                </div>
+              </div>
+            </section>
+
+            {/* 3. Data Section (Contains Library, Exams, Minerals, and Footer) */}
+            <div id="data">
+              <ContentOverlay />
             </div>
           </div>
-        </section>
-
-        {/* 3. Data Section (Contains Library, Exams, Minerals, and Footer) */}
-        <div id="data">
-          <ContentOverlay />
         </div>
       </div>
 
       {/* --- FIXED UI: SCROLL INDICATOR --- */}
-      <div className="fixed bottom-12 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-4 pointer-events-none opacity-50">
+      <div
+        aria-hidden="true"
+        className={cn(
+          'fixed inset-x-0 bottom-0 h-[110px] z-[15] pointer-events-none transition-opacity duration-300',
+          showScrollCue ? 'opacity-100' : 'opacity-0'
+        )}
+        style={{ background: 'linear-gradient(to top, rgba(2, 6, 16, 0.92) 0%, rgba(2, 6, 16, 0.45) 45%, transparent 100%)' }}
+      />
+      <div
+        aria-hidden={!showScrollCue}
+        className={cn(
+          'fixed bottom-12 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-4 pointer-events-none transition-opacity duration-300',
+          showScrollCue ? 'opacity-75' : 'opacity-0'
+        )}
+      >
         <span className="font-mono text-[10px] uppercase tracking-[0.35em] text-slate-300">Scroll to explore</span>
         <div className="w-[1px] h-12 bg-gradient-to-b from-blue-500 to-transparent animate-pulse" />
       </div>
