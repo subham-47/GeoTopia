@@ -4,8 +4,31 @@ import { motion } from 'motion/react';
 import Lenis from 'lenis';
 import { Menu, X, Box, Layers, Clock, FlaskConical, ArrowRight, Check } from 'lucide-react';
 import { cn } from './lib/utils';
-import GlacierScene from './components/GlacierScene';
+import MobileHeroBackdrop from './components/MobileHeroBackdrop';
 import ContentOverlay from './components/ContentOverlay';
+
+// Lazy-loaded strictly on desktop (>= 768px) so mobile browsers download 0 KB of Three.js / Draco / .glb assets
+const GlacierScene = React.lazy(() => import('./components/GlacierScene'));
+
+function useIsDesktop(): boolean {
+  const [isDesktop, setIsDesktop] = React.useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 768px)').matches : true
+  );
+
+  React.useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    setIsDesktop(mq.matches);
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', onChange);
+      return () => mq.removeEventListener('change', onChange);
+    }
+    mq.addListener(onChange);
+    return () => mq.removeListener(onChange);
+  }, []);
+
+  return isDesktop;
+}
 import MobileNavDrawer from './components/MobileNavDrawer';
 import Logo from './components/Logo';
 import QuizTopics from './pages/QuizTopics';
@@ -23,6 +46,11 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 }
 
 function App() {
+  const isDesktop = useIsDesktop();
+  const isCleanCapture =
+    import.meta.env.DEV &&
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('clean') === '1';
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
   const [isSearchOpen, setIsSearchOpen] = React.useState(false);
   const mobileTriggerRef = React.useRef<HTMLButtonElement>(null);
@@ -154,6 +182,10 @@ function App() {
     };
 
     const handleScroll = () => {
+      const sc = document.getElementById('scroll-container');
+      const act1Height = sc ? Math.max(1, sc.offsetHeight) : Math.max(1, window.innerHeight * 4.8);
+      const maxPinScroll = Math.max(1, act1Height - window.innerHeight);
+      scrollProgressRef.current = Math.max(0, Math.min(1, window.scrollY / maxPinScroll));
       if (!scrollRafId) {
         scrollRafId = requestAnimationFrame(applyOverlays);
       }
@@ -209,10 +241,16 @@ function App() {
       data-theme="night"
       className="relative overflow-x-clip bg-[var(--bg)] text-[var(--text)] min-h-screen selection:bg-[#E6C675]/30"
     >
-      <GlacierScene onPhaseUpdate={noopPhaseUpdate} />
+      {isDesktop ? (
+        <React.Suspense fallback={<div className="fixed inset-0 bg-[#070B14]" />}>
+          <GlacierScene onPhaseUpdate={noopPhaseUpdate} />
+        </React.Suspense>
+      ) : (
+        <MobileHeroBackdrop scrollProgressRef={scrollProgressRef} />
+      )}
 
       {/* --- TOP NAVIGATION BAR (Natural Scroll, Container-Aligned) --- */}
-      <nav className="absolute top-0 inset-x-0 z-40 h-14 bg-transparent border-b border-transparent">
+      <nav className={cn('absolute top-0 inset-x-0 z-40 h-14 bg-transparent border-b border-transparent', isCleanCapture && 'invisible pointer-events-none')}>
         <div className="max-w-7xl mx-auto h-full px-6 flex items-center justify-between gap-6">
           {/* Left Cluster: Logo + Desktop Nav Links */}
           <div className="flex items-center gap-6 min-w-0">
@@ -393,17 +431,19 @@ function App() {
       </nav>
 
       {/* --- MOBILE DRAWER --- */}
-      <MobileNavDrawer
-        isOpen={isMobileMenuOpen}
-        onClose={() => setIsMobileMenuOpen(false)}
-        triggerRef={mobileTriggerRef}
-      />
+      <div className={cn(isCleanCapture && 'invisible pointer-events-none')}>
+        <MobileNavDrawer
+          isOpen={!isCleanCapture && isMobileMenuOpen}
+          onClose={() => setIsMobileMenuOpen(false)}
+          triggerRef={mobileTriggerRef}
+        />
+      </div>
 
       {/* --- SCROLLING CONTENT --- */}
       <div className="relative z-10">
         {/* ACT 1: Minimal Floating Hero over unobstructed 3D scroll scene (480vh -> generous Phase 3 hold plateau) */}
         <div id="scroll-container" className="relative h-[480vh] overflow-x-clip">
-          <section className="sticky top-0 hero-sticky-vh flex items-start pt-[14dvh] md:items-center md:pt-0 px-5 md:px-16 lg:px-24 pointer-events-none">
+          <section className={cn('sticky top-0 hero-sticky-vh flex items-start pt-[14dvh] md:items-center md:pt-0 px-5 md:px-16 lg:px-24 pointer-events-none', isCleanCapture && 'invisible')}>
             <div
               ref={heroOverlayRef}
               className="max-w-full md:max-w-xl w-full md:w-auto pointer-events-auto will-change-[opacity]"
@@ -547,8 +587,8 @@ function App() {
           </section>
         </div>
 
-        {/* ACT 2: Solid Night editorial canvas rising cleanly over the 3D stage */}
-        <div className="relative z-10">
+        {/* ACT 2: Solid Night editorial canvas rising cleanly over the 3D stage (kept mounted in ?clean=1 to preserve scroll height) */}
+        <div className={cn('relative z-10', isCleanCapture && 'invisible pointer-events-none')}>
           {/* Smooth 140px top transition fade */}
           <div
             aria-hidden="true"
@@ -937,14 +977,20 @@ function App() {
       <div
         ref={cueScrimRef}
         aria-hidden="true"
-        className="fixed inset-x-0 bottom-0 h-[110px] z-[15] pointer-events-none transition-opacity duration-300"
+        className={cn(
+          'fixed inset-x-0 bottom-0 h-[110px] z-[15] pointer-events-none transition-opacity duration-300',
+          isCleanCapture && 'invisible'
+        )}
         style={{ background: 'linear-gradient(to top, rgba(2, 6, 16, 0.92) 0%, rgba(2, 6, 16, 0.45) 45%, transparent 100%)', opacity: 1 }}
       />
       <div
         ref={cueLabelRef}
         aria-hidden={false}
         style={{ opacity: 0.75 }}
-        className="fixed bottom-16 md:bottom-12 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-3 md:gap-4 pointer-events-none transition-opacity duration-300"
+        className={cn(
+          'fixed bottom-16 md:bottom-12 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-3 md:gap-4 pointer-events-none transition-opacity duration-300',
+          isCleanCapture && 'invisible'
+        )}
       >
         <span className="font-mono text-[10px] uppercase tracking-[0.35em] text-slate-300">Scroll to explore</span>
         <div className="w-[1px] h-12 bg-gradient-to-b from-blue-500 to-transparent animate-pulse" />

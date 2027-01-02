@@ -1587,6 +1587,15 @@ function createRidgeGeometry(width: number, height: number, seed: number): THREE
   return geo;
 }
 
+export type HeroCapturePhase = 'glacier' | 'alpine' | 'volcano';
+
+declare global {
+  interface Window {
+    __captureHeroPhase?: (phase: HeroCapturePhase) => Promise<void>;
+    __releaseHeroPhase?: () => void;
+  }
+}
+
 interface GlacierSceneProps {
   onPhaseUpdate: (phase: number) => void;
 }
@@ -1650,6 +1659,7 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
       antialias: !initMobile,
       stencil: !initMobile,
       powerPreference: 'high-performance',
+      preserveDrawingBuffer: import.meta.env.DEV,
       alpha: true,
     });
 
@@ -5591,15 +5601,10 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
     let sunWarmth = 0;
     let sakuraWeight = 0;
 
-    ScrollTrigger.create({
-      trigger: '#scroll-container',
-      start: 'top top',
-      end: 'bottom bottom',
-      scrub: true,
-      onUpdate: (self) => {
-        const t = self.progress;
+    let capturedPhaseProgress: number | null = null;
+    const applyScrollState = (t: number) => {
         targetProgress = t;
-        if (!isMobileMode) {
+        if (!isMobileMode || capturedPhaseProgress !== null) {
           currentProgress = t;
         }
 
@@ -5858,6 +5863,70 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
         // Spiky slope cones permanently disabled on the main massif
         trees.visible = false;
         trees.count = 0;
+
+        // Hard zero-bleed isolation at pure Phase 2 (0.34..0.56) and pure Phase 3 (>= 0.74)
+        if (t >= 0.34 && t <= 0.56) {
+          if (!fallbackDisposed) mesh.visible = false;
+          volcGround.visible = false;
+          volcBasaltRocks.visible = false;
+          calderaMid.visible = false;
+          calderaFar.visible = false;
+          duskHaze.visible = false;
+          craterHalo.visible = false;
+          emberPoints.visible = false;
+          for (let i = 0; i < plumeCount; i++) plumeSprites[i].mesh.visible = false;
+          for (let i = 0; i < floatingIceFragments.length; i++) floatingIceFragments[i].mesh.visible = false;
+          for (let i = 0; i < mistyAuroraRibbons.length; i++) mistyAuroraRibbons[i].mesh.visible = false;
+          for (let i = 0; i < distantShelves.length; i++) distantShelves[i].mesh.visible = false;
+          for (let i = 0; i < snowLayers.length; i++) snowLayers[i].points.visible = false;
+          seaSmoke.visible = false;
+        } else if (t >= 0.74) {
+          if (!fallbackDisposed) mesh.visible = false;
+          s2Foothill.visible = false;
+          floraGroup.visible = false;
+          waterReflector.visible = false;
+          water.visible = false;
+          birdsGroup.visible = false;
+          sakuraInst.visible = false;
+          rainbow.visible = false;
+          waterfallMesh.visible = false;
+          waterfallMist.visible = false;
+          treelineGroup.visible = false;
+          fgDawnRidge.visible = false;
+          for (let i = 0; i < floatingIceFragments.length; i++) floatingIceFragments[i].mesh.visible = false;
+          for (let i = 0; i < bgRidges.length; i++) bgRidges[i].mesh.visible = false;
+          for (let i = 0; i < valleyFogPlanes.length; i++) valleyFogPlanes[i].mesh.visible = false;
+          for (let i = 0; i < clouds.length; i++) clouds[i].mesh.visible = false;
+          for (let i = 0; i < godRays.length; i++) godRays[i].mesh.visible = false;
+          for (let i = 0; i < cloudRiver.length; i++) cloudRiver[i].mesh.visible = false;
+          for (let i = 0; i < mistyAuroraRibbons.length; i++) mistyAuroraRibbons[i].mesh.visible = false;
+          for (let i = 0; i < distantShelves.length; i++) distantShelves[i].mesh.visible = false;
+          for (let i = 0; i < snowLayers.length; i++) snowLayers[i].points.visible = false;
+          seaSmoke.visible = false;
+        }
+    };
+
+    const renderFrame = () => {
+      glCtx.pixelStorei(glCtx.UNPACK_FLIP_Y_WEBGL, false);
+      glCtx.pixelStorei(glCtx.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      if (isMobileMode) {
+        // EffectComposer sets renderer.autoClear = false; clear color+depth+stencil before direct renders
+        renderer.state.buffers.depth.setMask(true);
+        renderer.clear(true, true, true);
+        renderer.render(scene, camera);
+      } else {
+        composer.render();
+      }
+    };
+
+    ScrollTrigger.create({
+      trigger: '#scroll-container',
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: true,
+      onUpdate: (self) => {
+        if (capturedPhaseProgress !== null) return;
+        applyScrollState(self.progress);
       },
     });
 
@@ -5868,8 +5937,8 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
       const delta = Math.min(0.05, Math.max(0.001, elapsedTime - prevElapsed));
       prevElapsed = elapsedTime;
       const tAnim = prefersReducedMotion ? 0 : elapsedTime;
-      // Frame-rate-independent damping on mobile touch-flicks (desktop remains instant 1.0)
-      if (isMobileMode) {
+      // Frame-rate-independent damping on mobile touch-flicks (instant when locked for capture or on desktop)
+      if (isMobileMode && capturedPhaseProgress === null) {
         currentProgress = THREE.MathUtils.damp(currentProgress, targetProgress, 6, delta);
       } else {
         currentProgress = targetProgress;
@@ -5976,7 +6045,9 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
 
       // Single continuous 3-act morph mesh (Basis iceberg -> massif mountain -> volcano)
       if (heroGroup) {
-        if (heroLoadTime !== null) {
+        if (capturedPhaseProgress !== null) {
+          heroUniforms.uReveal.value = 1.0;
+        } else if (heroLoadTime !== null) {
           heroUniforms.uReveal.value = prefersReducedMotion
             ? 1.0
             : smoothstep(0.0, 0.30, Math.max(0, elapsedTime - heroLoadTime));
@@ -6207,13 +6278,7 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
       // Legacy fountain physics retired (upgraded cooling embers replace it)
       currentFountainTime += (targetFountainTime - currentFountainTime) * 0.05;
 
-      glCtx.pixelStorei(glCtx.UNPACK_FLIP_Y_WEBGL, false);
-      glCtx.pixelStorei(glCtx.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-      if (isMobileMode) {
-        renderer.render(scene, camera);
-      } else {
-        composer.render();
-      }
+      renderFrame();
       animationFrameId = requestAnimationFrame(animate);
     };
 
@@ -6230,18 +6295,7 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
       animationFrameId = 0;
     };
 
-    const handleExitScroll = () => {
-      const container = containerRef.current;
-      if (!container) return;
-      const sc = document.getElementById('scroll-container');
-      const act1Height = sc ? Math.max(1, sc.offsetHeight) : Math.max(1, (window.innerHeight || 900) * 4.8);
-      const maxPinScroll = Math.max(1, act1Height - (window.innerHeight || 900));
-      const t = Math.max(0, Math.min(1, window.scrollY / maxPinScroll));
-      targetProgress = t;
-      if (!isMobileMode) {
-        currentProgress = t;
-      }
-
+    const updateCameraTargets = (t: number) => {
       // Locked desktop (>= 768px landscape) camera vs. portrait-aware mobile framing (lower 55% of screen, centered)
       const morphArc = Math.sin(smoothstep(0.10, 0.36, t) * Math.PI);
       const s2CamW = smoothstep(0.24, 0.34, t) * (1.0 - smoothstep(0.58, 0.66, t));
@@ -6256,6 +6310,22 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
         targetCamZ = 7.6;
         targetCamPitch = 0.125 + morphArc * 0.022 - s2CamW * 0.092;
       }
+    };
+
+    const handleExitScroll = () => {
+      if (capturedPhaseProgress !== null) return;
+      const container = containerRef.current;
+      if (!container) return;
+      const sc = document.getElementById('scroll-container');
+      const act1Height = sc ? Math.max(1, sc.offsetHeight) : Math.max(1, (window.innerHeight || 900) * 4.8);
+      const maxPinScroll = Math.max(1, act1Height - (window.innerHeight || 900));
+      const t = Math.max(0, Math.min(1, window.scrollY / maxPinScroll));
+      targetProgress = t;
+      if (!isMobileMode) {
+        currentProgress = t;
+      }
+
+      updateCameraTargets(t);
 
       container.style.opacity = '1';
       if (window.scrollY >= act1Height + 140) {
@@ -6272,14 +6342,62 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
     handleExitScroll();
     precompileAllShaders();
 
+    // Dev-only isolated phase capture helper (locks pure phase, waits 2 rAFs, exports 0.92 WebP)
+    if (import.meta.env.DEV) {
+      const PHASE_PROGRESS: Record<HeroCapturePhase, number> = {
+        glacier: 0.0,
+        alpine: 0.45,
+        volcano: 1.0,
+      };
+      const waitRaf = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+      window.__releaseHeroPhase = () => {
+        capturedPhaseProgress = null;
+        handleExitScroll();
+        const sc = document.getElementById('scroll-container');
+        const act1Height = sc ? Math.max(1, sc.offsetHeight) : Math.max(1, (window.innerHeight || 900) * 4.8);
+        const maxPinScroll = Math.max(1, act1Height - (window.innerHeight || 900));
+        applyScrollState(Math.max(0, Math.min(1, window.scrollY / maxPinScroll)));
+      };
+
+      window.__captureHeroPhase = async (phase: HeroCapturePhase) => {
+        const canvas = canvasRef.current;
+        const container = containerRef.current;
+        if (!canvas || !container || !(phase in PHASE_PROGRESS)) return;
+
+        const lockedT = PHASE_PROGRESS[phase];
+        capturedPhaseProgress = lockedT;
+        targetProgress = lockedT;
+        currentProgress = lockedT;
+        heroUniforms.uReveal.value = 1.0;
+
+        container.style.opacity = '1';
+        container.style.visibility = 'visible';
+        updateCameraTargets(lockedT);
+        baseCamX = targetCamX;
+        baseCamY = targetCamY;
+        baseCamZ = targetCamZ;
+        baseCamPitch = targetCamPitch;
+        applyScrollState(lockedT);
+        startLoop();
+
+        await waitRaf();
+        await waitRaf();
+
+        renderFrame();
+
+        const dataUrl = canvas.toDataURL('image/webp', 0.92);
+        const link = document.createElement('a');
+        link.href = dataUrl;
+        link.download = `hero-${phase}.webp`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      };
+    }
+
     if (isLoopRunning) {
-      glCtx.pixelStorei(glCtx.UNPACK_FLIP_Y_WEBGL, false);
-      glCtx.pixelStorei(glCtx.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-      if (isMobileMode) {
-        renderer.render(scene, camera);
-      } else {
-        composer.render();
-      }
+      renderFrame();
     }
 
     return () => {
@@ -6290,6 +6408,10 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
       window.removeEventListener('resize', handleExitScroll);
       window.removeEventListener('scroll', handleExitScroll);
       window.removeEventListener('mousemove', handleMouseMove);
+      if (import.meta.env.DEV) {
+        delete window.__captureHeroPhase;
+        delete window.__releaseHeroPhase;
+      }
 
       snowLayers.forEach((l) => {
         l.geo.dispose();
