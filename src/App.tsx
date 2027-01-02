@@ -25,15 +25,20 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 function App() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
   const [isSearchOpen, setIsSearchOpen] = React.useState(false);
-  const [showScrollCue, setShowScrollCue] = React.useState(true);
-  const [activeChapter, setActiveChapter] = React.useState<1 | 2 | 3>(1);
   const mobileTriggerRef = React.useRef<HTMLButtonElement>(null);
   const heroOverlayRef = React.useRef<HTMLDivElement>(null);
   const p2OverlayRef = React.useRef<HTMLDivElement>(null);
   const p3OverlayRef = React.useRef<HTMLDivElement>(null);
-  const progressRef = React.useRef(0);
-  const chapterRef = React.useRef<1 | 2 | 3>(1);
-  const cueRef = React.useRef(true);
+  const cueScrimRef = React.useRef<HTMLDivElement>(null);
+  const cueLabelRef = React.useRef<HTMLDivElement>(null);
+  const deskRailWrapRef = React.useRef<HTMLDivElement>(null);
+  const mobDotRefs = React.useRef<Array<HTMLSpanElement | null>>([null, null, null]);
+  const mobTextRefs = React.useRef<Array<HTMLSpanElement | null>>([null, null, null]);
+  const deskDotRefs = React.useRef<Array<HTMLSpanElement | null>>([null, null, null]);
+  const deskTextRefs = React.useRef<Array<HTMLSpanElement | null>>([null, null, null]);
+  const scrollProgressRef = React.useRef(0);
+  const chapterRef = React.useRef<number>(0);
+  const cueRef = React.useRef<boolean | null>(null);
   const noopPhaseUpdate = React.useCallback(() => {}, []);
 
   React.useEffect(() => {
@@ -48,7 +53,13 @@ function App() {
       const nextCue = y <= 120;
       if (nextCue !== cueRef.current) {
         cueRef.current = nextCue;
-        setShowScrollCue(nextCue);
+        if (cueScrimRef.current) {
+          cueScrimRef.current.style.opacity = nextCue ? '1' : '0';
+        }
+        if (cueLabelRef.current) {
+          cueLabelRef.current.style.opacity = nextCue ? '0.75' : '0';
+          cueLabelRef.current.setAttribute('aria-hidden', String(!nextCue));
+        }
       }
 
       // Hero scroll progress spans the pinned sticky track (0.00 -> 1.00 while sticky stays pinned):
@@ -56,12 +67,50 @@ function App() {
       const act1Height = sc ? Math.max(1, sc.offsetHeight) : Math.max(1, window.innerHeight * 4.8);
       const maxPinScroll = Math.max(1, act1Height - window.innerHeight);
       const t = Math.max(0, Math.min(1, y / maxPinScroll));
-      progressRef.current = t;
+      scrollProgressRef.current = t;
 
       const nextChapter: 1 | 2 | 3 = t < 0.25 ? 1 : t < 0.52 ? 2 : 3;
       if (nextChapter !== chapterRef.current) {
         chapterRef.current = nextChapter;
-        setActiveChapter(nextChapter);
+        const railWrap = deskRailWrapRef.current;
+        if (railWrap) {
+          railWrap.classList.toggle('bg-[#071A2B]/45', nextChapter >= 2);
+          railWrap.classList.toggle('backdrop-blur-sm', nextChapter >= 2);
+          railWrap.classList.toggle('px-2', nextChapter >= 2);
+          railWrap.classList.toggle('py-3', nextChapter >= 2);
+          railWrap.classList.toggle('rounded-full', nextChapter >= 2);
+        }
+        for (let idx = 0; idx < 3; idx++) {
+          const isActive = nextChapter === idx + 1;
+          const mDot = mobDotRefs.current[idx];
+          const mTxt = mobTextRefs.current[idx];
+          if (mDot) {
+            mDot.className = cn(
+              'rounded-full transition-all duration-300',
+              isActive ? (nextChapter === 3 ? 'w-2 h-2 bg-[#FDBA74]' : 'w-2 h-2 bg-[#E6C675]') : 'w-1.5 h-1.5 bg-white/35'
+            );
+          }
+          if (mTxt) {
+            mTxt.className = cn(
+              'font-mono text-[10px] tracking-[0.14em] transition-colors duration-300',
+              isActive ? (nextChapter === 3 ? 'text-[#FDBA74] font-semibold' : 'text-[#F8FAFC] font-semibold') : 'text-white/45'
+            );
+          }
+          const dDot = deskDotRefs.current[idx];
+          const dTxt = deskTextRefs.current[idx];
+          if (dDot) {
+            dDot.className = cn(
+              'rounded-full transition-all duration-300',
+              isActive ? (nextChapter === 3 ? 'w-2 h-2 bg-[#FDBA74]' : 'w-2 h-2 bg-[#E6C675]') : 'w-1.5 h-1.5 bg-white/35'
+            );
+          }
+          if (dTxt) {
+            dTxt.className = cn(
+              'font-mono text-[10px] tracking-[0.16em] transition-colors duration-300',
+              isActive ? (nextChapter === 3 ? 'text-[#FDBA74] font-semibold' : 'text-[#F8FAFC] font-semibold') : 'text-white/45'
+            );
+          }
+        }
       }
 
       const isMob = window.innerWidth < 768;
@@ -432,80 +481,68 @@ function App() {
               </a>
             </div>
 
-            {/* Subtle Bottom-Center Phase Indicator for Mobile (< 768px) */}
+            {/* Subtle Bottom-Center Phase Indicator for Mobile (< 768px) — ref-driven, zero React re-renders */}
             <div
               aria-hidden="true"
               className="absolute bottom-5 left-1/2 -translate-x-1/2 flex md:hidden items-center gap-3 z-20 pointer-events-none bg-[#071A2B]/55 backdrop-blur-sm px-3.5 py-1.5 rounded-full border border-white/10"
             >
-              {[1, 2, 3].map((num) => {
-                const isActive = activeChapter === num;
-                return (
-                  <div key={num} className="flex items-center gap-1.5">
-                    <span
-                      className={cn(
-                        'rounded-full transition-all duration-300',
-                        isActive
-                          ? activeChapter === 3
-                            ? 'w-2 h-2 bg-[#FDBA74]'
-                            : 'w-2 h-2 bg-[#E6C675]'
-                          : 'w-1.5 h-1.5 bg-white/35'
-                      )}
-                    />
-                    <span
-                      className={cn(
-                        'font-mono text-[10px] tracking-[0.14em] transition-colors duration-300',
-                        isActive
-                          ? activeChapter === 3
-                            ? 'text-[#FDBA74] font-semibold'
-                            : 'text-[#F8FAFC] font-semibold'
-                          : 'text-white/45'
-                      )}
-                    >
-                      0{num}
-                    </span>
-                  </div>
-                );
-              })}
+              {[1, 2, 3].map((num, idx) => (
+                <div key={num} className="flex items-center gap-1.5">
+                  <span
+                    ref={(el) => {
+                      mobDotRefs.current[idx] = el;
+                    }}
+                    className={cn(
+                      'rounded-full transition-all duration-300',
+                      num === 1 ? 'w-2 h-2 bg-[#E6C675]' : 'w-1.5 h-1.5 bg-white/35'
+                    )}
+                  />
+                  <span
+                    ref={(el) => {
+                      mobTextRefs.current[idx] = el;
+                    }}
+                    className={cn(
+                      'font-mono text-[10px] tracking-[0.14em] transition-colors duration-300',
+                      num === 1 ? 'text-[#F8FAFC] font-semibold' : 'text-white/45'
+                    )}
+                  >
+                    0{num}
+                  </span>
+                </div>
+              ))}
             </div>
 
-            {/* Subtle Vertical Phase Progress Rail (Right Edge — Desktop >= 768px Locked) */}
+            {/* Subtle Vertical Phase Progress Rail (Right Edge — Desktop >= 768px Locked, ref-driven) */}
             <div
+              ref={deskRailWrapRef}
               aria-hidden="true"
               style={{ opacity: railOpacity }}
-              className={cn(
-                'absolute right-6 top-1/2 -translate-y-1/2 hidden md:flex flex-col gap-3 z-20 pointer-events-none transition-all duration-300',
-                activeChapter >= 2 && 'bg-[#071A2B]/45 backdrop-blur-sm px-2 py-3 rounded-full'
-              )}
+              className="absolute right-6 top-1/2 -translate-y-1/2 hidden md:flex flex-col gap-3 z-20 pointer-events-none transition-all duration-300"
             >
-              {[1, 2, 3].map((num) => {
-                const isActive = activeChapter === num;
-                return (
-                  <div key={num} className="flex items-center justify-end gap-2">
-                    <span
-                      className={cn(
-                        'font-mono text-[10px] tracking-[0.16em] transition-colors duration-300',
-                        isActive
-                          ? activeChapter === 3
-                            ? 'text-[#FDBA74] font-semibold'
-                            : 'text-[#F8FAFC] font-semibold'
-                          : 'text-white/45'
-                      )}
-                    >
-                      0{num}
-                    </span>
-                    <span
-                      className={cn(
-                        'rounded-full transition-all duration-300',
-                        isActive
-                          ? activeChapter === 3
-                            ? 'w-2 h-2 bg-[#FDBA74]'
-                            : 'w-2 h-2 bg-[#E6C675]'
-                          : 'w-1.5 h-1.5 bg-white/35'
-                      )}
-                    />
-                  </div>
-                );
-              })}
+              {[1, 2, 3].map((num, idx) => (
+                <div key={num} className="flex items-center justify-end gap-2">
+                  <span
+                    ref={(el) => {
+                      deskTextRefs.current[idx] = el;
+                    }}
+                    className={cn(
+                      'font-mono text-[10px] tracking-[0.16em] transition-colors duration-300',
+                      num === 1 ? 'text-[#F8FAFC] font-semibold' : 'text-white/45'
+                    )}
+                  >
+                    0{num}
+                  </span>
+                  <span
+                    ref={(el) => {
+                      deskDotRefs.current[idx] = el;
+                    }}
+                    className={cn(
+                      'rounded-full transition-all duration-300',
+                      num === 1 ? 'w-2 h-2 bg-[#E6C675]' : 'w-1.5 h-1.5 bg-white/35'
+                    )}
+                  />
+                </div>
+              ))}
             </div>
           </section>
         </div>
@@ -896,21 +933,18 @@ function App() {
         </div>
       </div>
 
-      {/* --- FIXED UI: SCROLL INDICATOR --- */}
+      {/* --- FIXED UI: SCROLL INDICATOR (ref-driven, zero React re-renders) --- */}
       <div
+        ref={cueScrimRef}
         aria-hidden="true"
-        className={cn(
-          'fixed inset-x-0 bottom-0 h-[110px] z-[15] pointer-events-none transition-opacity duration-300',
-          showScrollCue ? 'opacity-100' : 'opacity-0'
-        )}
-        style={{ background: 'linear-gradient(to top, rgba(2, 6, 16, 0.92) 0%, rgba(2, 6, 16, 0.45) 45%, transparent 100%)' }}
+        className="fixed inset-x-0 bottom-0 h-[110px] z-[15] pointer-events-none transition-opacity duration-300"
+        style={{ background: 'linear-gradient(to top, rgba(2, 6, 16, 0.92) 0%, rgba(2, 6, 16, 0.45) 45%, transparent 100%)', opacity: 1 }}
       />
       <div
-        aria-hidden={!showScrollCue}
-        className={cn(
-          'fixed bottom-16 md:bottom-12 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-3 md:gap-4 pointer-events-none transition-opacity duration-300',
-          showScrollCue ? 'opacity-75' : 'opacity-0'
-        )}
+        ref={cueLabelRef}
+        aria-hidden={false}
+        style={{ opacity: 0.75 }}
+        className="fixed bottom-16 md:bottom-12 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-3 md:gap-4 pointer-events-none transition-opacity duration-300"
       >
         <span className="font-mono text-[10px] uppercase tracking-[0.35em] text-slate-300">Scroll to explore</span>
         <div className="w-[1px] h-12 bg-gradient-to-b from-blue-500 to-transparent animate-pulse" />

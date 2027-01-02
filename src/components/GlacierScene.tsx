@@ -31,8 +31,7 @@ function isMobilePortrait(): boolean {
 
 function getCappedDpr(): number {
   const raw = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-  const maxDpr = isMobilePortrait() ? 1.25 : 1.5;
-  return Math.min(raw, maxDpr);
+  return isMobilePortrait() ? 1 : Math.min(raw, 1.5);
 }
 
 // --- Shared GLSL Simplex Noise ---
@@ -1649,11 +1648,14 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
     const renderer = new THREE.WebGLRenderer({
       canvas: canvasRef.current,
       antialias: !initMobile,
+      stencil: !initMobile,
       powerPreference: 'high-performance',
       alpha: true,
     });
 
-    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.shadowMap.enabled = !initMobile;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = initMobile ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
     renderer.toneMappingExposure = 0.95;
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(getCappedDpr());
@@ -1713,11 +1715,29 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
     camera.position.set(0, initMobile ? 1.05 : 0.65, initMobile ? 10.6 : 7.6);
     camera.rotation.set(initMobile ? 0.135 : 0.125, 0, 0);
 
+    // Pre-compile ALL phase shaders up front so switching 01 -> 02 -> 03 never freezes mid-scroll
+    const precompileAllShaders = () => {
+      const saved: Array<{ obj: THREE.Object3D; vis: boolean }> = [];
+      scene.traverse((obj) => {
+        if (!obj.visible) {
+          saved.push({ obj, vis: obj.visible });
+          obj.visible = true;
+        }
+      });
+      try {
+        renderer.compile(scene, camera);
+      } finally {
+        for (let i = 0; i < saved.length; i++) {
+          saved[i].obj.visible = saved[i].vis;
+        }
+      }
+    };
+
     // --- Single-Pass Cinema Post-Processing Stack (HDR Bloom + Film Grain + Vignette + ACES) ---
     const isWebGL2 = renderer.capabilities.isWebGL2;
     const composer = new EffectComposer(renderer, {
       frameBufferType: THREE.HalfFloatType,
-      multisampling: isWebGL2 ? 4 : 0,
+      multisampling: !initMobile && isWebGL2 ? 4 : 0,
     });
     composer.setSize(window.innerWidth, window.innerHeight);
     composer.addPass(new RenderPass(scene, camera));
@@ -1838,6 +1858,7 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
       uSunDir: { value: material.uniforms.uSunDir.value.clone() },
       uLavaWeight: { value: 0 },
       uReveal: { value: 0.0 },
+      uIsMobile: { value: initMobile ? 1.0 : 0.0 },
     };
     let heroLoadTime: number | null = null;
     const heroDisposables = {
@@ -1889,7 +1910,7 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
       }
       const mat = new THREE.MeshStandardMaterial(matParams);
 
-      mat.customProgramCacheKey = () => 'geotopia-hero-morph-unified-v17';
+      mat.customProgramCacheKey = () => 'geotopia-hero-morph-unified-v18';
 
       mat.onBeforeCompile = (shader) => {
         shader.uniforms.uTime = heroUniforms.uTime;
@@ -1899,6 +1920,7 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
         shader.uniforms.uSunDir = heroUniforms.uSunDir;
         shader.uniforms.uLavaWeight = heroUniforms.uLavaWeight;
         shader.uniforms.uReveal = heroUniforms.uReveal;
+        shader.uniforms.uIsMobile = heroUniforms.uIsMobile;
 
         // Scene 1 Lambertian matte + deep glacial cyan-blue sheared ice (zero neon emissive)
         shader.uniforms.cIceLit = { value: new THREE.Color('#DCECF8') };
@@ -1966,6 +1988,7 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
             uniform vec3 uSunDir;
             uniform float uLavaWeight;
             uniform float uReveal;
+            uniform float uIsMobile;
             uniform vec3 cIceLit;
             uniform vec3 cIceMid;
             uniform vec3 cIceDeep;
@@ -2172,12 +2195,12 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
           .replace(
             '#include <normal_fragment_maps>',
             `#include <normal_fragment_maps>
-            // Continuous high-freq micro-bump in LIGHTING NORMAL ONLY (zero flat grey putty mid-morph!)
+            // Continuous high-freq micro-bump in LIGHTING NORMAL ONLY (skip secondary taps on mobile GPU)
             if (uHeroIceW > 0.01) {
               float yCleavGate = smoothstep(0.10, 0.28, vHeroWorldPos.y);
               vec3 pCleav = vec3(vHeroLocalPos.x * 4.8, vHeroLocalPos.y * 1.1, vHeroLocalPos.z * 4.8);
               float c1 = snoise(pCleav) * 0.5 + 0.5;
-              float c2 = snoise(pCleav * 2.4 + vec3(1.1, -0.8, 0.7)) * 0.5 + 0.5;
+              float c2 = uIsMobile > 0.5 ? c1 : (snoise(pCleav * 2.4 + vec3(1.1, -0.8, 0.7)) * 0.5 + 0.5);
               float iceFracH = c1 * 0.62 + c2 * 0.38;
               vec3 vpDX = dFdx(-vViewPosition);
               vec3 vpDY = dFdy(-vViewPosition);
@@ -2187,10 +2210,12 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
               if (chLen > 1e-5) normal = chiseledN / chLen;
             }
             if (uMassifWeight > 0.01) {
-              // High-frequency fractured granite micro-bump + dipping strata strictly in lighting normal
-              float mStrataH = sin(vHeroLocalPos.y * 12.0 + vHeroLocalPos.x * 3.5 + snoise(vHeroLocalPos * 4.5) * 2.2) * 0.30
-                + snoise(vHeroLocalPos * 10.5) * 0.35
-                + snoise(vHeroLocalPos * 23.0) * 0.35;
+              // High-frequency fractured granite micro-bump + dipping strata (cap octaves on mobile)
+              float mStrataH = uIsMobile > 0.5
+                ? (sin(vHeroLocalPos.y * 12.0 + vHeroLocalPos.x * 3.5) * 0.35 + snoise(vHeroLocalPos * 10.5) * 0.65)
+                : (sin(vHeroLocalPos.y * 12.0 + vHeroLocalPos.x * 3.5 + snoise(vHeroLocalPos * 4.5) * 2.2) * 0.30
+                  + snoise(vHeroLocalPos * 10.5) * 0.35
+                  + snoise(vHeroLocalPos * 23.0) * 0.35);
               vec3 mvpDX = dFdx(-vViewPosition);
               vec3 mvpDY = dFdy(-vViewPosition);
               vec3 mPert = mvpDX * dFdx(mStrataH) + mvpDY * dFdy(mStrataH);
@@ -2199,13 +2224,13 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
               if (mLen > 1e-5) normal = mChiseled / mLen;
             }
             if (uVolcanoWeight > 0.01) {
-              // Radial ridge/gully relief across basalt flanks + parabolic pahoehoe folds & raised dark levees
+              // Radial ridge/gully relief across basalt flanks + parabolic pahoehoe folds & raised dark levees (cap octaves on mobile)
               float vR_n = length(vHeroLocalPos.xz);
               float vTh_n = atan(vHeroLocalPos.z, vHeroLocalPos.x);
               float vRf1 = 1.0 - abs(snoise(vHeroLocalPos * 10.5));
-              float vRf2 = 1.0 - abs(snoise(vHeroLocalPos * 23.0 + vec3(1.3, -0.7, 2.1)));
-              float vRf3 = 1.0 - abs(snoise(vHeroLocalPos * 38.0 + vec3(-1.9, 1.1, 0.6)));
-              float radialGully = pow(max(0.0, 1.0 - abs(snoise(vec3(cos(vTh_n) * 11.5, sin(vTh_n) * 11.5, vR_n * 2.1)))), 1.65)
+              float vRf2 = uIsMobile > 0.5 ? vRf1 : (1.0 - abs(snoise(vHeroLocalPos * 23.0 + vec3(1.3, -0.7, 2.1))));
+              float vRf3 = uIsMobile > 0.5 ? vRf1 : (1.0 - abs(snoise(vHeroLocalPos * 38.0 + vec3(-1.9, 1.1, 0.6))));
+              float radialGully = uIsMobile > 0.5 ? 0.0 : pow(max(0.0, 1.0 - abs(snoise(vec3(cos(vTh_n) * 11.5, sin(vTh_n) * 11.5, vR_n * 2.1)))), 1.65)
                 * smoothstep(0.55, 1.45, vR_n) * 0.68;
               float vFracH = vRf1 * 0.36 + vRf2 * 0.30 + vRf3 * 0.18 + radialGully;
 
@@ -2466,6 +2491,7 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
         group.visible = false; // faded in smoothly over ~300ms via uReveal in animate()
         scene.add(group);
         heroGroup = group;
+        precompileAllShaders();
         heroLoadTime = clock.getElapsedTime();
         heroUniforms.uReveal.value = prefersReducedMotion ? 1.0 : 0.0;
         if (heroMeshes.length > 0) {
@@ -2677,6 +2703,7 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
         uTime: { value: 0 },
         uOpacity: { value: 1.0 },
         uLakeWeight: { value: 0.0 },
+        uIsMobile: { value: initMobile ? 1.0 : 0.0 },
       },
       vertexShader: `
         uniform mat4 textureMatrix;
@@ -2695,6 +2722,7 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
         uniform float uTime;
         uniform float uOpacity;
         uniform float uLakeWeight;
+        uniform float uIsMobile;
         varying vec4 vRefUv;
         varying vec3 vWorldPos;
 
@@ -2748,8 +2776,8 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
           float tW = uTime * speedScale;
           float w1 = sin(vWorldPos.z * 7.2 + vWorldPos.x * 1.4 + tW * 0.62);
           float w2 = sin(vWorldPos.z * 14.5 - vWorldPos.x * 2.0 - tW * 0.46);
-          float w3 = sin(vWorldPos.z * 30.0 + vWorldPos.x * 2.9 + tW * 0.85);
-          float w4 = sin(vWorldPos.z * 48.0 - vWorldPos.x * 1.8 - tW * 0.56);
+          float w3 = uIsMobile > 0.5 ? w1 : sin(vWorldPos.z * 30.0 + vWorldPos.x * 2.9 + tW * 0.85);
+          float w4 = uIsMobile > 0.5 ? w2 : sin(vWorldPos.z * 48.0 - vWorldPos.x * 1.8 - tW * 0.56);
           float broadRipple = w1 * 0.68 + w2 * 0.32;
           float microRipple = w3 * 0.58 + w4 * 0.42;
           float ripple = mix(broadRipple, microRipple, nearBerg * 0.55);
@@ -2759,9 +2787,9 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
           float farGlassMask = 1.0 - smoothstep(0.2, 2.0, vWorldPos.z);
           float lakeRoughScale = mix(0.28, 0.52, shoreRippleMask) * mix(1.0, 0.42, farGlassMask);
 
-          // Delicate high-frequency wind-driven micro-ripples gently breaking pine/mountain mirror reflection
+          // Delicate high-frequency wind-driven micro-ripples (skip secondary octave on mobile)
           float mr1 = sin(vWorldPos.z * 38.0 + vWorldPos.x * 11.5 + uTime * 0.55);
-          float mr2 = sin(vWorldPos.z * 62.0 - vWorldPos.x * 14.0 - uTime * 0.42);
+          float mr2 = uIsMobile > 0.5 ? mr1 : sin(vWorldPos.z * 62.0 - vWorldPos.x * 14.0 - uTime * 0.42);
           float lakeMicro = (mr1 * 0.58 + mr2 * 0.42) * uLakeWeight;
           float microAmp = 0.00095 * max(0.5, vRefUv.w) * mix(1.0, 0.55, farGlassMask);
 
@@ -2813,8 +2841,10 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
     };
 
     const reflectorGeo = new THREE.PlaneGeometry(110, 110);
-    const refTexW = Math.min(1024, Math.max(512, Math.floor(window.innerWidth * 0.75)));
-    const refTexH = Math.min(1024, Math.max(512, Math.floor(window.innerHeight * 0.75)));
+    const maxInitRt = initMobile ? 320 : 1024;
+    const minInitRt = initMobile ? 256 : 512;
+    const refTexW = Math.min(maxInitRt, Math.max(minInitRt, Math.floor(window.innerWidth * 0.75)));
+    const refTexH = Math.min(maxInitRt, Math.max(minInitRt, Math.floor(window.innerHeight * 0.75)));
     const waterReflector = new Reflector(reflectorGeo, {
       clipBias: 0.003,
       textureWidth: refTexW,
@@ -3855,8 +3885,8 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
     // 4. Lush grouped foreground grass (3–5 tight tufts per clump + 5 tufts hugging every stone's base)
     const grassGeo = createArchingGrassTuftGeometry();
     floraDisposables.geometries.push(grassGeo);
-    const stoneGrassCount = stoneAnchors.length * (initMobile ? 2 : 5); // scaled down on mobile
-    const grassCount = initMobile ? 480 : 1120;
+    const stoneGrassCount = stoneAnchors.length * (initMobile ? 2 : 5); // 70% cut on mobile
+    const grassCount = initMobile ? 336 : 1120;
     const grassInst = new THREE.InstancedMesh(grassGeo, grassVCMat, grassCount);
     const grassClusters = [
       { x: -3.3, z: 4.55, rx: 1.25, rz: 0.65 },
@@ -3935,7 +3965,7 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
       centerGeo?: THREE.BufferGeometry,
       centerMat?: THREE.MeshStandardMaterial
     ) => {
-      const countScaled = initMobile ? Math.max(4, Math.round(count * 0.45)) : count;
+      const countScaled = initMobile ? Math.max(3, Math.round(count * 0.30)) : count;
       floraDisposables.geometries.push(stemGeo, bloomGeo);
       const stems = new THREE.InstancedMesh(stemGeo, stemMat, countScaled);
       const blooms = new THREE.InstancedMesh(bloomGeo, bloomMat, countScaled);
@@ -4165,7 +4195,7 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
         const cTintB = new THREE.Color('#FFFFFF');
 
         for (const g of groveSpecs) {
-          const gCount = initMobile ? Math.max(2, Math.round(g.count * 0.45)) : g.count;
+          const gCount = initMobile ? Math.max(2, Math.round(g.count * 0.30)) : g.count;
           for (let k = 0; k < gCount; k++) {
             let px = g.xMin + Math.random() * (g.xMax - g.xMin);
             let pz = g.zMin + Math.random() * (g.zMax - g.zMin);
@@ -4240,6 +4270,7 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
           floraGroup.add(rocks);
           floraInstancedMeshes.push({ mesh: rocks, mat: rockVCMat, usesCustomOpacity: false });
         }
+        precompileAllShaders();
 
         gltf.scene.traverse((obj) => {
           if (obj instanceof THREE.Mesh) {
@@ -4799,6 +4830,7 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
       uVentPos: { value: new THREE.Vector3(2.57, 1.35, 0.25) },
       uOutflowPos: { value: new THREE.Vector3(2.95, 0.28, 2.35) },
       uVolcCenter: { value: new THREE.Vector2(2.67, -0.15) },
+      uIsMobile: { value: initMobile ? 1.0 : 0.0 },
     };
     const volcGroundMat = new THREE.MeshStandardMaterial({
       color: '#1E232B',
@@ -4810,13 +4842,14 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
       fog: false,
       side: THREE.DoubleSide,
     });
-    volcGroundMat.customProgramCacheKey = () => 'geotopia-volcanic-ground-v5';
+    volcGroundMat.customProgramCacheKey = () => 'geotopia-volcanic-ground-v6';
     volcGroundMat.onBeforeCompile = (shader) => {
       shader.uniforms.uTime = volcGroundUniforms.uTime;
       shader.uniforms.uOpacity = volcGroundUniforms.uOpacity;
       shader.uniforms.uVentPos = volcGroundUniforms.uVentPos;
       shader.uniforms.uOutflowPos = volcGroundUniforms.uOutflowPos;
       shader.uniforms.uVolcCenter = volcGroundUniforms.uVolcCenter;
+      shader.uniforms.uIsMobile = volcGroundUniforms.uIsMobile;
 
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', `#include <common>\nvarying vec3 vVgWorldPos;\nvarying vec3 vVgWorldNorm;`)
@@ -4836,6 +4869,7 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
           uniform vec3 uVentPos;
           uniform vec3 uOutflowPos;
           uniform vec2 uVolcCenter;
+          uniform float uIsMobile;
           varying vec3 vVgWorldPos;
           varying vec3 vVgWorldNorm;
           ${noise}
@@ -4868,12 +4902,12 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
           if (uOpacity <= 0.004) discard;
           diffuseColor.a *= uOpacity;
 
-          // High-frequency sharp angular Voronoi fractured basalt + dry granular ash (zero ocean-wave ripples)
+          // High-frequency sharp angular Voronoi fractured basalt + dry granular ash (cap octaves on mobile)
           float vCellA = vgVoronoiEdge(vVgWorldPos.xz * 2.85 + vec2(0.4, -1.2));
-          float vCellB = vgVoronoiEdge(vVgWorldPos.xz * 6.40 + vec2(-2.1, 3.7));
+          float vCellB = uIsMobile > 0.5 ? vCellA : vgVoronoiEdge(vVgWorldPos.xz * 6.40 + vec2(-2.1, 3.7));
           float vCrackEdge = (1.0 - smoothstep(0.03, 0.22, vCellA)) * 0.65 + (1.0 - smoothstep(0.04, 0.26, vCellB)) * 0.35;
           float vFine = snoise(vVgWorldPos * 20.0) * 0.5 + 0.5;
-          float vGrain = snoise(vVgWorldPos * 42.0) * 0.5 + 0.5;
+          float vGrain = uIsMobile > 0.5 ? vFine : (snoise(vVgWorldPos * 42.0) * 0.5 + 0.5);
 
           vec3 cCrev   = pow(vec3(0.055, 0.063, 0.082), vec3(2.2)); // #0E1015 fractured cracks
           vec3 cAshMat = pow(vec3(0.098, 0.102, 0.125), vec3(2.2)); // #191A20 dry granular ash
@@ -4909,10 +4943,10 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
         .replace(
           '#include <normal_fragment_maps>',
           `#include <normal_fragment_maps>
-          // Sharp cellular basalt fracture edges + granular aa rubble bump (no wavy sine bands)
+          // Sharp cellular basalt fracture edges + granular aa rubble bump (skip secondary taps on mobile)
           float vc1 = vgVoronoiEdge(vVgWorldPos.xz * 2.85 + vec2(0.4, -1.2));
-          float vc2 = vgVoronoiEdge(vVgWorldPos.xz * 6.40 + vec2(-2.1, 3.7));
-          float vgH = smoothstep(0.02, 0.24, vc1) * 0.50 + smoothstep(0.03, 0.28, vc2) * 0.28 + snoise(vVgWorldPos * 36.0) * 0.22;
+          float vc2 = uIsMobile > 0.5 ? vc1 : vgVoronoiEdge(vVgWorldPos.xz * 6.40 + vec2(-2.1, 3.7));
+          float vgH = smoothstep(0.02, 0.24, vc1) * 0.50 + smoothstep(0.03, 0.28, vc2) * 0.28 + (uIsMobile > 0.5 ? 0.0 : snoise(vVgWorldPos * 36.0) * 0.22);
           vec3 vgpDX = dFdx(-vViewPosition);
           vec3 vgpDY = dFdy(-vViewPosition);
           vec3 vgpPert = vgpDX * dFdx(vgH) + vgpDY * dFdy(vgH);
@@ -5324,8 +5358,8 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
     craterHalo.renderOrder = 2;
     scene.add(craterHalo);
 
-    // --- Phase 3 Luminous Backlit Dusk Plume (24 FBM-noise billowing planes leaning up-right) ---
-    const plumeCount = 24;
+    // --- Phase 3 Luminous Backlit Dusk Plume (24 desktop, 10 mobile -> ~60% overdraw cut) ---
+    const plumeCount = initMobile ? 10 : 24;
     const plumeGeo = new THREE.PlaneGeometry(1, 1);
     const plumeSprites: Array<{
       mesh: THREE.Mesh;
@@ -5370,9 +5404,9 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
       });
     }
 
-    // --- Phase 3 Sparse Slow-Rising Incandescent Sparks/Embers (45 desktop, 20 mobile) ---
-    const emberCount = initMobile ? 20 : 45;
-    const craterEmberCap = initMobile ? 13 : 30;
+    // --- Phase 3 Sparse Slow-Rising Incandescent Sparks/Embers (45 desktop, 15 mobile) ---
+    const emberCount = initMobile ? 15 : 45;
+    const craterEmberCap = initMobile ? 10 : 30;
     const sparkDpr = getCappedDpr();
     const emberGeo = new THREE.BufferGeometry();
     const emberPos = new Float32Array(emberCount * 3);
@@ -5465,6 +5499,11 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
       camera.fov = isMobileMode ? 55 : 45;
       camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
       camera.updateProjectionMatrix();
+      renderer.shadowMap.enabled = !isMobileMode;
+      renderer.toneMapping = isMobileMode ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
+      heroUniforms.uIsMobile.value = isMobileMode ? 1.0 : 0.0;
+      volcGroundUniforms.uIsMobile.value = isMobileMode ? 1.0 : 0.0;
+      waterReflectorMat.uniforms.uIsMobile.value = isMobileMode ? 1.0 : 0.0;
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(nextDpr);
       composer.setSize(window.innerWidth, window.innerHeight);
@@ -5474,7 +5513,7 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
       currentHeroScale = getHeroScale();
       if (heroGroup) heroGroup.scale.setScalar(currentHeroScale);
       const rt = waterReflector.getRenderTarget();
-      const maxRt = isMobileMode ? 384 : 1024;
+      const maxRt = isMobileMode ? 320 : 1024;
       const minRt = isMobileMode ? 256 : 512;
       const nw = Math.min(maxRt, Math.max(minRt, Math.floor(window.innerWidth * 0.75)));
       const nh = Math.min(maxRt, Math.max(minRt, Math.floor(window.innerHeight * 0.75)));
@@ -5822,13 +5861,16 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
       },
     });
 
+    let prevElapsed = 0;
     const animate = () => {
       if (isDisposed || !isLoopRunning) return;
       const elapsedTime = clock.getElapsedTime();
+      const delta = Math.min(0.05, Math.max(0.001, elapsedTime - prevElapsed));
+      prevElapsed = elapsedTime;
       const tAnim = prefersReducedMotion ? 0 : elapsedTime;
-      // Smooth touch-flick momentum damping strictly on mobile portrait (desktop remains instant 1.0)
+      // Frame-rate-independent damping on mobile touch-flicks (desktop remains instant 1.0)
       if (isMobileMode) {
-        currentProgress += (targetProgress - currentProgress) * 0.16;
+        currentProgress = THREE.MathUtils.damp(currentProgress, targetProgress, 6, delta);
       } else {
         currentProgress = targetProgress;
       }
@@ -6167,7 +6209,11 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
 
       glCtx.pixelStorei(glCtx.UNPACK_FLIP_Y_WEBGL, false);
       glCtx.pixelStorei(glCtx.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-      composer.render();
+      if (isMobileMode) {
+        renderer.render(scene, camera);
+      } else {
+        composer.render();
+      }
       animationFrameId = requestAnimationFrame(animate);
     };
 
@@ -6224,11 +6270,16 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
     window.addEventListener('scroll', handleExitScroll, { passive: true });
     window.addEventListener('resize', handleExitScroll, { passive: true });
     handleExitScroll();
+    precompileAllShaders();
 
     if (isLoopRunning) {
       glCtx.pixelStorei(glCtx.UNPACK_FLIP_Y_WEBGL, false);
       glCtx.pixelStorei(glCtx.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-      composer.render();
+      if (isMobileMode) {
+        renderer.render(scene, camera);
+      } else {
+        composer.render();
+      }
     }
 
     return () => {
