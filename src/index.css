@@ -59,9 +59,39 @@ body {
   animation: bento-qapf-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
+@keyframes mobile-hero-breathe {
+  from {
+    transform: scale3d(1, 1, 1);
+  }
+  to {
+    transform: scale3d(1.035, 1.035, 1);
+  }
+}
+
+.mobile-hero-ambient {
+  transform-origin: center center;
+  animation: mobile-hero-breathe 16s ease-in-out infinite alternate;
+}
+
+.mobile-hero-ambient-alpine {
+  animation-duration: 17s;
+}
+
+.mobile-hero-ambient-volcano {
+  animation-duration: 15s;
+}
+
+.mobile-hero-paused .mobile-hero-ambient {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bento-crystal-spin,
-  .bento-qapf-ping {
+  .bento-qapf-ping,
+  .mobile-hero-ambient {
     animation: none;
+  }
+  .mobile-hero-ambient {
+    transform: none;
   }
 }
