@@ -1,7 +1,6 @@
 import React from 'react';
 import { Routes, Route, Link } from 'react-router-dom';
 import { motion } from 'motion/react';
-import Lenis from 'lenis';
 import { Menu, X, Box, Layers, Clock, FlaskConical, ArrowRight, Check } from 'lucide-react';
 import { cn } from './lib/utils';
 import GlacierScene from './components/GlacierScene';
@@ -37,9 +36,14 @@ function App() {
   const deskDotRefs = React.useRef<Array<HTMLSpanElement | null>>([null, null, null]);
   const deskTextRefs = React.useRef<Array<HTMLSpanElement | null>>([null, null, null]);
   const scrollProgressRef = React.useRef(0);
+  const phaseRef = React.useRef(0);
   const chapterRef = React.useRef<number>(0);
   const cueRef = React.useRef<boolean | null>(null);
-  const noopPhaseUpdate = React.useCallback(() => {}, []);
+  const applyOverlaysRef = React.useRef<() => void>(() => {});
+  const handlePhaseUpdate = React.useCallback((p: number) => {
+    phaseRef.current = p;
+    applyOverlaysRef.current();
+  }, []);
 
   React.useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
@@ -62,24 +66,18 @@ function App() {
         }
       }
 
-      // Hero scroll progress spans the pinned sticky track (0.00 -> 1.00 while sticky stays pinned):
+      // Sync hero overlays with restored GlacierScene.tsx (300vh #scroll-container, p = progress * 2)
       const sc = document.getElementById('scroll-container');
-      const act1Height = sc ? Math.max(1, sc.offsetHeight) : Math.max(1, window.innerHeight * 4.8);
+      const act1Height = sc ? Math.max(1, sc.offsetHeight) : Math.max(1, window.innerHeight * 3.0);
       const maxPinScroll = Math.max(1, act1Height - window.innerHeight);
       const t = Math.max(0, Math.min(1, y / maxPinScroll));
       scrollProgressRef.current = t;
+      const p = phaseRef.current > 0 || y > 0 ? Math.max(0, Math.min(2, t * 2)) : 0;
 
-      const nextChapter: 1 | 2 | 3 = t < 0.25 ? 1 : t < 0.52 ? 2 : 3;
+      // Ice (p < 0.60), Mountain & Trees (0.60 <= p < 1.24), Volcano & Fountain (p >= 1.24)
+      const nextChapter: 1 | 2 | 3 = p < 0.60 ? 1 : p < 1.24 ? 2 : 3;
       if (nextChapter !== chapterRef.current) {
         chapterRef.current = nextChapter;
-        const railWrap = deskRailWrapRef.current;
-        if (railWrap) {
-          railWrap.classList.toggle('bg-[#071A2B]/45', nextChapter >= 2);
-          railWrap.classList.toggle('backdrop-blur-sm', nextChapter >= 2);
-          railWrap.classList.toggle('px-2', nextChapter >= 2);
-          railWrap.classList.toggle('py-3', nextChapter >= 2);
-          railWrap.classList.toggle('rounded-full', nextChapter >= 2);
-        }
         for (let idx = 0; idx < 3; idx++) {
           const isActive = nextChapter === idx + 1;
           const mDot = mobDotRefs.current[idx];
@@ -87,13 +85,21 @@ function App() {
           if (mDot) {
             mDot.className = cn(
               'rounded-full transition-all duration-300',
-              isActive ? (nextChapter === 3 ? 'w-2 h-2 bg-[#FDBA74]' : 'w-2 h-2 bg-[#E6C675]') : 'w-1.5 h-1.5 bg-white/35'
+              isActive
+                ? nextChapter === 3
+                  ? 'w-2 h-2 bg-[var(--warn-fg)]'
+                  : 'w-2 h-2 bg-[var(--accent-fill)]'
+                : 'w-1.5 h-1.5 bg-white/35'
             );
           }
           if (mTxt) {
             mTxt.className = cn(
               'font-mono text-[10px] tracking-[0.14em] transition-colors duration-300',
-              isActive ? (nextChapter === 3 ? 'text-[#FDBA74] font-semibold' : 'text-[#F8FAFC] font-semibold') : 'text-white/45'
+              isActive
+                ? nextChapter === 3
+                  ? 'text-[var(--warn-fg)] font-semibold'
+                  : 'text-[var(--text)] font-semibold'
+                : 'text-white/45'
             );
           }
           const dDot = deskDotRefs.current[idx];
@@ -101,13 +107,21 @@ function App() {
           if (dDot) {
             dDot.className = cn(
               'rounded-full transition-all duration-300',
-              isActive ? (nextChapter === 3 ? 'w-2 h-2 bg-[#FDBA74]' : 'w-2 h-2 bg-[#E6C675]') : 'w-1.5 h-1.5 bg-white/35'
+              isActive
+                ? nextChapter === 3
+                  ? 'w-2 h-2 bg-[var(--warn-fg)]'
+                  : 'w-2 h-2 bg-[var(--accent-fill)]'
+                : 'w-1.5 h-1.5 bg-white/35'
             );
           }
           if (dTxt) {
             dTxt.className = cn(
               'font-mono text-[10px] tracking-[0.16em] transition-colors duration-300',
-              isActive ? (nextChapter === 3 ? 'text-[#FDBA74] font-semibold' : 'text-[#F8FAFC] font-semibold') : 'text-white/45'
+              isActive
+                ? nextChapter === 3
+                  ? 'text-[var(--warn-fg)] font-semibold'
+                  : 'text-[var(--text)] font-semibold'
+                : 'text-white/45'
             );
           }
         }
@@ -118,15 +132,15 @@ function App() {
       // Direct DOM opacity/transform writes — ZERO React re-renders during scroll!
       const hEl = heroOverlayRef.current;
       if (hEl) {
-        const nextHeroOpacity = t <= 0.15 ? 1 : t >= 0.25 ? 0 : 1 - (t - 0.15) / 0.10;
+        const nextHeroOpacity = 1.0 - smoothstep(0.40, 0.60, p);
         hEl.style.opacity = String(nextHeroOpacity);
         hEl.style.pointerEvents = nextHeroOpacity > 0.05 ? 'auto' : 'none';
       }
 
       const p2El = p2OverlayRef.current;
       if (p2El) {
-        const p2In = smoothstep(0.24, 0.32, t);
-        const p2Out = 1.0 - smoothstep(0.58, 0.64, t);
+        const p2In = smoothstep(0.56, 0.72, p);
+        const p2Out = 1.0 - smoothstep(1.12, 1.28, p);
         const p2Opacity = p2In * p2Out;
         const p2Y = (1 - p2In) * 18 - (1 - p2Out) * 14;
         p2El.style.opacity = String(p2Opacity);
@@ -137,7 +151,7 @@ function App() {
 
       const p3El = p3OverlayRef.current;
       if (p3El) {
-        const p3In = smoothstep(0.70, 0.76, t);
+        const p3In = smoothstep(1.28, 1.48, p);
         const p3Opacity = p3In;
         const p3Y = (1 - p3In) * 14;
         p3El.style.opacity = String(p3Opacity);
@@ -159,45 +173,18 @@ function App() {
       }
     };
 
+    applyOverlaysRef.current = handleScroll;
     applyOverlays();
     window.addEventListener('keydown', handleEsc);
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleScroll, { passive: true });
 
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    let lenis: Lenis | null = null;
-    let lenisRafId = 0;
-
-    if (!prefersReducedMotion) {
-      lenis = new Lenis({
-        lerp: 0.085,
-        wheelMultiplier: 0.9,
-        smoothWheel: true,
-      });
-      lenis.on('scroll', handleScroll);
-
-      const onLenisRaf = (time: number) => {
-        if (!lenis) return;
-        lenis.raf(time);
-        lenisRafId = requestAnimationFrame(onLenisRaf);
-      };
-      lenisRafId = requestAnimationFrame(onLenisRaf);
-    }
-
     return () => {
+      applyOverlaysRef.current = () => {};
       window.removeEventListener('keydown', handleEsc);
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
       if (scrollRafId) cancelAnimationFrame(scrollRafId);
-      if (lenisRafId) cancelAnimationFrame(lenisRafId);
-      if (lenis) {
-        lenis.destroy();
-        lenis = null;
-      }
     };
   }, []);
 
@@ -209,7 +196,7 @@ function App() {
       data-theme="night"
       className="relative overflow-x-clip bg-[var(--bg)] text-[var(--text)] min-h-screen selection:bg-[#E6C675]/30"
     >
-      <GlacierScene onPhaseUpdate={noopPhaseUpdate} />
+      <GlacierScene onPhaseUpdate={handlePhaseUpdate} />
 
       {/* --- TOP NAVIGATION BAR (Natural Scroll, Container-Aligned) --- */}
       <nav className="absolute top-0 inset-x-0 z-40 h-14 bg-transparent border-b border-transparent">
@@ -401,8 +388,8 @@ function App() {
 
       {/* --- SCROLLING CONTENT --- */}
       <div className="relative z-10">
-        {/* ACT 1: Minimal Floating Hero over unobstructed 3D scroll scene (480vh -> generous Phase 3 hold plateau) */}
-        <div id="scroll-container" className="relative h-[480vh] overflow-x-clip">
+        {/* ACT 1: 3-screen hero scroll track matching restored 570db9c GlacierScene (p = 0 -> 2) */}
+        <div id="scroll-container" className="relative h-[300vh] overflow-x-clip">
           <section className="sticky top-0 hero-sticky-vh flex items-start pt-[14dvh] md:items-center md:pt-0 px-5 md:px-16 lg:px-24 pointer-events-none">
             <div
               ref={heroOverlayRef}
@@ -438,44 +425,44 @@ function App() {
               </div>
             </div>
 
-            {/* Phase 2 Overlay — Himalayan Alpenglow Dawn (upper-third on mobile, locked on desktop >= 768px) */}
+            {/* Phase 2 Overlay — Living Peaks (light ink for dark GlacierScene backdrop) */}
             <div
               ref={p2OverlayRef}
               aria-hidden={true}
-              style={{ opacity: 0, transform: 'translate3d(0, 18px, 0)', pointerEvents: 'none' }}
-              className="absolute top-[14%] md:top-[34%] left-5 right-5 md:right-auto md:left-[8%] max-w-full md:max-w-lg z-30 will-change-transform [text-shadow:0_1px_16px_rgba(248,250,252,0.85)]"
+              style={{ opacity: 0, transform: 'translate3d(0, 18px, 0)', pointerEvents: 'none', textShadow: '0 2px 24px rgba(4, 14, 24, 0.85)' }}
+              className="absolute top-[14%] md:top-[34%] left-5 right-5 md:right-auto md:left-[8%] max-w-full md:max-w-lg z-30 will-change-transform"
             >
-              <p className="text-[11px] md:text-xs uppercase tracking-[0.2em] font-semibold text-[#1D4ED8] mb-2 md:mb-3">
+              <p className="text-[11px] md:text-xs uppercase tracking-[0.2em] font-semibold text-[var(--info-fg)] mb-2 md:mb-3">
                 02 · 3D INTERACTIVE LABS
               </p>
-              <h2 className="text-[clamp(1.85rem,7vw,2.5rem)] md:text-5xl font-extrabold tracking-tight leading-[1.08] text-[#0F172A]">
-                See structures in <span className="text-[#1D4ED8]">three dimensions.</span>
+              <h2 className="text-[clamp(1.85rem,7vw,2.5rem)] md:text-5xl font-extrabold tracking-tight leading-[1.08] text-[var(--text)]">
+                See structures in <span className="text-[var(--info-fg)]">three dimensions.</span>
               </h2>
-              <p className="text-sm md:text-lg mt-2.5 md:mt-4 leading-relaxed max-w-full md:max-w-md text-[#0F172A]">
+              <p className="text-sm md:text-lg mt-2.5 md:mt-4 leading-relaxed max-w-full md:max-w-md text-[var(--text-muted)]">
                 Rotate crystal lattices, plot stereographic projections, and inspect geological cross-sections instead of memorizing flat diagrams.
               </p>
             </div>
 
-            {/* Phase 3 Overlay — Volcanic Dusk (upper-third on mobile, centered & locked on desktop >= 768px) */}
+            {/* Phase 3 Overlay — Primal Fury (upper-third on mobile, centered on desktop) */}
             <div
               ref={p3OverlayRef}
               aria-hidden={true}
-              style={{ opacity: 0, transform: 'translate3d(0, 14px, 0)', pointerEvents: 'none' }}
-              className="absolute top-[14%] md:top-1/2 left-5 right-5 md:right-auto md:left-[8%] max-w-full md:max-w-lg pt-0 md:pt-6 pb-0 md:pb-8 z-30 will-change-transform [text-shadow:0_2px_20px_rgba(7,26,43,0.72)]"
+              style={{ opacity: 0, transform: 'translate3d(0, 14px, 0)', pointerEvents: 'none', textShadow: '0 2px 24px rgba(4, 14, 24, 0.85)' }}
+              className="absolute top-[14%] md:top-1/2 left-5 right-5 md:right-auto md:left-[8%] max-w-full md:max-w-lg pt-0 md:pt-6 pb-0 md:pb-8 z-30 will-change-transform"
             >
-              <p className="text-[11px] md:text-xs uppercase tracking-[0.2em] font-semibold text-[#FDBA74] mb-2 md:mb-3">
+              <p className="text-[11px] md:text-xs uppercase tracking-[0.2em] font-semibold text-[var(--warn-fg)] mb-2 md:mb-3">
                 03 · PETROLOGY &amp; PYQ STUDIO
               </p>
-              <h2 className="text-[clamp(1.85rem,7vw,2.5rem)] md:text-5xl font-extrabold tracking-tight leading-[1.08] text-[#FFFFFF]">
-                From phase diagrams to <span className="text-[#F5C84C]">exam mastery.</span>
+              <h2 className="text-[clamp(1.85rem,7vw,2.5rem)] md:text-5xl font-extrabold tracking-tight leading-[1.08] text-[var(--text)]">
+                From phase diagrams to <span className="text-[var(--accent-text)]">exam mastery.</span>
               </h2>
-              <p className="text-sm md:text-lg mt-2.5 md:mt-4 leading-relaxed max-w-full md:max-w-md text-[#CBD5E1] [text-shadow:0_2px_16px_rgba(7,26,43,0.85)]">
+              <p className="text-sm md:text-lg mt-2.5 md:mt-4 leading-relaxed max-w-full md:max-w-md text-[var(--text-muted)]">
                 Trace live igneous crystallization paths and drill 10+ years of UPSC GSI, GATE, NET, and JAM questions in one workspace.
               </p>
               <a
                 href="/pyq/"
                 style={{ textShadow: 'none', pointerEvents: 'none' }}
-                className="mt-4 md:mt-6 inline-flex items-center gap-2 rounded-full bg-[#F5C84C] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#071A2B] shadow-lg hover:bg-[#FDE047] transition-colors"
+                className="mt-4 md:mt-6 inline-flex items-center gap-2 rounded-full bg-[var(--accent-fill)] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[var(--on-accent)] shadow-lg hover:bg-[var(--accent-fill-hover)] transition-colors"
               >
                 Launch GeoPYQ Studio →
               </a>
@@ -553,7 +540,7 @@ function App() {
           <div
             aria-hidden="true"
             className="w-full h-[140px] pointer-events-none"
-            style={{ background: 'linear-gradient(to bottom, transparent 0%, #071A2B 140px)' }}
+            style={{ background: 'linear-gradient(to bottom, transparent 0%, var(--bg) 140px)' }}
           />
 
           <div className="bg-[var(--bg)]">
