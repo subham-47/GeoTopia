@@ -24,9 +24,14 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
+function isMobilePortrait(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.innerWidth < 768 || window.innerWidth / Math.max(1, window.innerHeight) < 0.85;
+}
+
 function getCappedDpr(): number {
   const raw = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-  const maxDpr = typeof window !== 'undefined' && window.innerWidth < 768 ? 1.25 : 1.5;
+  const maxDpr = isMobilePortrait() ? 1.25 : 1.5;
   return Math.min(raw, maxDpr);
 }
 
@@ -1617,7 +1622,10 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    const initMobile = isMobilePortrait();
+    let isMobileMode = initMobile;
     let currentProgress = 0;
+    let targetProgress = 0;
     let targetFountainTime = 0;
     let currentFountainTime = 0;
     let iceWeight = 1.0;
@@ -1640,7 +1648,8 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
 
     const renderer = new THREE.WebGLRenderer({
       canvas: canvasRef.current,
-      antialias: true,
+      antialias: !initMobile,
+      powerPreference: 'high-performance',
       alpha: true,
     });
 
@@ -1700,9 +1709,9 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
     envMat.dispose();
     pmremGenerator.dispose();
 
-    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-    camera.position.set(0, 0.65, 7.6);
-    camera.rotation.set(0.125, 0, 0);
+    const camera = new THREE.PerspectiveCamera(initMobile ? 55 : 45, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, initMobile ? 1.05 : 0.65, initMobile ? 10.6 : 7.6);
+    camera.rotation.set(initMobile ? 0.135 : 0.125, 0, 0);
 
     // --- Single-Pass Cinema Post-Processing Stack (HDR Bloom + Film Grain + Vignette + ACES) ---
     const isWebGL2 = renderer.capabilities.isWebGL2;
@@ -1799,12 +1808,14 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
     scene.add(mesh);
 
     const getIceDesktopOffsetX = () => {
+      if (isMobilePortrait()) return 0;
       const w = window.innerWidth;
       if (w >= 1100) return 1.78; // fits cleanly with >= 6% right margin clear of 01/02/03 rail & left 45% open
       if (w <= 768) return 0;
       return ((w - 768) / (1100 - 768)) * 1.78;
     };
     const getPhase23OffsetX = () => {
+      if (isMobilePortrait()) return 0;
       const w = window.innerWidth;
       if (w >= 1100) return 1.8;
       if (w <= 768) return 0;
@@ -2484,6 +2495,7 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
 
     const archZ = -0.15;
     const getArchDesktopX = () => {
+      if (isMobilePortrait()) return 0;
       const w = window.innerWidth;
       if (w >= 1100) return 2.35; // right half, left 42%+ clear, clean right margin
       if (w <= 768) return 0;
@@ -3843,8 +3855,8 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
     // 4. Lush grouped foreground grass (3–5 tight tufts per clump + 5 tufts hugging every stone's base)
     const grassGeo = createArchingGrassTuftGeometry();
     floraDisposables.geometries.push(grassGeo);
-    const stoneGrassCount = stoneAnchors.length * 5; // 45 hugging tufts (5 per stone)
-    const grassCount = 1120;
+    const stoneGrassCount = stoneAnchors.length * (initMobile ? 2 : 5); // scaled down on mobile
+    const grassCount = initMobile ? 480 : 1120;
     const grassInst = new THREE.InstancedMesh(grassGeo, grassVCMat, grassCount);
     const grassClusters = [
       { x: -3.3, z: 4.55, rx: 1.25, rz: 0.65 },
@@ -3869,7 +3881,7 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
         const hy = Math.max(st.isShore ? 0.01 : 0.04, getMeadowHeight(hx, hz)) - 0.036;
         pt = { x: hx, z: hz, y: hy };
         sc = 0.46 + Math.random() * 0.28;
-      } else if (i >= grassCount - 140) {
+      } else if (i >= grassCount - (initMobile ? 60 : 140)) {
         const bx = -4.2 + Math.random() * 8.4;
         const bz = 5.05 + Math.random() * 0.72;
         pt = { x: bx, z: bz, y: getMeadowHeight(bx, bz) - 0.04 };
@@ -3923,13 +3935,14 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
       centerGeo?: THREE.BufferGeometry,
       centerMat?: THREE.MeshStandardMaterial
     ) => {
+      const countScaled = initMobile ? Math.max(4, Math.round(count * 0.45)) : count;
       floraDisposables.geometries.push(stemGeo, bloomGeo);
-      const stems = new THREE.InstancedMesh(stemGeo, stemMat, count);
-      const blooms = new THREE.InstancedMesh(bloomGeo, bloomMat, count);
-      const centers = centerGeo && centerMat ? new THREE.InstancedMesh(centerGeo, centerMat, count) : null;
+      const stems = new THREE.InstancedMesh(stemGeo, stemMat, countScaled);
+      const blooms = new THREE.InstancedMesh(bloomGeo, bloomMat, countScaled);
+      const centers = centerGeo && centerMat ? new THREE.InstancedMesh(centerGeo, centerMat, countScaled) : null;
       if (centerGeo) floraDisposables.geometries.push(centerGeo);
 
-      for (let i = 0; i < count; i++) {
+      for (let i = 0; i < countScaled; i++) {
         const c = clusters[i % clusters.length];
         const pt = sampleBankPoint(c.x, c.z, c.rx, c.rz);
         const leftCap = pt.x < 0 ? 0.82 : 1.0;
@@ -4152,7 +4165,8 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
         const cTintB = new THREE.Color('#FFFFFF');
 
         for (const g of groveSpecs) {
-          for (let k = 0; k < g.count; k++) {
+          const gCount = initMobile ? Math.max(2, Math.round(g.count * 0.45)) : g.count;
+          for (let k = 0; k < gCount; k++) {
             let px = g.xMin + Math.random() * (g.xMax - g.xMin);
             let pz = g.zMin + Math.random() * (g.zMax - g.zMin);
             let pyRaw = getMeadowHeight(px, pz);
@@ -5356,8 +5370,9 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
       });
     }
 
-    // --- Phase 3 Sparse Slow-Rising Incandescent Sparks/Embers (45 droplets: 30 crater + 15 right-side fissures) ---
-    const emberCount = 45;
+    // --- Phase 3 Sparse Slow-Rising Incandescent Sparks/Embers (45 desktop, 20 mobile) ---
+    const emberCount = initMobile ? 20 : 45;
+    const craterEmberCap = initMobile ? 13 : 30;
     const sparkDpr = getCappedDpr();
     const emberGeo = new THREE.BufferGeometry();
     const emberPos = new Float32Array(emberCount * 3);
@@ -5445,8 +5460,10 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
     scene.add(directionalLight);
 
     const handleResize = () => {
+      isMobileMode = isMobilePortrait();
       const nextDpr = getCappedDpr();
-      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.fov = isMobileMode ? 55 : 45;
+      camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(nextDpr);
@@ -5457,8 +5474,10 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
       currentHeroScale = getHeroScale();
       if (heroGroup) heroGroup.scale.setScalar(currentHeroScale);
       const rt = waterReflector.getRenderTarget();
-      const nw = Math.min(1024, Math.max(512, Math.floor(window.innerWidth * 0.75)));
-      const nh = Math.min(1024, Math.max(512, Math.floor(window.innerHeight * 0.75)));
+      const maxRt = isMobileMode ? 384 : 1024;
+      const minRt = isMobileMode ? 256 : 512;
+      const nw = Math.min(maxRt, Math.max(minRt, Math.floor(window.innerWidth * 0.75)));
+      const nh = Math.min(maxRt, Math.max(minRt, Math.floor(window.innerHeight * 0.75)));
       if (rt.width !== nw || rt.height !== nh) {
         rt.setSize(nw, nh);
       }
@@ -5512,13 +5531,13 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
     const tmpDust = new THREE.Color();
 
     let baseCamX = 0;
-    let baseCamY = 0.65;
-    let baseCamZ = 7.6;
+    let baseCamY = initMobile ? 1.05 : 0.65;
+    let baseCamZ = initMobile ? 10.6 : 7.6;
     let targetCamX = 0;
-    let targetCamY = 0.65;
-    let targetCamZ = 7.6;
-    let baseCamPitch = 0.125;
-    let targetCamPitch = 0.125;
+    let targetCamY = initMobile ? 1.05 : 0.65;
+    let targetCamZ = initMobile ? 10.6 : 7.6;
+    let baseCamPitch = initMobile ? 0.135 : 0.125;
+    let targetCamPitch = initMobile ? 0.135 : 0.125;
     let isLoopRunning = false;
     let isDisposed = false;
     let animationFrameId = 0;
@@ -5540,7 +5559,10 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
       scrub: true,
       onUpdate: (self) => {
         const t = self.progress;
-        currentProgress = t;
+        targetProgress = t;
+        if (!isMobileMode) {
+          currentProgress = t;
+        }
 
         // Phase 1 weights: sink & fade out iceberg_hero, chunks, aurora, and polar water across 0.16 -> 0.28
         iceWeight = 1.0 - smoothstep(0.16, 0.28, t);
@@ -5804,6 +5826,12 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
       if (isDisposed || !isLoopRunning) return;
       const elapsedTime = clock.getElapsedTime();
       const tAnim = prefersReducedMotion ? 0 : elapsedTime;
+      // Smooth touch-flick momentum damping strictly on mobile portrait (desktop remains instant 1.0)
+      if (isMobileMode) {
+        currentProgress += (targetProgress - currentProgress) * 0.16;
+      } else {
+        currentProgress = targetProgress;
+      }
 
       material.uniforms.uTime.value = tAnim;
       particlesMaterial.uniforms.uTime.value = tAnim;
@@ -5836,8 +5864,8 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
       baseCamPitch += (targetCamPitch - baseCamPitch) * 0.08;
 
       const phase3Blend = smoothstep(0.46, 0.56, currentProgress);
-      const pxScale = 0.35 + (0.18 - 0.35) * phase3Blend;
-      const pyScale = 0.35 + (0.05 - 0.35) * phase3Blend;
+      const pxScale = isMobileMode ? 0 : 0.35 + (0.18 - 0.35) * phase3Blend;
+      const pyScale = isMobileMode ? 0 : 0.35 + (0.05 - 0.35) * phase3Blend;
       const camPx = Math.max(-pxScale, Math.min(pxScale, pointerX * pxScale));
       const camPy = Math.max(-pyScale, Math.min(pyScale, pointerY * pyScale));
 
@@ -6101,8 +6129,8 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
           }
           const age = emberAge[i];
           lArr[i] = age / emberMaxAge[i];
-          if (i >= 30) {
-            // 15 fissure embers rising gently strictly from the localized lower-right cooling lava veins
+          if (i >= craterEmberCap) {
+            // Fissure embers rising gently strictly from the localized lower-right cooling lava veins
             const fx = 1.65 + ((i * 0.29) % 1.45);
             const fz = 3.15 + ((i * 0.23) % 0.85);
             pArr[i3 + 0] = fx + Math.sin(tAnim * 0.7 + i) * 0.10;
@@ -6163,15 +6191,25 @@ export const GlacierScene: React.FC<GlacierSceneProps> = ({ onPhaseUpdate }) => 
       const act1Height = sc ? Math.max(1, sc.offsetHeight) : Math.max(1, (window.innerHeight || 900) * 4.8);
       const maxPinScroll = Math.max(1, act1Height - (window.innerHeight || 900));
       const t = Math.max(0, Math.min(1, window.scrollY / maxPinScroll));
-      currentProgress = t;
+      targetProgress = t;
+      if (!isMobileMode) {
+        currentProgress = t;
+      }
 
-      // Locked camera distance across ALL 3 acts + subtle morph arc + elevated Scene 2 valley overlook (progress 0.28 -> 0.62)
+      // Locked desktop (>= 768px landscape) camera vs. portrait-aware mobile framing (lower 55% of screen, centered)
       const morphArc = Math.sin(smoothstep(0.10, 0.36, t) * Math.PI);
       const s2CamW = smoothstep(0.24, 0.34, t) * (1.0 - smoothstep(0.58, 0.66, t));
-      targetCamX = morphArc * 0.28;
-      targetCamY = 0.65 + morphArc * 0.08 + s2CamW * 0.52;
-      targetCamZ = 7.6;
-      targetCamPitch = 0.125 + morphArc * 0.022 - s2CamW * 0.092;
+      if (isMobileMode) {
+        targetCamX = 0;
+        targetCamY = 1.05 + morphArc * 0.06 + s2CamW * 0.35;
+        targetCamZ = 10.6;
+        targetCamPitch = 0.135 + morphArc * 0.015 - s2CamW * 0.065;
+      } else {
+        targetCamX = morphArc * 0.28;
+        targetCamY = 0.65 + morphArc * 0.08 + s2CamW * 0.52;
+        targetCamZ = 7.6;
+        targetCamPitch = 0.125 + morphArc * 0.022 - s2CamW * 0.092;
+      }
 
       container.style.opacity = '1';
       if (window.scrollY >= act1Height + 140) {

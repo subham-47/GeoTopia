@@ -13,6 +13,19 @@
   color: var(--text, #F4F1E8);
 }
 
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+/* Fallback 100vh + 100dvh for mobile address-bar jitter prevention + smooth vertical thumb scrolling */
+.hero-sticky-vh {
+  height: 100vh;
+  height: 100dvh;
+  touch-action: pan-y;
+}
+
 @keyframes bento-crystal-spin {
   from {
     transform: rotate(0deg);

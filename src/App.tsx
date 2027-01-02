@@ -23,34 +23,97 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 }
 
 function App() {
-  const [, setPhase] = React.useState(0);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
   const [isSearchOpen, setIsSearchOpen] = React.useState(false);
   const [showScrollCue, setShowScrollCue] = React.useState(true);
-  const [heroOpacity, setHeroOpacity] = React.useState(1);
-  const [scrollProgress, setScrollProgress] = React.useState(0);
+  const [activeChapter, setActiveChapter] = React.useState<1 | 2 | 3>(1);
   const mobileTriggerRef = React.useRef<HTMLButtonElement>(null);
+  const heroOverlayRef = React.useRef<HTMLDivElement>(null);
+  const p2OverlayRef = React.useRef<HTMLDivElement>(null);
+  const p3OverlayRef = React.useRef<HTMLDivElement>(null);
+  const progressRef = React.useRef(0);
+  const chapterRef = React.useRef<1 | 2 | 3>(1);
+  const cueRef = React.useRef(true);
+  const noopPhaseUpdate = React.useCallback(() => {}, []);
 
   React.useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setIsSearchOpen(false);
     };
-    const handleScroll = () => {
+
+    let scrollRafId = 0;
+    const applyOverlays = () => {
+      scrollRafId = 0;
       const y = window.scrollY;
-      setShowScrollCue(y <= 120);
+      const nextCue = y <= 120;
+      if (nextCue !== cueRef.current) {
+        cueRef.current = nextCue;
+        setShowScrollCue(nextCue);
+      }
 
       // Hero scroll progress spans the pinned sticky track (0.00 -> 1.00 while sticky stays pinned):
       const sc = document.getElementById('scroll-container');
       const act1Height = sc ? Math.max(1, sc.offsetHeight) : Math.max(1, window.innerHeight * 4.8);
       const maxPinScroll = Math.max(1, act1Height - window.innerHeight);
       const t = Math.max(0, Math.min(1, y / maxPinScroll));
-      setScrollProgress(t);
-      const nextHeroOpacity = t <= 0.15 ? 1 : t >= 0.25 ? 0 : 1 - (t - 0.15) / 0.10;
-      setHeroOpacity(nextHeroOpacity);
+      progressRef.current = t;
+
+      const nextChapter: 1 | 2 | 3 = t < 0.25 ? 1 : t < 0.52 ? 2 : 3;
+      if (nextChapter !== chapterRef.current) {
+        chapterRef.current = nextChapter;
+        setActiveChapter(nextChapter);
+      }
+
+      const isMob = window.innerWidth < 768;
+
+      // Direct DOM opacity/transform writes — ZERO React re-renders during scroll!
+      const hEl = heroOverlayRef.current;
+      if (hEl) {
+        const nextHeroOpacity = t <= 0.15 ? 1 : t >= 0.25 ? 0 : 1 - (t - 0.15) / 0.10;
+        hEl.style.opacity = String(nextHeroOpacity);
+        hEl.style.pointerEvents = nextHeroOpacity > 0.05 ? 'auto' : 'none';
+      }
+
+      const p2El = p2OverlayRef.current;
+      if (p2El) {
+        const p2In = smoothstep(0.24, 0.32, t);
+        const p2Out = 1.0 - smoothstep(0.58, 0.64, t);
+        const p2Opacity = p2In * p2Out;
+        const p2Y = (1 - p2In) * 18 - (1 - p2Out) * 14;
+        p2El.style.opacity = String(p2Opacity);
+        p2El.style.transform = `translate3d(0, ${p2Y.toFixed(2)}px, 0)`;
+        p2El.style.pointerEvents = p2Opacity < 0.05 ? 'none' : 'auto';
+        p2El.setAttribute('aria-hidden', String(p2Opacity < 0.05));
+      }
+
+      const p3El = p3OverlayRef.current;
+      if (p3El) {
+        const p3In = smoothstep(0.70, 0.76, t);
+        const p3Opacity = p3In;
+        const p3Y = (1 - p3In) * 14;
+        p3El.style.opacity = String(p3Opacity);
+        p3El.style.transform = isMob
+          ? `translate3d(0, ${p3Y.toFixed(2)}px, 0)`
+          : `translate3d(0, calc(-50% + ${p3Y.toFixed(2)}px), 0)`;
+        p3El.style.pointerEvents = p3Opacity < 0.05 ? 'none' : 'auto';
+        p3El.setAttribute('aria-hidden', String(p3Opacity < 0.05));
+        const p3Link = p3El.querySelector('a');
+        if (p3Link) {
+          p3Link.style.pointerEvents = p3Opacity >= 0.05 ? 'auto' : 'none';
+        }
+      }
     };
-    handleScroll();
+
+    const handleScroll = () => {
+      if (!scrollRafId) {
+        scrollRafId = requestAnimationFrame(applyOverlays);
+      }
+    };
+
+    applyOverlays();
     window.addEventListener('keydown', handleEsc);
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
 
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
@@ -79,6 +142,8 @@ function App() {
     return () => {
       window.removeEventListener('keydown', handleEsc);
       window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+      if (scrollRafId) cancelAnimationFrame(scrollRafId);
       if (lenisRafId) cancelAnimationFrame(lenisRafId);
       if (lenis) {
         lenis.destroy();
@@ -87,27 +152,15 @@ function App() {
     };
   }, []);
 
-  // Phase 2 Overlay (Himalayan Alpenglow Dawn: full opacity 1.0 across 0.32 -> 0.58)
-  const p2In = smoothstep(0.24, 0.32, scrollProgress);
-  const p2Out = 1.0 - smoothstep(0.58, 0.64, scrollProgress);
-  const p2Opacity = p2In * p2Out;
-  const p2Y = (1 - p2In) * 18 - (1 - p2Out) * 14;
-
-  // Phase 3 Overlay (Volcanic Dusk: full opacity 1.0 locked by 0.76 through 1.00 — never fades out)
-  const p3In = smoothstep(0.70, 0.76, scrollProgress);
-  const p3Opacity = p3In;
-  const p3Y = (1 - p3In) * 14;
-
   // Vertical 3-dot chapter progress rail (stays visible through Phase 3 hold plateau)
   const railOpacity = 1.0;
-  const activeChapter = scrollProgress < 0.25 ? 1 : scrollProgress < 0.52 ? 2 : 3;
 
   return (
     <div
       data-theme="night"
-      className="relative bg-[var(--bg)] text-[var(--text)] min-h-screen selection:bg-[#E6C675]/30"
+      className="relative overflow-x-clip bg-[var(--bg)] text-[var(--text)] min-h-screen selection:bg-[#E6C675]/30"
     >
-      <GlacierScene onPhaseUpdate={setPhase} />
+      <GlacierScene onPhaseUpdate={noopPhaseUpdate} />
 
       {/* --- TOP NAVIGATION BAR (Natural Scroll, Container-Aligned) --- */}
       <nav className="absolute top-0 inset-x-0 z-40 h-14 bg-transparent border-b border-transparent">
@@ -300,32 +353,27 @@ function App() {
       {/* --- SCROLLING CONTENT --- */}
       <div className="relative z-10">
         {/* ACT 1: Minimal Floating Hero over unobstructed 3D scroll scene (480vh -> generous Phase 3 hold plateau) */}
-        <div id="scroll-container" className="relative h-[480vh]">
-          <section className="sticky top-0 h-screen flex items-center px-6 md:px-16 lg:px-24 pointer-events-none">
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: heroOpacity, y: 0 }}
-              transition={{ duration: 0.2, ease: 'easeOut' }}
-              className={cn(
-                'max-w-xl',
-                heroOpacity > 0.05 ? 'pointer-events-auto' : 'pointer-events-none'
-              )}
-              style={{ textShadow: '0 2px 24px rgba(4, 14, 24, 0.85)' }}
+        <div id="scroll-container" className="relative h-[480vh] overflow-x-clip">
+          <section className="sticky top-0 hero-sticky-vh flex items-start pt-[14dvh] md:items-center md:pt-0 px-5 md:px-16 lg:px-24 pointer-events-none">
+            <div
+              ref={heroOverlayRef}
+              className="max-w-full md:max-w-xl w-full md:w-auto pointer-events-auto will-change-[opacity]"
+              style={{ textShadow: '0 2px 24px rgba(4, 14, 24, 0.85)', opacity: 1 }}
             >
-              <h1 className="font-display text-5xl sm:text-6xl md:text-7xl font-black leading-[1.03] tracking-[-0.03em] text-[var(--text)] mb-5">
+              <h1 className="font-display text-[clamp(1.85rem,7vw,2.5rem)] sm:text-6xl md:text-7xl font-black leading-[1.06] md:leading-[1.03] tracking-[-0.03em] text-[var(--text)] mb-3 md:mb-5">
                 Study geology{' '}
                 <span className="text-[var(--accent-text)]">the visual way.</span>
               </h1>
-              <p className="text-[var(--text-muted)] text-base md:text-lg leading-relaxed max-w-lg mb-8">
+              <p className="text-[var(--text-muted)] text-sm md:text-lg leading-relaxed max-w-full md:max-w-lg mb-5 md:mb-8">
                 Interactive 3D crystal labs, IUGS petrology tools, and UPSC GSI / GATE PYQs.
               </p>
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2.5 md:gap-3">
                 <a
                   href="/pyq/"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[var(--accent-fill)] text-[var(--on-accent)] hover:bg-[var(--accent-fill-hover)] font-mono text-xs font-bold uppercase tracking-widest transition-all"
+                  className="inline-flex items-center gap-2 px-5 md:px-6 py-2.5 md:py-3 rounded-full bg-[var(--accent-fill)] text-[var(--on-accent)] hover:bg-[var(--accent-fill-hover)] font-mono text-[11px] md:text-xs font-bold uppercase tracking-widest transition-all"
                   style={{ textShadow: 'none' }}
                 >
-                  Open PYQ Studio <ArrowRight className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+                  Open PYQ Studio <ArrowRight className="w-3.5 h-3.5 md:w-4 md:h-4" strokeWidth={2} aria-hidden="true" />
                 </a>
                 <button
                   type="button"
@@ -333,71 +381,94 @@ function App() {
                     const el = document.getElementById('research');
                     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/25 bg-[rgba(7,26,43,0.35)] hover:bg-[rgba(14,42,68,0.65)] hover:border-white/40 text-[var(--text)] font-mono text-xs font-semibold uppercase tracking-widest transition-all backdrop-blur-sm"
+                  className="inline-flex items-center gap-2 px-5 md:px-6 py-2.5 md:py-3 rounded-full border border-white/25 bg-[rgba(7,26,43,0.35)] hover:bg-[rgba(14,42,68,0.65)] hover:border-white/40 text-[var(--text)] font-mono text-[11px] md:text-xs font-semibold uppercase tracking-widest transition-all backdrop-blur-sm"
                   style={{ textShadow: 'none' }}
                 >
                   Explore 3D Labs
                 </button>
               </div>
-            </motion.div>
+            </div>
 
-            {/* Phase 2 Overlay — Himalayan Alpenglow Dawn */}
+            {/* Phase 2 Overlay — Himalayan Alpenglow Dawn (upper-third on mobile, locked on desktop >= 768px) */}
             <div
-              aria-hidden={p2Opacity < 0.05}
-              style={{
-                opacity: p2Opacity,
-                transform: `translate3d(0, ${p2Y.toFixed(2)}px, 0)`,
-              }}
-              className={cn(
-                'absolute top-[32%] md:top-[34%] left-[6%] md:left-[8%] max-w-lg z-30 will-change-transform [text-shadow:0_1px_16px_rgba(248,250,252,0.85)]',
-                p2Opacity < 0.05 ? 'pointer-events-none' : 'pointer-events-auto'
-              )}
+              ref={p2OverlayRef}
+              aria-hidden={true}
+              style={{ opacity: 0, transform: 'translate3d(0, 18px, 0)', pointerEvents: 'none' }}
+              className="absolute top-[14%] md:top-[34%] left-5 right-5 md:right-auto md:left-[8%] max-w-full md:max-w-lg z-30 will-change-transform [text-shadow:0_1px_16px_rgba(248,250,252,0.85)]"
             >
-              <p className="text-xs uppercase tracking-[0.2em] font-semibold text-[#1D4ED8] mb-3">
+              <p className="text-[11px] md:text-xs uppercase tracking-[0.2em] font-semibold text-[#1D4ED8] mb-2 md:mb-3">
                 02 · 3D INTERACTIVE LABS
               </p>
-              <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight leading-[1.08] text-[#0F172A]">
+              <h2 className="text-[clamp(1.85rem,7vw,2.5rem)] md:text-5xl font-extrabold tracking-tight leading-[1.08] text-[#0F172A]">
                 See structures in <span className="text-[#1D4ED8]">three dimensions.</span>
               </h2>
-              <p className="text-base md:text-lg mt-4 leading-relaxed max-w-md text-[#0F172A]">
+              <p className="text-sm md:text-lg mt-2.5 md:mt-4 leading-relaxed max-w-full md:max-w-md text-[#0F172A]">
                 Rotate crystal lattices, plot stereographic projections, and inspect geological cross-sections instead of memorizing flat diagrams.
               </p>
             </div>
 
-            {/* Phase 3 Overlay — Volcanic Dusk (centered cleanly inside sticky viewport, full brightness opacity 1.0) */}
+            {/* Phase 3 Overlay — Volcanic Dusk (upper-third on mobile, centered & locked on desktop >= 768px) */}
             <div
-              aria-hidden={p3Opacity < 0.05}
-              style={{
-                opacity: p3Opacity,
-                transform: `translate3d(0, calc(-50% + ${p3Y.toFixed(2)}px), 0)`,
-              }}
-              className={cn(
-                'absolute top-1/2 left-[6%] md:left-[8%] max-w-lg pt-6 pb-8 z-30 will-change-transform [text-shadow:0_2px_20px_rgba(7,26,43,0.72)]',
-                p3Opacity < 0.05 ? 'pointer-events-none' : 'pointer-events-auto'
-              )}
+              ref={p3OverlayRef}
+              aria-hidden={true}
+              style={{ opacity: 0, transform: 'translate3d(0, 14px, 0)', pointerEvents: 'none' }}
+              className="absolute top-[14%] md:top-1/2 left-5 right-5 md:right-auto md:left-[8%] max-w-full md:max-w-lg pt-0 md:pt-6 pb-0 md:pb-8 z-30 will-change-transform [text-shadow:0_2px_20px_rgba(7,26,43,0.72)]"
             >
-              <p className="text-xs uppercase tracking-[0.2em] font-semibold text-[#FDBA74] mb-3">
+              <p className="text-[11px] md:text-xs uppercase tracking-[0.2em] font-semibold text-[#FDBA74] mb-2 md:mb-3">
                 03 · PETROLOGY &amp; PYQ STUDIO
               </p>
-              <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight leading-[1.08] text-[#FFFFFF]">
+              <h2 className="text-[clamp(1.85rem,7vw,2.5rem)] md:text-5xl font-extrabold tracking-tight leading-[1.08] text-[#FFFFFF]">
                 From phase diagrams to <span className="text-[#F5C84C]">exam mastery.</span>
               </h2>
-              <p className="text-base md:text-lg mt-4 leading-relaxed max-w-md text-[#CBD5E1] [text-shadow:0_2px_16px_rgba(7,26,43,0.85)]">
+              <p className="text-sm md:text-lg mt-2.5 md:mt-4 leading-relaxed max-w-full md:max-w-md text-[#CBD5E1] [text-shadow:0_2px_16px_rgba(7,26,43,0.85)]">
                 Trace live igneous crystallization paths and drill 10+ years of UPSC GSI, GATE, NET, and JAM questions in one workspace.
               </p>
               <a
                 href="/pyq/"
-                style={{ textShadow: 'none' }}
-                className={cn(
-                  'mt-6 inline-flex items-center gap-2 rounded-full bg-[#F5C84C] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#071A2B] shadow-lg hover:bg-[#FDE047] transition-colors',
-                  p3Opacity >= 0.05 ? 'pointer-events-auto' : 'pointer-events-none'
-                )}
+                style={{ textShadow: 'none', pointerEvents: 'none' }}
+                className="mt-4 md:mt-6 inline-flex items-center gap-2 rounded-full bg-[#F5C84C] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#071A2B] shadow-lg hover:bg-[#FDE047] transition-colors"
               >
                 Launch GeoPYQ Studio →
               </a>
             </div>
 
-            {/* Subtle Vertical Phase Progress Rail (Right Edge) */}
+            {/* Subtle Bottom-Center Phase Indicator for Mobile (< 768px) */}
+            <div
+              aria-hidden="true"
+              className="absolute bottom-5 left-1/2 -translate-x-1/2 flex md:hidden items-center gap-3 z-20 pointer-events-none bg-[#071A2B]/55 backdrop-blur-sm px-3.5 py-1.5 rounded-full border border-white/10"
+            >
+              {[1, 2, 3].map((num) => {
+                const isActive = activeChapter === num;
+                return (
+                  <div key={num} className="flex items-center gap-1.5">
+                    <span
+                      className={cn(
+                        'rounded-full transition-all duration-300',
+                        isActive
+                          ? activeChapter === 3
+                            ? 'w-2 h-2 bg-[#FDBA74]'
+                            : 'w-2 h-2 bg-[#E6C675]'
+                          : 'w-1.5 h-1.5 bg-white/35'
+                      )}
+                    />
+                    <span
+                      className={cn(
+                        'font-mono text-[10px] tracking-[0.14em] transition-colors duration-300',
+                        isActive
+                          ? activeChapter === 3
+                            ? 'text-[#FDBA74] font-semibold'
+                            : 'text-[#F8FAFC] font-semibold'
+                          : 'text-white/45'
+                      )}
+                    >
+                      0{num}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Subtle Vertical Phase Progress Rail (Right Edge — Desktop >= 768px Locked) */}
             <div
               aria-hidden="true"
               style={{ opacity: railOpacity }}
@@ -837,7 +908,7 @@ function App() {
       <div
         aria-hidden={!showScrollCue}
         className={cn(
-          'fixed bottom-12 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-4 pointer-events-none transition-opacity duration-300',
+          'fixed bottom-16 md:bottom-12 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-3 md:gap-4 pointer-events-none transition-opacity duration-300',
           showScrollCue ? 'opacity-75' : 'opacity-0'
         )}
       >
